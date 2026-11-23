@@ -1,13 +1,19 @@
 import { MedidaInvalidaException } from "../exceptions";
 
 export class Medida {
+    valor(valor: any): import("../enums").CategoriaPeso {
+      throw new Error('Method not implemented.');
+    }
+    getAltura() {
+        throw new Error("Method not implemented.");
+    }
     private constructor(
         private readonly medida: number
     ) {}
-
-    public static crear(medida: number): Medida {
-        this.validar(medida);
-        return new Medida(medida);
+    
+    static create(valor: number, nombre: string): Medida {
+        if (!Number.isFinite(valor) || valor <= 0) throw new MedidaInvalidaException();
+        return new Medida(valor);
     }
 
     private static validar(medida: number): void {

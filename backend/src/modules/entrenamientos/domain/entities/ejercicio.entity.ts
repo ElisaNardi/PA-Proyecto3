@@ -31,7 +31,7 @@ export class Ejercicio {
         }
 
         this.completado = true;
-        this.pesoRealizado = pesoRealizado !== null ? Medida.crear(pesoRealizado) : null;
+        this.pesoRealizado = pesoRealizado !== null ? Medida.create(pesoRealizado,'pesoRealizado') : null;
         this.repeticionesRealizadas = repeticionesRealizadas;
         this.segundosRealizados = segundosRealizados;
     }
