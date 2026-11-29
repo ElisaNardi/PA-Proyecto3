@@ -16,12 +16,14 @@ import { RegistrarLesionUseCase } from "./registrar-lesion.use-case";
 const AHORA = new Date('2026-11-04T15:00:00Z');
 const ID_BOXEADOR = 7;
 
-const dto: RegistrarLesionDto = {
+const crearDto = (fecha = '2026-10-20'): RegistrarLesionDto => ({
     zona: 'HOMBRO',
     descripcion: 'Molestia al levantar el brazo',
     gravedad: Gravedad.MODERADA,
-    fecha: '2026-10-20'
-};
+    fecha
+});
+
+const dto = crearDto();
 
 // Simula el repositorio real: devuelve la lesión con ids asignados.
 const conIds = (lesion: Lesion): Lesion => LesionesFactory.reconstruir({
@@ -82,7 +84,7 @@ describe('RegistrarLesionUseCase', () => {
     });
 
     it('lanza FechaLesionFuturaException si la fecha es futura, sin guardar', async () => {
-        const ejecucion = useCase.execute(ID_BOXEADOR, ID_BOXEADOR, { ...dto, fecha: '2026-11-05' });
+        const ejecucion = useCase.execute(ID_BOXEADOR, ID_BOXEADOR, crearDto('2026-11-05'));
 
         await expect(ejecucion).rejects.toThrow(FechaLesionFuturaException);
         await expect(ejecucion).rejects.toMatchObject({ code: AppErrorCode.INVALID_INPUT });
@@ -112,7 +114,7 @@ describe('RegistrarLesionUseCase', () => {
     });
 
     it('acepta una lesión registrada en el momento actual', async () => {
-        await expect(useCase.execute(ID_BOXEADOR, ID_BOXEADOR, { ...dto, fecha: AHORA.toISOString() })).resolves.toMatchObject({
+        await expect(useCase.execute(ID_BOXEADOR, ID_BOXEADOR, crearDto(AHORA.toISOString()))).resolves.toMatchObject({
             estado: EstadoLesion.ACTIVA,
             fecha: '2026-11-04'
         });
