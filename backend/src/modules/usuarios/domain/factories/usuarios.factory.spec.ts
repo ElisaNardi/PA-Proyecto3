@@ -121,10 +121,7 @@ describe('UsuariosFactory', () => {
             expect(() => UsuariosFactory.reconstruirBoxeador(reconstruirInput(cambios))).toThrow(MedidaInvalidaException);
         });
 
-        // BUG: reconstruirBoxeador usa `input.pesoInicial ? Medida.crear(...) : null` (ídem altura).
-        // Como 0 es falsy, un peso o altura de 0 se convierte silenciosamente en null en vez de
-        // lanzar MedidaInvalidaException. Debería comparar contra null: `input.pesoInicial !== null`.
-        it.skip.each([
+        it.each([
             ['peso 0', { pesoInicial: 0 }],
             ['altura 0', { alturaInicial: 0 }]
         ])('lanza MedidaInvalidaException con %s', (_, cambios) => {
