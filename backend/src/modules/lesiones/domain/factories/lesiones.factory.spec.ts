@@ -67,5 +67,57 @@ describe('LesionesFactory', () => {
             expect(lesion.getFecha()).toEqual(futura);
             expect(lesion.getCambiosEstado()[0].getFecha()).toEqual(futura);
         });
+
+        it('mapea todos los datos y todos los cambios de estado en orden', () => {
+            const fecha = new Date('2026-10-20');
+
+            const lesion = LesionesFactory.reconstruir({
+                id: 5,
+                boxeadorId: 7,
+                zona: 'HOMBRO',
+                descripcion: 'Molestia al levantar el brazo',
+                gravedad: Gravedad.MODERADA,
+                fecha,
+                cambiosEstado: [
+                    { id: 1, estadoAnterior: null, estadoActual: EstadoLesion.ACTIVA, fecha: new Date('2026-10-20T10:00:00Z') },
+                    { id: 2, estadoAnterior: EstadoLesion.ACTIVA, estadoActual: EstadoLesion.RECUPERADA, fecha: new Date('2026-10-25T10:00:00Z') },
+                    { id: 3, estadoAnterior: EstadoLesion.RECUPERADA, estadoActual: EstadoLesion.ACTIVA, fecha: new Date('2026-10-28T10:00:00Z') }
+                ]
+            });
+
+            expect(lesion.getId()).toBe(5);
+            expect(lesion.getBoxeadorId()).toBe(7);
+            expect(lesion.getZona()).toBe('HOMBRO');
+            expect(lesion.getDescripcion()).toBe('Molestia al levantar el brazo');
+            expect(lesion.getGravedad()).toBe(Gravedad.MODERADA);
+            expect(lesion.getFecha()).toEqual(fecha);
+            expect(lesion.getCambiosEstado().map((c) => ({
+                id: c.getId(),
+                estadoAnterior: c.getEstadoAnterior(),
+                estadoActual: c.getEstadoActual(),
+                fecha: c.getFecha()
+            }))).toEqual([
+                { id: 1, estadoAnterior: null, estadoActual: EstadoLesion.ACTIVA, fecha: new Date('2026-10-20T10:00:00Z') },
+                { id: 2, estadoAnterior: EstadoLesion.ACTIVA, estadoActual: EstadoLesion.RECUPERADA, fecha: new Date('2026-10-25T10:00:00Z') },
+                { id: 3, estadoAnterior: EstadoLesion.RECUPERADA, estadoActual: EstadoLesion.ACTIVA, fecha: new Date('2026-10-28T10:00:00Z') }
+            ]);
+            expect(lesion.getEstadoActual()).toBe(EstadoLesion.ACTIVA);
+        });
+    });
+
+    describe('crear (datos)', () => {
+        it('crea la lesión sin id con los datos del input', () => {
+            const fecha = new Date('2026-10-20');
+
+            const lesion = LesionesFactory.crear(crearInput(fecha));
+
+            expect(lesion.getId()).toBeNull();
+            expect(lesion.getBoxeadorId()).toBe(7);
+            expect(lesion.getZona()).toBe('HOMBRO');
+            expect(lesion.getDescripcion()).toBe('Molestia al levantar el brazo');
+            expect(lesion.getGravedad()).toBe(Gravedad.MODERADA);
+            expect(lesion.getFecha()).toEqual(fecha);
+            expect(lesion.getCambiosEstado()[0].getId()).toBeNull();
+        });
     });
 });

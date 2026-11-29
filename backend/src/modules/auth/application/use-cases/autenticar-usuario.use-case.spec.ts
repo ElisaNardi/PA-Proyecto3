@@ -1,0 +1,104 @@
+import { UnauthorizedException } from "@nestjs/common";
+import { JwtService } from "@nestjs/jwt";
+
+import { Rol } from "../../../../shared/domain/enums";
+
+import { type IUsuariosRepository } from "../../../usuarios/domain/ports";
+import { UsuariosFactory } from "../../../usuarios/domain/factories";
+import { Sexo } from "../../../usuarios/domain/enums";
+
+import { type IHasher } from "../ports";
+
+import { AutenticarUsuarioUseCase } from "./autenticar-usuario.use-case";
+
+const boxeador = UsuariosFactory.reconstruirBoxeador({
+    id: 7,
+    nombre: 'Juan',
+    email: 'juan@evobox.com',
+    passwordHash: 'hash-guardado',
+    entrenadorId: null,
+    pesoInicial: null,
+    alturaInicial: null,
+    sexo: Sexo.MASCULINO,
+    categoria: null
+});
+
+const entrenador = UsuariosFactory.reconstruirEntrenador({
+    id: 3,
+    nombre: 'Pedro',
+    email: 'pedro@evobox.com',
+    passwordHash: 'hash-entrenador'
+});
+
+describe('AutenticarUsuarioUseCase', () => {
+    let findByEmail: jest.MockedFunction<IUsuariosRepository['findByEmail']>;
+    let compararPassword: jest.MockedFunction<IHasher['compararPassword']>;
+    let sign: jest.Mock;
+    let useCase: AutenticarUsuarioUseCase;
+
+    beforeEach(() => {
+        findByEmail = jest.fn().mockResolvedValue(boxeador);
+        compararPassword = jest.fn().mockResolvedValue(true);
+        sign = jest.fn().mockReturnValue('jwt.token.firmado');
+
+        const repo: IUsuariosRepository = {
+            save: jest.fn(),
+            findByEmail,
+            findById: jest.fn(),
+            findBoxeadoresByEntrenador: jest.fn()
+        };
+        const hasher: IHasher = {
+            hashearPassword: jest.fn(),
+            compararPassword
+        };
+        const jwtService = { sign } as unknown as JwtService;
+
+        useCase = new AutenticarUsuarioUseCase(repo, hasher, jwtService);
+    });
+
+    it('lanza 401 si el email no existe, sin llamar al hasher ni firmar', async () => {
+        findByEmail.mockResolvedValue(null);
+
+        await expect(useCase.execute({ email: 'nadie@evobox.com', password: 'secreta123' })).rejects.toThrow(UnauthorizedException);
+        expect(findByEmail).toHaveBeenCalledWith('nadie@evobox.com');
+        expect(compararPassword).not.toHaveBeenCalled();
+        expect(sign).not.toHaveBeenCalled();
+    });
+
+    it('lanza 401 si la password es inválida, sin firmar', async () => {
+        compararPassword.mockResolvedValue(false);
+
+        await expect(useCase.execute({ email: 'juan@evobox.com', password: 'incorrecta' })).rejects.toThrow(UnauthorizedException);
+        expect(compararPassword).toHaveBeenCalledWith('incorrecta', 'hash-guardado');
+        expect(sign).not.toHaveBeenCalled();
+    });
+
+    it('compara la password recibida contra el hash guardado', async () => {
+        await useCase.execute({ email: 'juan@evobox.com', password: 'secreta123' });
+
+        expect(compararPassword).toHaveBeenCalledWith('secreta123', 'hash-guardado');
+    });
+
+    it('firma el token con { sub, rol } y lo devuelve junto al usuario', async () => {
+        const respuesta = await useCase.execute({ email: 'juan@evobox.com', password: 'secreta123' });
+
+        expect(sign).toHaveBeenCalledWith({ sub: 7, rol: Rol.BOXEADOR });
+        expect(respuesta).toEqual({
+            accessToken: 'jwt.token.firmado',
+            usuario: {
+                idUsuario: 7,
+                nombre: 'Juan',
+                rol: Rol.BOXEADOR
+            }
+        });
+    });
+
+    it('firma el token con el rol ENTRENADOR para un entrenador', async () => {
+        findByEmail.mockResolvedValue(entrenador);
+
+        const respuesta = await useCase.execute({ email: 'pedro@evobox.com', password: 'secreta123' });
+
+        expect(sign).toHaveBeenCalledWith({ sub: 3, rol: Rol.ENTRENADOR });
+        expect(respuesta.usuario).toEqual({ idUsuario: 3, nombre: 'Pedro', rol: Rol.ENTRENADOR });
+    });
+});
