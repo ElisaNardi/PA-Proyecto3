@@ -11,6 +11,10 @@ export class Medida {
         private readonly medida: number
     ) {}
     
+    static crear(valor: number): Medida {
+        return Medida.create(valor, 'medida');
+    }
+
     static create(valor: number, nombre: string): Medida {
         if (!Number.isFinite(valor) || valor <= 0) throw new MedidaInvalidaException();
         return new Medida(valor);
