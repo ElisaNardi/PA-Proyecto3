@@ -1,15 +1,29 @@
-import { create } from "domain";
 import { Medida } from "../../../../shared/domain/value-objects";
 
 import { CrearPerimetrosInput } from "../inputs";
 
 export class Perimetros {
-    static create(perimetros: { brazo?: number | null; pecho?: number | null; cintura?: number | null; cadera?: number | null; muslo?: number | null; }): Perimetros | null {
-      throw new Error('Method not implemented.');
+    static create(perimetros: CrearPerimetrosInput): Perimetros {
+        return Perimetros.crear({
+            brazo: perimetros.brazo ?? null,
+            pecho: perimetros.pecho ?? null,
+            cintura: perimetros.cintura ?? null,
+            cadera: perimetros.cadera ?? null,
+            muslo: perimetros.muslo ?? null,
+            pantorrilla: perimetros.pantorrilla ?? null,
+        });
     }
-    diferenciaCon(perimetros: Perimetros | null) {
-        throw new Error("Method not implemented.");
-    }
+    diferenciaCon(otro: Perimetros | null) {
+        const dif = (a: number | null, b: number | null) =>
+            a != null && b != null ? +(a - b).toFixed(2) : null;
+        return {
+            brazo: dif(this.getBrazo(), otro?.getBrazo() ?? null),
+            pecho: dif(this.getPecho(), otro?.getPecho() ?? null),
+            cintura: dif(this.getCintura(), otro?.getCintura() ?? null),
+            cadera: dif(this.getCadera(), otro?.getCadera() ?? null),
+            muslo: dif(this.getMuslo(), otro?.getMuslo() ?? null),
+        };
+}
     private constructor(
         private readonly brazo: Medida | null,
         private readonly cintura: Medida | null,
