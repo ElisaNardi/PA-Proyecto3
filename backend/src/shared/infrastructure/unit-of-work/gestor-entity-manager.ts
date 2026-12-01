@@ -1,3 +1,5 @@
+//Unit of Work es un patrón que nos permite agrupar operaciones de persistencia en una unidad de trabajo.
+
 import { Injectable } from "@nestjs/common";
 import { InjectDataSource } from "@nestjs/typeorm";
 import { AsyncLocalStorage } from "node:async_hooks";
@@ -21,7 +23,7 @@ export class GestorEntityManager {
 
     get actual(): EntityManager {
         return transactionStore.getStore() ?? this.dataSource.manager;
-    }
+    } //Si existe una transacción en curso, devuelve el EntityManager correspondiente a esa transacción
 
     get inActualTransaction(): boolean {
         return transactionStore.getStore() !== undefined;

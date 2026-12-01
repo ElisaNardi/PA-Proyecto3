@@ -2,11 +2,12 @@ import { useNavigate, useParams, useSearchParams } from 'react-router';
 import axios from 'axios';
 
 import { getApiErrorMessage } from '../../../core/api';
-import { PanelEvolucion } from '../../evolucion';
-import { ListaLesiones } from '../../lesiones';
 import { Button, Cargando, Empty, IconBack, ViewHeader } from '../../../shared/ui';
 import { etiquetaEnum } from '../../../shared/utils';
-
+import { PanelEntrenamientos } from '../../entrenamientos/components/PanelEntrenamientos';
+import { PlanificacionForm } from '../../entrenamientos/components/PlanificacionForm';
+import { PanelEvolucion } from '../../evolucion';
+import { ListaLesiones } from '../../lesiones';
 import { ResumenBoxeador } from '../components/ResumenBoxeador';
 import { usePerfilBoxeador } from '../hooks/usePerfilBoxeador';
 
@@ -20,9 +21,9 @@ const PESTANAS = [
 
 type Pestana = (typeof PESTANAS)[number][0];
 
-const esPestana = (valor: string | null): valor is Pestana => PESTANAS.some(([clave]) => clave === valor);
+const esPestana = (valor: string | null): valor is Pestana =>
+  PESTANAS.some(([clave]) => clave === valor);
 
-/** 404 y 403 traen mensajes técnicos ("…con ese id", "Forbidden"): se reemplazan por uno claro. */
 function mensajeErrorPerfil(error: unknown): string {
   const status = axios.isAxiosError(error) ? error.response?.status : undefined;
   if (status === 404) return 'Ese boxeador no existe.';
@@ -55,6 +56,7 @@ export default function PerfilBoxeadorPage() {
       </>
     );
   }
+
   if (isPending) {
     return (
       <>
@@ -63,6 +65,7 @@ export default function PerfilBoxeadorPage() {
       </>
     );
   }
+
   if (isError) {
     return (
       <>
@@ -83,6 +86,7 @@ export default function PerfilBoxeadorPage() {
     <>
       {migas}
       <ViewHeader titulo={perfil.nombre} subtitulo={subtitulo} />
+
       <div className="tabs-sec" role="tablist" aria-label="Secciones del perfil">
         {PESTANAS.map(([clave, etiqueta]) => (
           <button
@@ -97,11 +101,21 @@ export default function PerfilBoxeadorPage() {
           </button>
         ))}
       </div>
+
       <div role="tabpanel">
         {pestana === 'resumen' && <ResumenBoxeador perfil={perfil} />}
         {pestana === 'lesiones' && <ListaLesiones idBoxeador={perfil.idBoxeador} soloLectura />}
         {pestana === 'evolucion' && <PanelEvolucion idBoxeador={perfil.idBoxeador} comparar />}
-        {(pestana === 'entrenamientos' || pestana === 'nutricion') && <Empty titulo="En construcción" />}
+
+        {pestana === 'entrenamientos' && (
+          <section key={perfil.idBoxeador} aria-label="Planificación del boxeador">
+            {/* El ID se toma del perfil y se comparte entre el formulario y el listado. */}
+            <PlanificacionForm boxeadorId={perfil.idBoxeador} />
+            <PanelEntrenamientos boxeadorId={perfil.idBoxeador} />
+          </section>
+        )}
+
+        {pestana === 'nutricion' && <Empty titulo="En construcción" />}
       </div>
     </>
   );

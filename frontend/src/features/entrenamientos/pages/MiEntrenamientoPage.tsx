@@ -1,10 +1,12 @@
-import { Empty, ViewHeader } from '../../../shared/ui';
+import { ViewHeader } from '../../../shared/ui';
+import { PanelEntrenamientos } from '../components/PanelEntrenamientos';
 
 export default function MiEntrenamientoPage() {
   return (
     <>
       <ViewHeader titulo="Mi entrenamiento" subtitulo="Lo que te asignó tu entrenador." />
-      <Empty titulo="En construcción" />
+      {/* El backend obtiene la identidad del boxeador desde el token. */}
+      <PanelEntrenamientos />
     </>
   );
 }

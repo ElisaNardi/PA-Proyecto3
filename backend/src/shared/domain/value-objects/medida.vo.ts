@@ -29,4 +29,13 @@ export class Medida {
     public getMedida(): number {
         return this.medida;
     }
+
+    // Construye una medida que admite el valor cero.
+    // Se utiliza para registrar pesos realizados.
+    public static crearNoNegativa(valor: number): Medida {
+        if (!Number.isFinite(valor) || valor < 0) {
+            throw new MedidaInvalidaException();
+        }
+        return new Medida(valor);
+}
 }
