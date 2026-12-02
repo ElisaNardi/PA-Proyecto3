@@ -1,0 +1,1 @@
+export * from './valores-nutricionales-negativos.exception';

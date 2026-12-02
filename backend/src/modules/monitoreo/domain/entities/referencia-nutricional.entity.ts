@@ -1,16 +1,17 @@
-import { Medida } from "../../../../shared/domain/value-objects";
+import { CantidadNutricional } from '../value-objects';
 
 export class ReferenciaNutricional {
     constructor(
         private readonly id: number | null,
         private objetivoId: number,
-        private caloriasDiarias: Medida,
-        private proteinas: Medida,
-        private carbohidratos: Medida,
-        private grasas: Medida,
+        private caloriasDiarias: CantidadNutricional,
+        private proteinas: CantidadNutricional,
+        private carbohidratos: CantidadNutricional,
+        private grasas: CantidadNutricional,
         private fechaInicio: Date,
         private fechaFin: Date | null,
-        private readonly fechaPesaje: Date
+        private readonly fechaPesaje: Date,
+        private aprobada: boolean
     ) {}
 
     public getId(): number | null {
@@ -22,19 +23,19 @@ export class ReferenciaNutricional {
     }
 
     public getCaloriasDiarias(): number {
-        return this.caloriasDiarias.getMedida();
+        return this.caloriasDiarias.getCantidad();
     }
 
     public getProteinas(): number {
-        return this.proteinas.getMedida();
+        return this.proteinas.getCantidad();
     }
 
     public getCarbohidratos(): number {
-        return this.carbohidratos.getMedida();
+        return this.carbohidratos.getCantidad();
     }
 
     public getGrasas(): number {
-        return this.grasas.getMedida();
+        return this.grasas.getCantidad();
     }
 
     public getFechaInicio(): Date {
@@ -47,5 +48,17 @@ export class ReferenciaNutricional {
 
     public getFechaPesaje(): Date {
         return this.fechaPesaje;
+    }
+
+    public estaAprobada(): boolean {
+        return this.aprobada;
+    }
+
+    public aprobar(): void {
+        this.aprobada = true;
+    }
+
+    public cerrarVigencia(fechaFin: Date): void {
+        this.fechaFin = fechaFin;
     }
 }

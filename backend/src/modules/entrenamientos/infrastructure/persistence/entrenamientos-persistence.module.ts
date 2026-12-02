@@ -2,6 +2,8 @@ import { Module } from "@nestjs/common";
 import { TypeOrmModule } from "@nestjs/typeorm";
 
 import { EjercicioOrmEntity, EntrenamientoOrmEntity, ObjetivoOrmEntity, RutinaOrmEntity, SugerenciaOrmEntity } from "./entities";
+import { OBJETIVOS_QUERY_TOKEN } from '../../domain/ports';
+import { ObjetivosQueryAdapter } from './repositories';
 
 @Module({
     imports: [
@@ -14,11 +16,14 @@ import { EjercicioOrmEntity, EntrenamientoOrmEntity, ObjetivoOrmEntity, RutinaOr
         ])
     ],
     providers: [
-        // acá ponemos todos los repos y tokens, como { provide: EJERCICIOS_REPOSITORY_TOKEN, useClass: EjerciciosRepository }
+        {
+            provide: OBJETIVOS_QUERY_TOKEN,
+            useClass: ObjetivosQueryAdapter
+        }
     ],
     exports: [
         TypeOrmModule,
-        // acá los tokens, como EJERCICIOS_REPOSITORY_TOKEN
+        OBJETIVOS_QUERY_TOKEN
     ]
 })
 export class EntrenamientosPersistenceModule {}

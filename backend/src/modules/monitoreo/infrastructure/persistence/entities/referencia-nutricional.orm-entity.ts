@@ -36,4 +36,7 @@ export class ReferenciaNutricionalOrmEntity {
 
   @Column({ type: 'timestamp' })
   fechaPesaje!: Date;
+
+  @Column({ type: 'boolean', default: true })
+  aprobada!: boolean;
 }

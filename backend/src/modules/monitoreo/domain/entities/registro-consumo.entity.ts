@@ -1,14 +1,14 @@
-import { Medida } from "../../../../shared/domain/value-objects";
+import { CantidadNutricional } from '../value-objects';
 
 export class RegistroConsumo {
     constructor(
         private readonly id: number | null,
         private readonly boxeadorId: number,
         private readonly fecha: Date,
-        private readonly caloriasConsumidas: Medida,
-        private readonly proteinasConsumidas: Medida,
-        private readonly carbohidratosConsumidos: Medida,
-        private readonly grasasConsumidas: Medida
+        private readonly caloriasConsumidas: CantidadNutricional,
+        private readonly proteinasConsumidas: CantidadNutricional,
+        private readonly carbohidratosConsumidos: CantidadNutricional,
+        private readonly grasasConsumidas: CantidadNutricional
     ) {}
 
     public getId(): number | null {
@@ -24,18 +24,18 @@ export class RegistroConsumo {
     }
 
     public getCaloriasConsumidas(): number {
-        return this.caloriasConsumidas.getMedida();
+        return this.caloriasConsumidas.getCantidad();
     }
 
     public getProteinasConsumidas(): number {
-        return this.proteinasConsumidas.getMedida();
+        return this.proteinasConsumidas.getCantidad();
     }
 
     public getCarbohidratosConsumidos(): number {
-        return this.carbohidratosConsumidos.getMedida();
+        return this.carbohidratosConsumidos.getCantidad();
     }
 
     public getGrasasConsumidas(): number {
-        return this.grasasConsumidas.getMedida();
+        return this.grasasConsumidas.getCantidad();
     }
 }
