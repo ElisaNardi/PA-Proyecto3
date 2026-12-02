@@ -15,7 +15,7 @@ import { ObjetivosQueryAdapter } from './repositories';
         {
             provide: ENTRENAMIENTOS_REPOSITORY_TOKEN,
             useClass: EntrenamientosRepository
-        }
+        },
         {
             provide: OBJETIVOS_QUERY_TOKEN,
             useClass: ObjetivosQueryAdapter
@@ -23,7 +23,7 @@ import { ObjetivosQueryAdapter } from './repositories';
     ],
     exports: [
         TypeOrmModule,
-        ENTRENAMIENTOS_REPOSITORY_TOKEN
+        ENTRENAMIENTOS_REPOSITORY_TOKEN,
         OBJETIVOS_QUERY_TOKEN
     ]
 })

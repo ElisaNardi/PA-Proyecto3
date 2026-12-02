@@ -6,12 +6,17 @@ import { ResolverReferenciaNutricionalUseCase } from './resolver-referencia-nutr
 import { AccionReferenciaNutricional } from '../dtos';
 
 describe('ResolverReferenciaNutricionalUseCase', () => {
-    const referenciaPendiente = () => ReferenciasNutricionalesFactory.calcular({
+    const referenciaPendiente = () => ReferenciasNutricionalesFactory.reconstruir({
+        id: 30,
         objetivoId: 5,
-        pesoActual: 70,
-        pesoObjetivo: 65,
+        caloriasDiarias: 1720,
+        proteinas: 140,
+        carbohidratos: 194,
+        grasas: 48,
         fechaInicio: new Date('2026-11-01T00:00:00.000Z'),
-        fechaPesaje: new Date('2026-12-01T00:00:00.000Z')
+        fechaFin: null,
+        fechaPesaje: new Date('2026-12-01T00:00:00.000Z'),
+        aprobada: false
     });
     const referenciasRepository = {
         findByIdWithBoxeador: jest.fn(),
@@ -33,7 +38,8 @@ describe('ResolverReferenciaNutricionalUseCase', () => {
         jest.clearAllMocks();
         referenciasRepository.findByIdWithBoxeador.mockResolvedValue({
             referencia: referenciaPendiente(),
-            idBoxeador: 12
+            idBoxeador: 12,
+            idEntrenador: 4
         });
         referenciasRepository.findVigentesByBoxeadorId.mockResolvedValue([]);
         referenciasRepository.findPendientesByBoxeadorId.mockImplementation(async () => {

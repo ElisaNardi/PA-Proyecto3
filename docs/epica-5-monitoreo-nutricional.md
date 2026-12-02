@@ -1,6 +1,6 @@
 # Estado de la Epica 5: Monitoreo nutricional
 
-Actualizado: 2026-11-09
+Actualizado: 2026-12-02
 
 ## Alcance acordado
 
@@ -19,11 +19,15 @@ HU-15 se redujo a: el entrenador vinculado consulta el resumen nutricional actua
 - Guarda la referencia como sugerencia pendiente (`aprobada = false`) y reemplaza sugerencias pendientes anteriores sin cerrar la meta aprobada vigente.
 - La respuesta incluye el ID, calorias diarias/semanales, macros, fecha de pesaje y estado de aprobacion.
 
+### Implementado en frontend
+
+- La pantalla del boxeador ofrece objetivos disponibles obtenidos desde sus entrenamientos.
+- Permite elegir objetivo y fecha de pesaje y solicitar la referencia calórica.
+- Muestra la sugerencia calculada junto con los macros y el estado de aprobación.
+
 ### Pendiente
 
-- Frontend del boxeador: elegir objetivo y fecha de pesaje, solicitar el calculo y mostrar la sugerencia y sus macros.
-- Acordar la fuente/listado de objetivos disponibles. El endpoint recibe `objetivoId`, pero la consulta de objetivos depende de entrenamiento (HU-02/HU-03), que aun no esta implementada.
-- Confirmar la formula: fue tomada del prototipo y no esta especificada numericamente en el documento DDD/API.
+- Confirmar la fórmula y sus rangos con la especificación funcional definitiva.
 
 ## HU-14: Registrar consumo
 
@@ -35,11 +39,15 @@ HU-15 se redujo a: el entrenador vinculado consulta el resumen nutricional actua
 - Cada request guarda una entrada fechada. Varias entradas pueden registrarse para una misma fecha.
 - `GET /api/boxeadores/:idBoxeador/nutricion?fecha=YYYY-MM-DD` devuelve entradas, total diario, meta aprobada, sugerencia pendiente y comparacion diaria de calorias/macros.
 
+### Implementado en frontend
+
+- Permite registrar fecha, calorías y macros consumidos.
+- Muestra los totales diarios, las entradas registradas y el progreso frente a la referencia vigente.
+
 ### Pendiente
 
-- Frontend del boxeador para registrar consumo y consultar el resumen diario.
-- El contrato actual registra entradas sin nombre/tipo de comida. Si el producto necesita distinguir desayuno, almuerzo, etc., habra que ampliar el modelo y contrato.
-- El porcentaje de progreso compara consumido contra meta; `EN_RANGO` significa igualdad exacta, porque no se definio una tolerancia.
+- El contrato actual registra totales diarios, no comidas individuales. Ampliarlo solo si se decide distinguir desayuno, almuerzo, merienda o cena.
+- `EN_RANGO` significa igualdad exacta porque no se definió una tolerancia.
 
 ## HU-15: Supervisar nutricion
 
@@ -51,20 +59,28 @@ HU-15 se redujo a: el entrenador vinculado consulta el resumen nutricional actua
 - Al aprobar, conserva los valores sugeridos. Al ajustar, cierra la sugerencia y la referencia aprobada anterior, crea una nueva meta aprobada y conserva la fecha de pesaje.
 - Los cambios se guardan en una transaccion.
 
-### Pendiente
+### Implementado en frontend
 
-- Pestaña Nutricion del perfil del entrenador: presentar el resumen actual y la sugerencia pendiente; agregar acciones Aprobar y Ajustar manualmente.
-- Formulario de ajuste de calorias/macros y feedback visual tras guardar.
-- No se implementa en el alcance actual un historial de 7/30/90 dias ni notificacion push.
+- La pestaña Nutrición del perfil del entrenador carga el resumen del boxeador vinculado.
+- Presenta la referencia vigente, la sugerencia pendiente y el progreso diario.
+- Permite aprobar la sugerencia o abrir el formulario manual de calorías y macros.
+- Informa visualmente el resultado de aprobar, ajustar o rechazar una operación por API.
+
+### Fuera del alcance actual
+
+- Historial de 7/30/90 días.
+- Notificación push al boxeador.
 
 ## Estado del frontend
 
-- `frontend/src/features/nutricion/pages/MiNutricionPage.tsx` sigue mostrando "En construccion".
-- `frontend/src/features/vinculos/pages/PerfilBoxeadorPage.tsx` sigue mostrando "En construccion" en las pestanas Entrenamientos, Nutricion y Evolucion.
+- `frontend/src/features/nutricion/pages/MiNutricionPage.tsx` integra el panel nutricional del boxeador.
+- La pestaña Nutrición de `PerfilBoxeadorPage.tsx` integra el panel del entrenador vinculado.
+- Aún hay otros placeholders del perfil fuera de nutrición, según el avance de sus respectivas HU.
 
 ## Validacion y entorno
 
-- `npm run build` del backend termino con exit code 0.
+- `npm run build` del backend terminó con exit code 0.
+- `npm run build` del frontend terminó con exit code 0.
 - No se ejecutaron pruebas: se acordó dejarlas para la siguiente etapa.
 - El backend declara Node.js `>=24.9`; el entorno usado en esta sesion era Node `22.18.0` y npm mostro advertencias de engine.
 - El esquema usa sincronizacion TypeORM solo en desarrollo; el proyecto aun no tiene migraciones configuradas. La nueva columna `aprobada` necesita una migracion antes de desplegar con sincronizacion desactivada.

@@ -1,0 +1,268 @@
+import { useState, type FormEvent } from 'react';
+
+import { getApiErrorMessage } from '../../../core/api';
+import { hoyISO } from '../../../shared/utils/fechas';
+import { Button, Card, Cargando, Empty, Field, Tag, useToast } from '../../../shared/ui';
+
+import {
+  useCalcularReferencia,
+  useObjetivosBoxeador,
+  useRegistrarConsumo,
+  useResumenNutricional,
+  useResolverReferencia,
+} from '../hooks/useNutricion';
+
+interface PanelNutricionProps {
+  idBoxeador: number;
+  modo: 'boxeador' | 'entrenador';
+}
+
+const etiquetaEstado: Record<string, string> = {
+  POR_DEBAJO: 'Por debajo',
+  EN_RANGO: 'En rango',
+  EXCEDIDO: 'Excedido',
+};
+
+const tonoEstado: Record<string, 'aviso' | 'ok' | 'peligro'> = {
+  POR_DEBAJO: 'aviso',
+  EN_RANGO: 'ok',
+  EXCEDIDO: 'peligro',
+};
+
+export function PanelNutricion({ idBoxeador, modo }: PanelNutricionProps) {
+  const { mostrar } = useToast();
+  const resumen = useResumenNutricional(idBoxeador);
+  const objetivos = useObjetivosBoxeador(modo === 'boxeador' ? undefined : idBoxeador);
+  const calcular = useCalcularReferencia(idBoxeador);
+  const registrar = useRegistrarConsumo(idBoxeador);
+  const resolver = useResolverReferencia(idBoxeador);
+
+  const [objetivoId, setObjetivoId] = useState('');
+  const [fechaPesaje, setFechaPesaje] = useState(hoyISO());
+  const [fechaConsumo, setFechaConsumo] = useState(hoyISO());
+  const [calorias, setCalorias] = useState('');
+  const [proteinas, setProteinas] = useState('');
+  const [carbohidratos, setCarbohidratos] = useState('');
+  const [grasas, setGrasas] = useState('');
+  const [ajustar, setAjustar] = useState(false);
+
+  const referencia = resumen.data?.referenciaVigente;
+  const pendiente = resumen.data?.referenciaPendiente;
+
+  const calcularReferencia = async (event: FormEvent) => {
+    event.preventDefault();
+    if (!objetivoId) {
+      mostrar('Seleccioná un objetivo.', 'info');
+      return;
+    }
+    try {
+      await calcular.mutateAsync({ objetivoId: Number(objetivoId), fechaPesaje });
+      mostrar('Sugerencia nutricional calculada.', 'ok');
+    } catch (error) {
+      mostrar(getApiErrorMessage(error), 'info');
+    }
+  };
+
+  const registrarConsumo = async (event: FormEvent) => {
+    event.preventDefault();
+    try {
+      await registrar.mutateAsync({
+        fecha: fechaConsumo,
+        caloriasConsumidas: Number(calorias),
+        proteinasConsumidas: Number(proteinas),
+        carbohidratosConsumidos: Number(carbohidratos),
+        grasasConsumidas: Number(grasas),
+      });
+      setCalorias('');
+      setProteinas('');
+      setCarbohidratos('');
+      setGrasas('');
+      mostrar('Consumo registrado.', 'ok');
+    } catch (error) {
+      mostrar(getApiErrorMessage(error), 'info');
+    }
+  };
+
+  const aprobar = async () => {
+    if (!pendiente) return;
+    try {
+      await resolver.mutateAsync({
+        idReferencia: pendiente.idReferenciaNutricional,
+        datos: { accion: 'APROBAR' },
+      });
+      setAjustar(false);
+      mostrar('Meta aprobada.', 'ok');
+    } catch (error) {
+      mostrar(getApiErrorMessage(error), 'info');
+    }
+  };
+
+  if (resumen.isPending) return <Cargando />;
+  if (resumen.isError) {
+    return <Empty titulo="No se pudo cargar la nutrición" descripcion={getApiErrorMessage(resumen.error)} />;
+  }
+
+  const datos = resumen.data;
+
+  return (
+    <>
+      {modo === 'boxeador' && (
+        <Card>
+          <div className="card-head">
+            <h3>Calcular referencia</h3>
+          </div>
+          {objetivos.isPending ? (
+            <Cargando />
+          ) : objetivos.isError ? (
+            <p className="error-text">{getApiErrorMessage(objetivos.error)}</p>
+          ) : (
+            <form onSubmit={calcularReferencia}>
+              <div className="field-row">
+                <Field label="Objetivo" htmlFor="objetivo-nutricion">
+                  <select
+                    id="objetivo-nutricion"
+                    value={objetivoId}
+                    onChange={(event) => setObjetivoId(event.target.value)}
+                  >
+                    <option value="">Seleccionar objetivo</option>
+                    {objetivos.data?.map((objetivo) => (
+                      <option key={objetivo.idObjetivo} value={objetivo.idObjetivo}>
+                        {objetivo.descripcion}
+                        {objetivo.pesoObjetivo ? ` · ${objetivo.pesoObjetivo} kg` : ''}
+                      </option>
+                    ))}
+                  </select>
+                </Field>
+                <Field label="Fecha de pesaje" htmlFor="fecha-pesaje">
+                  <input
+                    id="fecha-pesaje"
+                    type="date"
+                    value={fechaPesaje}
+                    onChange={(event) => setFechaPesaje(event.target.value)}
+                  />
+                </Field>
+              </div>
+              <Button type="submit" disabled={calcular.isPending}>
+                {calcular.isPending ? 'Calculando…' : 'Calcular sugerencia'}
+              </Button>
+            </form>
+          )}
+        </Card>
+      )}
+
+      {pendiente && modo === 'entrenador' && (
+        <Card>
+          <div className="card-head">
+            <h3>Sugerencia pendiente</h3>
+            <Tag tono="aviso">Pendiente</Tag>
+          </div>
+          <div className="grid">
+            <div className="stat"><span className="lbl">Calorías</span><div className="val">{pendiente.caloriasDiarias}<span className="u">kcal</span></div></div>
+            <div className="stat"><span className="lbl">Proteínas</span><div className="val">{pendiente.proteinas}<span className="u">g</span></div></div>
+            <div className="stat"><span className="lbl">Carbohidratos</span><div className="val">{pendiente.carbohidratos}<span className="u">g</span></div></div>
+            <div className="stat"><span className="lbl">Grasas</span><div className="val">{pendiente.grasas}<span className="u">g</span></div></div>
+          </div>
+
+          {!ajustar ? (
+            <div className="actions end">
+              <Button variant="secondary" onClick={() => setAjustar(true)}>Ajustar manualmente</Button>
+              <Button variant="ok" onClick={aprobar} disabled={resolver.isPending}>Aprobar sugerencia</Button>
+            </div>
+          ) : (
+            <form onSubmit={async (event) => {
+              event.preventDefault();
+              try {
+                await resolver.mutateAsync({
+                  idReferencia: pendiente.idReferenciaNutricional,
+                  datos: {
+                    accion: 'AJUSTAR',
+                    caloriasDiarias: Number(calorias || pendiente.caloriasDiarias),
+                    proteinas: Number(proteinas || pendiente.proteinas),
+                    carbohidratos: Number(carbohidratos || pendiente.carbohidratos),
+                    grasas: Number(grasas || pendiente.grasas),
+                  },
+                });
+                setAjustar(false);
+                mostrar('Meta ajustada.', 'ok');
+              } catch (error) {
+                mostrar(getApiErrorMessage(error), 'info');
+              }
+            }}>
+              <div className="field-row">
+                <Field label="Calorías" htmlFor="ajuste-calorias"><input id="ajuste-calorias" type="number" min="0" defaultValue={pendiente.caloriasDiarias} onChange={(event) => setCalorias(event.target.value)} /></Field>
+                <Field label="Proteínas" htmlFor="ajuste-proteinas"><input id="ajuste-proteinas" type="number" min="0" defaultValue={pendiente.proteinas} onChange={(event) => setProteinas(event.target.value)} /></Field>
+                <Field label="Carbohidratos" htmlFor="ajuste-carbohidratos"><input id="ajuste-carbohidratos" type="number" min="0" defaultValue={pendiente.carbohidratos} onChange={(event) => setCarbohidratos(event.target.value)} /></Field>
+                <Field label="Grasas" htmlFor="ajuste-grasas"><input id="ajuste-grasas" type="number" min="0" defaultValue={pendiente.grasas} onChange={(event) => setGrasas(event.target.value)} /></Field>
+              </div>
+              <div className="actions end">
+                <Button variant="secondary" type="button" onClick={() => setAjustar(false)}>Cancelar</Button>
+                <Button type="submit" disabled={resolver.isPending}>Guardar ajuste</Button>
+              </div>
+            </form>
+          )}
+        </Card>
+      )}
+
+      {modo === 'boxeador' && (
+        <Card>
+          <div className="card-head">
+            <h3>Registrar consumo</h3>
+          </div>
+          <form onSubmit={registrarConsumo}>
+            <Field label="Fecha" htmlFor="fecha-consumo">
+              <input id="fecha-consumo" type="date" value={fechaConsumo} onChange={(event) => setFechaConsumo(event.target.value)} />
+            </Field>
+            <div className="field-row">
+              <Field label="Calorías" htmlFor="calorias"><input id="calorias" type="number" min="0" value={calorias} onChange={(event) => setCalorias(event.target.value)} /></Field>
+              <Field label="Proteínas (g)" htmlFor="proteinas"><input id="proteinas" type="number" min="0" value={proteinas} onChange={(event) => setProteinas(event.target.value)} /></Field>
+              <Field label="Carbohidratos (g)" htmlFor="carbohidratos"><input id="carbohidratos" type="number" min="0" value={carbohidratos} onChange={(event) => setCarbohidratos(event.target.value)} /></Field>
+              <Field label="Grasas (g)" htmlFor="grasas"><input id="grasas" type="number" min="0" value={grasas} onChange={(event) => setGrasas(event.target.value)} /></Field>
+            </div>
+            <Button type="submit" disabled={registrar.isPending}>{registrar.isPending ? 'Guardando…' : 'Registrar consumo'}</Button>
+          </form>
+        </Card>
+      )}
+
+      {referencia ? (
+        <Card>
+          <div className="card-head">
+            <h3>Meta vigente</h3>
+            <Tag tono="ok">Aprobada</Tag>
+          </div>
+          <div className="grid">
+            {[
+              { titulo: 'Calorías', consumido: datos.consumoDiario.caloriasConsumidas, objetivo: referencia.caloriasDiarias, progreso: datos.progreso?.calorias, unidad: 'kcal' },
+              { titulo: 'Proteínas', consumido: datos.consumoDiario.proteinasConsumidas, objetivo: referencia.proteinas, progreso: datos.progreso?.proteinas, unidad: 'g' },
+              { titulo: 'Carbohidratos', consumido: datos.consumoDiario.carbohidratosConsumidos, objetivo: referencia.carbohidratos, progreso: datos.progreso?.carbohidratos, unidad: 'g' },
+              { titulo: 'Grasas', consumido: datos.consumoDiario.grasasConsumidas, objetivo: referencia.grasas, progreso: datos.progreso?.grasas, unidad: 'g' },
+            ].map(({ titulo, consumido, objetivo, progreso, unidad }) => (
+              <div className="stat" key={titulo}>
+                <span className="lbl">{titulo}</span>
+                <div className="val">{consumido}<span className="u">/ {objetivo} {unidad}</span></div>
+                <div className="bar"><i style={{ width: `${Math.min(progreso?.porcentaje ?? 0, 100)}%` }} /></div>
+                {progreso && <Tag tono={tonoEstado[progreso.estado]}>{etiquetaEstado[progreso.estado]}</Tag>}
+              </div>
+            ))}
+          </div>
+        </Card>
+      ) : (
+        <Empty titulo="Sin referencia vigente" descripcion="Calculá una referencia o esperá a que el entrenador apruebe una sugerencia." />
+      )}
+
+      {datos.entradas.length > 0 && (
+        <Card>
+          <div className="card-head"><h3>Consumos registrados hoy</h3></div>
+          {datos.entradas.map((entrada) => (
+            <div className="list-item" key={entrada.idRegistroConsumo}>
+              <div className="l-main">
+                <h4>{entrada.caloriasConsumidas} kcal</h4>
+                <div className="mu">Proteínas {entrada.proteinasConsumidas} g · Carbohidratos {entrada.carbohidratosConsumidos} g · Grasas {entrada.grasasConsumidas} g</div>
+              </div>
+              <Tag tono="neutro">{entrada.fecha}</Tag>
+            </div>
+          ))}
+        </Card>
+      )}
+    </>
+  );
+}

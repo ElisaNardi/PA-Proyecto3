@@ -8,6 +8,7 @@ import { PanelEntrenamientos } from '../../entrenamientos/components/PanelEntren
 import { PlanificacionForm } from '../../entrenamientos/components/PlanificacionForm';
 import { PanelEvolucion } from '../../evolucion';
 import { ListaLesiones } from '../../lesiones';
+import { PanelNutricion } from '../../nutricion/components/PanelNutricion';
 import { ResumenBoxeador } from '../components/ResumenBoxeador';
 import { usePerfilBoxeador } from '../hooks/usePerfilBoxeador';
 
@@ -115,7 +116,7 @@ export default function PerfilBoxeadorPage() {
           </section>
         )}
 
-        {pestana === 'nutricion' && <Empty titulo="En construcción" />}
+        {pestana === 'nutricion' && <PanelNutricion idBoxeador={perfil.idBoxeador} modo="entrenador" />}
       </div>
     </>
   );
