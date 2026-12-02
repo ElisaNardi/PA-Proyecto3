@@ -1,11 +1,13 @@
 import { ForbiddenException } from "@nestjs/common";
 
 import { Rol } from "../../../../shared/domain/enums";
+import { AppErrorCode } from "../../../../shared/exceptions";
 
 import { type IUsuariosRepository } from "../../../usuarios/domain/ports";
 import { UsuariosFactory } from "../../../usuarios/domain/factories";
 import { Sexo } from "../../../usuarios/domain/enums";
 import { BoxeadorFinder } from "../../../usuarios/application/services";
+import { BoxeadorNoEncontradoException } from "../../../usuarios/application/exceptions";
 
 import { type ILesionesRepository } from "../../domain/ports";
 import { LesionesFactory } from "../../domain/factories";
@@ -94,8 +96,17 @@ describe('ObtenerLesionUseCase', () => {
     it('lanza 404 si la lesión no existe', async () => {
         findLesionById.mockResolvedValue(null);
 
-        await expect(useCase.execute(99, ID_BOXEADOR, Rol.BOXEADOR)).rejects.toBeInstanceOf(LesionNoEncontradaException);
+        const ejecucion = useCase.execute(99, ID_BOXEADOR, Rol.BOXEADOR);
+
+        await expect(ejecucion).rejects.toBeInstanceOf(LesionNoEncontradaException);
+        await expect(ejecucion).rejects.toMatchObject({ code: AppErrorCode.NOT_FOUND });
         expect(findUsuarioById).not.toHaveBeenCalled();
+    });
+
+    it('propaga el 404 del validator si el boxeador dueño no existe', async () => {
+        findUsuarioById.mockResolvedValue(null);
+
+        await expect(useCase.execute(5, ID_BOXEADOR, Rol.BOXEADOR)).rejects.toBeInstanceOf(BoxeadorNoEncontradoException);
     });
 
     it('lanza 403 a otro boxeador', async () => {

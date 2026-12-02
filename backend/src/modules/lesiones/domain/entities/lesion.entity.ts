@@ -41,7 +41,7 @@ export class Lesion {
         }
 
         const masReciente = this.cambiosEstado.reduce((masReciente, actual) =>
-            actual.getFecha() > masReciente.getFecha() ? actual : masReciente
+            actual.getFecha() >= masReciente.getFecha() ? actual : masReciente
         );
 
         return masReciente.getEstadoActual();

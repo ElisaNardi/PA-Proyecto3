@@ -1,24 +1,33 @@
 import { Column, Entity, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
-
 import { DecimalColumn } from '../../../../../shared/infrastructure/persistence/decorators';
-
 import { EntrenamientoOrmEntity } from './entrenamiento.orm-entity';
 
+// Representación de la tabla objetivos en PostgreSQL.
 @Entity('objetivos')
 export class ObjetivoOrmEntity {
-  @PrimaryGeneratedColumn()
-  id!: number;
 
-  @Column()
-  entrenamientoId!: number;
+    // Identificador autogenerado por la base de datos.
+    @PrimaryGeneratedColumn()
+    id!: number;
 
-  @ManyToOne(() => EntrenamientoOrmEntity)
-  @JoinColumn({ name: 'entrenamientoId' })
-  entrenamiento!: EntrenamientoOrmEntity;
+    // Clave foránea del entrenamiento al que pertenece el objetivo.
+    @Column()
+    entrenamientoId!: number;
 
-  @Column({ type: 'varchar', length: 255 })
-  descripcion!: string;
+    // Muchos objetivos pueden pertenecer a un mismo entrenamiento.
+    @ManyToOne(() => EntrenamientoOrmEntity)
+    @JoinColumn({ name: 'entrenamientoId' })
+    entrenamiento!: EntrenamientoOrmEntity;
 
-  @DecimalColumn({ precision: 5, scale: 2 })
-  pesoObjetivo!: number;
+    // Descripción de la meta propuesta.
+    @Column({ type: 'varchar', length: 255 })
+    descripcion!: string;
+
+    // Peso opcional: puede almacenarse como número decimal o NULL.
+    @DecimalColumn({
+        precision: 5,
+        scale: 2,
+        nullable: true
+    })
+    pesoObjetivo!: number | null;
 }
