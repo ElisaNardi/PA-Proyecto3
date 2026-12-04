@@ -6,9 +6,7 @@ import { MonitoreoPersistenceModule } from '../monitoreo/infrastructure/persiste
 import { UsuariosModule } from '../usuarios/usuarios.module';
 
 import { EvolucionController } from './infrastructure/presentation/evolucion.controller';
-import { EvolucionPesoController } from './infrastructure/presentation/evolucion-peso.controller';
 import { ConsumosLector, EntrenamientosLector, MedicionesLector } from './infrastructure/lectores';
-import { ObtenerEvolucionDePesoUseCase } from './application/use-cases/obtener-evolucion-de-peso.use-case';
 
 import { MEDICIONES_LECTOR_TOKEN, CONSUMOS_LECTOR_TOKEN, ENTRENAMIENTOS_LECTOR_TOKEN } from './domain/ports';
 
@@ -24,12 +22,10 @@ import { AccesoEvolucionValidator } from './application/services';
     EntrenamientosPersistenceModule
   ],
   controllers: [
-    EvolucionController,
-    EvolucionPesoController
+    EvolucionController
   ],
   providers: [
     ObtenerEvolucionBoxeadorUseCase,
-    ObtenerEvolucionDePesoUseCase,
     AccesoEvolucionValidator,
     EvolucionFacade,
     // Adaptadores que responden los puertos de Evolución con los datos reales de Monitoreo y Entrenamientos.
