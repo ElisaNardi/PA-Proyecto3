@@ -1,5 +1,4 @@
 //construir la respuesta de la API
-
 import { Entrenamiento } from '../../domain/entities';
 import {  AsignarEntrenamientoResponse, AdvertenciaLesionResponse} from '../responses/asignar-entrenamiento.response';
 import { Objetivo } from '../../domain/entities';
@@ -38,6 +37,7 @@ export class EntrenamientosResponseMapper {
                 }))
             })),
 
+            objetivos: entrenamiento.getObjetivos().map(objetivo => this.toObjetivoResponse(objetivo)),
             advertencias
         };
     }
@@ -126,6 +126,7 @@ export class EntrenamientosResponseMapper {
                 .toISOString().slice(0, 10),
             fechaFin: entrenamiento.getFechaFin()
                 ?.toISOString().slice(0, 10) ?? null,
+              fechaPelea: entrenamiento.getFechaPelea()?.toISOString().slice(0, 10) ?? null,
             // Estado calculado desde la entidad de dominio.
             estado: entrenamiento.getEstado()
         };
@@ -133,13 +134,13 @@ export class EntrenamientosResponseMapper {
 
     // HU-03: mostrar toda la planificación.
     static toDetalle(
-        entrenamiento: Entrenamiento
+        entrenamiento: Entrenamiento,
+        puedeEditar = false
     ): EntrenamientoDetalleResponse {
         return {
             // Reutilizar los datos generales del entrenamiento.
             ...this.toResumen(entrenamiento),
-            fechaPelea: entrenamiento.getFechaPelea()
-                ?.toISOString().slice(0, 10) ?? null,
+            puedeEditar,
             rutinas: entrenamiento.getRutinas().map(
                 rutina => this.toRutinaDetalle(rutina)
             ),
@@ -156,7 +157,7 @@ export class EntrenamientosResponseMapper {
         advertencias: AdvertenciaLesionResponse[]
     ): AjustarEntrenamientoResponse {
         return {
-            ...this.toDetalle(entrenamiento),
+            ...this.toDetalle(entrenamiento, true),
             advertencias
         };
     }

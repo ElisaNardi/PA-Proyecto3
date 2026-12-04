@@ -123,12 +123,15 @@ export class EntrenamientosRepository
                 rutinasGuardadas.push(rutinaDominio);
             }
 
-            // 5. Reconstruir el entrenamiento completo del dominio.
-            // Al crearse todavía no tiene objetivos asociados.
+            const objetivosOrm = entrenamiento.getObjetivos().map(objetivo =>
+                EntrenamientosOrmMapper.objetivoToOrm(objetivo, entrenamientoGuardado.id)
+            );
+            const objetivosGuardados = objetivosOrm.length > 0 ? await manager.save(objetivosOrm) : [];
+
             return EntrenamientosOrmMapper.toDomain(
                 entrenamientoGuardado,
                 rutinasGuardadas,
-                []
+                objetivosGuardados.map(objetivo => EntrenamientosOrmMapper.objetivoToDomain(objetivo))
             );
         });
     }

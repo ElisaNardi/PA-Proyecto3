@@ -1,7 +1,6 @@
 import {IsArray, IsInt, IsPositive, IsObject, ValidateIf, ValidateNested, ArrayUnique} from 'class-validator';
 import { Type } from 'class-transformer';
-import { CrearEjercicioDto } from
-    './asignar-entrenamiento.dto';
+import { CrearEjercicioDto } from './asignar-entrenamiento.dto';
 
 // Reutilizar los atributos y validaciones de CrearEjercicioDto.
 // Agregamos el identificador porque el ejercicio ya existe.

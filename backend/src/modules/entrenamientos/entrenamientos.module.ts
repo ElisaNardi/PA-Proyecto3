@@ -1,4 +1,7 @@
 import { Module } from '@nestjs/common';
+import { SugerenciasService } from './application/services/sugerencias.service';
+import { SugerenciasRepository } from './infrastructure/persistence/repositories/sugerencias.repository';
+import { SugerenciasController } from './infrastructure/presentation/controllers/sugerencias.controller';
 
 // Módulos externos.
 import { UsuariosModule } from '../usuarios/usuarios.module';
@@ -54,11 +57,14 @@ import { ConsultarAdvertenciasUseCase } from'./application/use-cases/consultar-a
     // Registrar todos los endpoints del módulo.
     controllers: [
         EntrenamientosController,
-        RutinasController
+        RutinasController,
+        SugerenciasController
     ],
 
     // Registrar los componentes que NestJS debe instanciar.
     providers: [
+        SugerenciasRepository,
+        SugerenciasService,
 
         // HU-01.
         AsignarEntrenamientoUseCase,

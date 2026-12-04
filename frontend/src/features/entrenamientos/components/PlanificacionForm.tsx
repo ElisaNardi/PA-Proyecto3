@@ -1,12 +1,14 @@
 import { useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 
 import { TipoEntrenamiento } from '../../../core/types/enums';
-import { Button, Card } from '../../../shared/ui';
-import { etiquetaEnum } from '../../../shared/utils';
+import { Button, Card, Tag } from '../../../shared/ui';
+import { etiquetaEnum, formatearFecha, hoyISO } from '../../../shared/utils';
 import { useLesionesActivas } from '../../lesiones/hooks/useLesiones';
+import { usePerfilBoxeador } from '../../vinculos/hooks/usePerfilBoxeador';
 import type { EntrenamientoDetalle } from '../types/entrenamiento.types';
-import { ajustarPlan, asignarPlan, type Planificacion } from '../api/entrenamientos.api';
-import { FormularioAccion } from './FormularioAccion';
+import { ajustarPlan, asignarPlan, listarEntrenamientos, type Planificacion } from '../api/entrenamientos.api';
+import { FormularioAccion, numeroOpcional } from './FormularioAccion';
 import { EditorVariasRutinas, leerEjercicios } from './EditorRutinas';
 
 // Se comparte entre la asignación y todos los ajustes del entrenador.
@@ -40,8 +42,12 @@ export function useAvisoLesiones(boxeadorId: number) {
   return { aviso, bloqueado: consulta.isPending || consulta.isError };
 }
 
-function CamposPlan({ inicial }: { inicial?: EntrenamientoDetalle }) {
+function CamposPlan({ inicial, proximaPelea }: {
+  inicial?: EntrenamientoDetalle;
+  proximaPelea?: string;
+}) {
   const [tipo, setTipo] = useState(inicial?.tipoEntrenamiento ?? TipoEntrenamiento.RUTINARIO);
+  const [pelea, setPelea] = useState(inicial?.fechaPelea ?? '');
 
   return (
     <>
@@ -61,10 +67,48 @@ function CamposPlan({ inicial }: { inicial?: EntrenamientoDetalle }) {
       </label>
       <label className="field">
         {tipo === TipoEntrenamiento.PRE_PELEA ? 'Fecha de pelea (obligatoria)' : 'Fecha de pelea (opcional)'}
-        <input name="pelea" type="date" defaultValue={inicial?.fechaPelea ?? ''}
+        <input name="pelea" type="date" value={pelea} onChange={e => setPelea(e.target.value)}
           required={tipo === TipoEntrenamiento.PRE_PELEA} />
       </label>
+      {!inicial && proximaPelea && tipo !== TipoEntrenamiento.RUTINARIO && (
+        <div className="actions">
+          <Button size="sm" variant="secondary" onClick={() => setPelea(proximaPelea)}>
+            Usar fecha de pelea planificada
+          </Button>
+        </div>
+      )}
     </>
+  );
+}
+
+function CamposObjetivos() {
+  const [filas, setFilas] = useState<string[]>([]);
+
+  return (
+    <fieldset>
+      <legend>Objetivos (opcional)</legend>
+      {filas.map((id, indice) => (
+        <fieldset key={id}>
+          <legend>Objetivo {indice + 1}</legend>
+          <input type="hidden" name="objetivos" value={id} />
+          <label className="field">Descripción de la meta
+            <input name={`objetivo.${id}.descripcion`} required maxLength={255} pattern=".*\S.*" />
+          </label>
+          <label className="field">Peso objetivo en kg (opcional)
+            <input name={`objetivo.${id}.peso`} type="number" min="0.01" max="999.99" step="0.01" />
+          </label>
+          <Button size="sm" variant="subtle" onClick={() => setFilas(actuales => actuales.filter(f => f !== id))}>
+            Quitar objetivo
+          </Button>
+        </fieldset>
+      ))}
+      <Button size="sm" variant="secondary" onClick={() => {
+        const id = crypto.randomUUID();
+        setFilas(actuales => [...actuales, id]);
+      }}>
+        Agregar objetivo
+      </Button>
+    </fieldset>
   );
 }
 
@@ -73,6 +117,15 @@ export function PlanificacionForm({ boxeadorId, inicial }: {
   inicial?: EntrenamientoDetalle;
 }) {
   const advertencia = useAvisoLesiones(boxeadorId);
+  const perfil = usePerfilBoxeador(boxeadorId);
+  const historial = useQuery({
+    queryKey: ['entrenamientos', 'lista', boxeadorId],
+    queryFn: () => listarEntrenamientos(boxeadorId),
+  });
+  const fechas = (historial.data ?? []).flatMap(plan => plan.fechaPelea ? [plan.fechaPelea] : []).sort();
+  const proximaPelea = fechas.find(fecha => fecha >= hoyISO());
+  const ultimaPelea = fechas[fechas.length - 1];
+  const categoria = perfil.data?.categoria;
 
   async function enviar(datos: FormData) {
     const plan: Planificacion = {
@@ -87,7 +140,11 @@ export function PlanificacionForm({ boxeadorId, inicial }: {
     const rutinas = datos.getAll('grupos').map(grupo => ({
       ejercicios: leerEjercicios(datos, String(grupo)).map(fila => fila.ejercicio),
     }));
-    return asignarPlan(boxeadorId, plan, rutinas);
+    const objetivos = datos.getAll('objetivos').map(id => ({
+      descripcion: String(datos.get(`objetivo.${id}.descripcion`) ?? '').trim(),
+      pesoObjetivo: numeroOpcional(datos, `objetivo.${id}.peso`),
+    }));
+    return asignarPlan(boxeadorId, plan, rutinas, objetivos);
   }
 
   return (
@@ -98,8 +155,18 @@ export function PlanificacionForm({ boxeadorId, inicial }: {
         enviar={enviar}
         {...advertencia}
       >
-        <CamposPlan inicial={inicial} />
-        {!inicial && <EditorVariasRutinas />}
+        <div className="actions">
+          <Tag>Categoría: {categoria ? etiquetaEnum(categoria) : perfil.isPending ? 'Cargando…' : perfil.isError ? 'No disponible' : 'Sin registrar'}</Tag>
+          {proximaPelea ? <Tag>Próxima pelea: {formatearFecha(proximaPelea)}</Tag>
+            : ultimaPelea && <Tag>Última pelea planificada: {formatearFecha(ultimaPelea)}</Tag>}
+        </div>
+        <CamposPlan inicial={inicial} proximaPelea={proximaPelea} />
+        {!inicial && (
+          <>
+            <EditorVariasRutinas />
+            <CamposObjetivos />
+          </>
+        )}
       </FormularioAccion>
     </Card>
   );

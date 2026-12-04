@@ -27,7 +27,21 @@ export function ResumenBoxeador({ perfil }: { perfil: PerfilBoxeadorResponse }) 
           <div className="lbl">Altura inicial</div>
           <div className="val">
             {perfil.alturaInicial ?? guion}
-            {perfil.alturaInicial !== null && <span className="u">m</span>}
+            {perfil.alturaInicial !== null && <span className="u">cm</span>}
+          </div>
+        </div>
+        <div className="stat">
+          <div className="lbl">Peso actual</div>
+          <div className="val">
+            {perfil.pesoActual ?? guion}
+            {perfil.pesoActual != null && <span className="u">kg</span>}
+          </div>
+        </div>
+        <div className="stat">
+          <div className="lbl">Envergadura</div>
+          <div className="val">
+            {perfil.envergadura ?? guion}
+            {perfil.envergadura != null && <span className="u">cm</span>}
           </div>
         </div>
       </div>

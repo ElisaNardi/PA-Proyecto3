@@ -9,6 +9,8 @@ export interface PerfilBoxeadorResponse {
     sexo: Sexo;
     categoria: CategoriaPeso | null;
     pesoInicial: number | null;
+    pesoActual: number | null;
+    envergadura: number | null;
     alturaInicial: number | null;
     entrenadorId: number | null;
 }

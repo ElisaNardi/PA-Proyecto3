@@ -50,7 +50,7 @@ export class AccesoEntrenamientoValidator {
             );
         }
     }
-    // HU-03: permitir la consulta al entrenador responsable
+    // HU-03: permitir la consulta al entrenador vinculado
     // o al boxeador propietario.
     async validarConsulta(
         entrenamiento: Entrenamiento,
@@ -58,8 +58,8 @@ export class AccesoEntrenamientoValidator {
         rol: Rol
     ): Promise<void> {
         if (rol === Rol.ENTRENADOR) {
-            await this.validarEntrenador(
-                entrenamiento,
+            await this.validarVinculo(
+                entrenamiento.getBoxeadorId(),
                 usuarioId
             );
             return;

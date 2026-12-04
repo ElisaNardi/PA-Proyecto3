@@ -6,6 +6,7 @@ import { Button, Card, Cargando, Empty, Field, Tag, ViewHeader } from '../../../
 import { etiquetaEnum } from '../../../shared/utils';
 
 import { useBoxeadoresDelEntrenador } from '../../vinculos/hooks/useBoxeadores';
+import { usePerfilBoxeador } from '../../vinculos/hooks/usePerfilBoxeador';
 
 import { PanelEvolucion } from '../components/PanelEvolucion';
 
@@ -13,6 +14,8 @@ export default function EvolucionBoxeadoresPage() {
   const { usuario } = useAuth();
   const [elegido, setElegido] = useState<number | null>(null);
   const { data, isPending, isError, error, refetch, isFetching } = useBoxeadoresDelEntrenador(usuario?.idUsuario ?? 0);
+  const boxeador = data?.find(b => b.idBoxeador === elegido) ?? data?.[0];
+  const perfil = usePerfilBoxeador(boxeador?.idBoxeador ?? 0);
 
   if (!usuario) return null;
 
@@ -47,7 +50,7 @@ export default function EvolucionBoxeadoresPage() {
       </>
     );
   }
-  if (data.length === 0) {
+  if (!boxeador) {
     return (
       <>
         {cabecera}
@@ -59,7 +62,7 @@ export default function EvolucionBoxeadoresPage() {
     );
   }
 
-  const boxeador = data.find((b) => b.idBoxeador === elegido) ?? data[0];
+  const categoria = perfil.data?.categoria ?? boxeador.categoria;
 
   return (
     <>
@@ -79,7 +82,7 @@ export default function EvolucionBoxeadoresPage() {
           </select>
         </Field>
         <p className="mu">
-          Categoría actual: {boxeador.categoria ? <Tag>{etiquetaEnum(boxeador.categoria)}</Tag> : '—'}
+          Categoría actual: {categoria ? <Tag>{etiquetaEnum(categoria)}</Tag> : '—'}
         </p>
       </Card>
       <PanelEvolucion key={boxeador.idBoxeador} idBoxeador={boxeador.idBoxeador} comparar />

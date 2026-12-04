@@ -30,6 +30,7 @@ export function FormularioAccion({
       await Promise.all([
         cache.invalidateQueries({ queryKey: ['entrenamientos'] }),
         cache.invalidateQueries({ queryKey: ['evolucion'] }),
+        cache.invalidateQueries({ queryKey: ['nutricion', 'objetivos'] }),
       ]);
       setAbierto(false);
       setMensaje('Cambios guardados.');

@@ -8,6 +8,7 @@ export interface EntrenamientoResumen {
   tipoEntrenamiento: TipoEntrenamiento;
   fechaInicio: string;
   fechaFin: string | null;
+  fechaPelea: string | null;
   estado: EstadoEntrenamiento;
 }
 
@@ -43,7 +44,7 @@ export interface Objetivo {
 
 // El detalle incluye todo el resumen y agrega el contenido de la planificación.
 export interface EntrenamientoDetalle extends EntrenamientoResumen {
-  fechaPelea: string | null;
+  puedeEditar: boolean;
   rutinas: RutinaDetalle[];
   objetivos: Objetivo[];
 }

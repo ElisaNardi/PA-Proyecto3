@@ -64,13 +64,12 @@ export class EntrenamientosFactory {
     }
 
     const rutinas = d.rutinas.map(r => this.crearRutina(r));
-
-    const entrenamiento = new Entrenamiento( null, d.boxeadorId, d.tipoEntrenamiento, rutinas, [], d.fechaInicio, d.fechaFin, d.fechaPelea, d.entrenadorId ?? null );
+    const objetivos = (d.objetivos ?? []).map(objetivo => this.crearObjetivo(objetivo));
 
     return new Entrenamiento(
         null, d.boxeadorId, d.tipoEntrenamiento,
-        rutinas, [], d.fechaInicio, d.fechaFin, d.fechaPelea
-        //id-> null, [] -> objetivos
+        rutinas, objetivos, d.fechaInicio, d.fechaFin, d.fechaPelea,
+        d.entrenadorId ?? null
     );
     }
 

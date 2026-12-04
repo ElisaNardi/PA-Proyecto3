@@ -1,18 +1,11 @@
 import { ForbiddenException } from '@nestjs/common';
-
 import { Rol } from '../../../../shared/domain/enums';
-
-import { crearMocksEntrenamientos } from
-    '../../testing/entrenamientos.mocks';
-
+import { crearMocksEntrenamientos } from'../../testing/entrenamientos.mocks';
 
 describe('AccesoEntrenamientoValidator', () => {
-
     // Entrenador responsable y vinculado al boxeador.
     it('debe permitir el acceso al entrenador responsable', async () => {
-
         const mocks = crearMocksEntrenamientos();
-
         await expect(
             mocks.validator.validarEntrenador(
                 mocks.entrenamiento,
@@ -24,9 +17,7 @@ describe('AccesoEntrenamientoValidator', () => {
 
     // Rechazar a un entrenador que no creó el entrenamiento.
     it('debe rechazar a otro entrenador', async () => {
-
         const mocks = crearMocksEntrenamientos();
-
         await expect(
             mocks.validator.validarEntrenador(
                 mocks.entrenamiento,
@@ -38,13 +29,10 @@ describe('AccesoEntrenamientoValidator', () => {
 
     // El entrenador responsable también debe mantener el vínculo.
     it('debe rechazar a un entrenador que perdió el vínculo', async () => {
-
         const mocks = crearMocksEntrenamientos();
-
         mocks.boxeadorFinder.findOrFail.mockResolvedValue({
             getEntrenadorId: () => 99
         });
-
         await expect(
             mocks.validator.validarEntrenador(
                 mocks.entrenamiento,
@@ -56,9 +44,7 @@ describe('AccesoEntrenamientoValidator', () => {
 
     // El boxeador puede acceder a sus propios entrenamientos.
     it('debe permitir el acceso al boxeador propietario', () => {
-
         const mocks = crearMocksEntrenamientos();
-
         expect(() =>
             mocks.validator.validarBoxeador(
                 mocks.entrenamiento,
@@ -70,9 +56,7 @@ describe('AccesoEntrenamientoValidator', () => {
 
     // Impedir que un boxeador acceda a otro entrenamiento.
     it('debe rechazar a otro boxeador', () => {
-
         const mocks = crearMocksEntrenamientos();
-
         expect(() =>
             mocks.validator.validarBoxeador(
                 mocks.entrenamiento,
@@ -83,9 +67,7 @@ describe('AccesoEntrenamientoValidator', () => {
 
 
     it('debe permitir la consulta al boxeador propietario', async () => {
-
         const mocks = crearMocksEntrenamientos();
-
         await expect(
             mocks.validator.validarConsulta(
                 mocks.entrenamiento,
@@ -95,11 +77,8 @@ describe('AccesoEntrenamientoValidator', () => {
         ).resolves.toBeUndefined();
     });
 
-
     it('debe permitir la consulta al entrenador responsable', async () => {
-
         const mocks = crearMocksEntrenamientos();
-
         await expect(
             mocks.validator.validarConsulta(
                 mocks.entrenamiento,
@@ -109,11 +88,8 @@ describe('AccesoEntrenamientoValidator', () => {
         ).resolves.toBeUndefined();
     });
 
-
     it('debe rechazar la consulta de otro boxeador', async () => {
-
         const mocks = crearMocksEntrenamientos();
-
         await expect(
             mocks.validator.validarConsulta(
                 mocks.entrenamiento,
