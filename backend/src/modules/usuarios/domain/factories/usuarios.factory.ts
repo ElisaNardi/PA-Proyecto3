@@ -32,8 +32,8 @@ export class UsuariosFactory {
 
     static reconstruirBoxeador(input: ReconstruirBoxeadorInput): Boxeador {
         const email = Email.crear(input.email);
-        const pesoInicial = input.pesoInicial !== null ? Medida.crear(input.pesoInicial) : null;
-        const alturaInicial = input.alturaInicial !== null ? Medida.crear(input.alturaInicial) : null;
+        const pesoInicial = input.pesoInicial !== null ? Medida.create(input.pesoInicial, 'pesoInicial') : null;
+        const alturaInicial = input.alturaInicial !== null ? Medida.create(input.alturaInicial, 'alturaInicial') : null;
         return new Boxeador(
             input.id,
             input.nombre,

@@ -1,8 +1,8 @@
 export interface CrearPerimetrosInput {
-    brazo: number;
-    cintura: number;
-    cadera: number;
-    pecho: number;
-    muslo: number;
-    pantorrilla: number;
+    brazo?: number | null;
+    cintura?: number | null;
+    cadera?: number | null;
+    pecho?: number | null;
+    muslo?: number | null;
+    pantorrilla?: number | null;
 }

@@ -6,16 +6,35 @@ import { Medida } from "../../../../shared/domain/value-objects";
 import { Perimetros } from "../value-objects/perimetros.vo";
 
 export class MedicionFisica {
-    constructor(
-        private readonly id: number | null,
-        private readonly boxeadorId: number,
-        private readonly fecha: Date,
-        private readonly peso: Medida,
-        private readonly altura: Medida,
-        private readonly porcentajeGrasa: Medida | null,
-        private readonly perimetros: Perimetros | null,
-        private readonly envergadura: Medida | null
-    ) {}
+  constructor(
+    private readonly _id: number | null,
+    private readonly _boxeadorId: number,
+    private readonly _fecha: Date,
+    private readonly _peso: Medida,
+    private readonly _altura: Medida,
+    private readonly _porcentajeGrasa: Medida | null,
+    private readonly _envergadura: Medida | null,
+    private readonly _perimetros: Perimetros | null,
+    private readonly _categoriaPeso: CategoriaPeso,
+  ) {}
+  get id() { return this._id; }
+  get boxeadorId() { return this._boxeadorId; }
+  get fecha() { return this._fecha; }
+  get peso() { return this._peso.getMedida(); }
+  get altura() { return this._altura.getMedida(); }
+  get porcentajeGrasa() { return this._porcentajeGrasa?.getMedida() ?? null; }
+  get envergadura() { return this._envergadura?.getMedida() ?? null; }
+  get perimetros() { return this._perimetros; }
+  get categoriaPeso() { return this._categoriaPeso; }
+    
+    diferenciaCon(anterior: MedicionFisica) {
+        const dif = (a: number | null, b: number | null) => (a != null && b != null ? +(a - b).toFixed(2) : null);
+        return {
+            peso: dif(this.peso, anterior.peso),
+            porcentajeGrasa: dif(this.porcentajeGrasa, anterior.porcentajeGrasa),
+            perimetros: this._perimetros ? this._perimetros.diferenciaCon(anterior.perimetros) : null,
+        };
+    }
 
     // TODO: implementar calculo de distancia a categoria
     public distanciaAcategoria(categoria: CategoriaPeso): number {
@@ -40,15 +59,15 @@ export class MedicionFisica {
     }
 
     public getPeso(): number {
-        return this.peso.getMedida();
+        return this.peso;
     }
 
     public getAltura(): number {
-        return this.altura.getMedida();
+        return this.altura;
     }
 
     public getPorcentajeGrasa(): number | null {
-        return this.porcentajeGrasa ? this.porcentajeGrasa.getMedida() : null;
+        return this.porcentajeGrasa;
     }
 
     public getPerimetroBrazo(): number | null {
@@ -76,6 +95,6 @@ export class MedicionFisica {
     }
 
     public getEnvergadura(): number | null {
-        return this.envergadura ? this.envergadura.getMedida() : null;
+        return this.envergadura;
     }
 }

@@ -10,6 +10,8 @@ import { BoxeadorNoEncontradoException } from "../exceptions";
 import { BoxeadorFinder } from "../services";
 
 import { ObtenerPerfilBoxeadorUseCase } from "./obtener-perfil-boxeador.use-case";
+import type { IMedicionesRepository } from "../../../monitoreo/domain/ports/mediciones-repository.port";
+import { MedicionesFactory } from "../../../monitoreo/domain/factories/mediciones.factory";
 
 const ID_BOXEADOR = 7;
 const ID_ENTRENADOR = 3;
@@ -33,6 +35,8 @@ const perfilEsperado = {
     sexo: Sexo.MASCULINO,
     categoria: CategoriaPeso.WELTER,
     pesoInicial: 72.5,
+    pesoActual: null,
+    envergadura: null,
     alturaInicial: 178,
     entrenadorId: ID_ENTRENADOR
 };
@@ -40,6 +44,7 @@ const perfilEsperado = {
 describe('ObtenerPerfilBoxeadorUseCase', () => {
     let findById: jest.MockedFunction<IUsuariosRepository['findById']>;
     let useCase: ObtenerPerfilBoxeadorUseCase;
+    let historial: jest.MockedFunction<IMedicionesRepository['findByBoxeador']>;
 
     beforeEach(() => {
         findById = jest.fn().mockResolvedValue(boxeador);
@@ -49,7 +54,36 @@ describe('ObtenerPerfilBoxeadorUseCase', () => {
             findById,
             findBoxeadoresByEntrenador: jest.fn()
         };
-        useCase = new ObtenerPerfilBoxeadorUseCase(new BoxeadorFinder(repo));
+        historial = jest.fn().mockResolvedValue([]);
+        useCase = new ObtenerPerfilBoxeadorUseCase(new BoxeadorFinder(repo), {
+            findByBoxeador: historial,
+            save: jest.fn(),
+            findUltimaPorBoxeadores: jest.fn()
+        });
+    });
+
+    it('usa el historial cuando faltan medidas iniciales en el perfil', async () => {
+        findById.mockResolvedValue(UsuariosFactory.reconstruirBoxeador({
+            ...perfilEsperado,
+            id: ID_BOXEADOR,
+            passwordHash: 'hash',
+            pesoInicial: null,
+            alturaInicial: null,
+            categoria: null
+        }));
+        const factory = new MedicionesFactory();
+        historial.mockResolvedValue([
+            factory.crear(ID_BOXEADOR, new Date('2025-01-01'), 80, 178, null, null, null, CategoriaPeso.SEMIPESADO),
+            factory.crear(ID_BOXEADOR, new Date('2025-02-01'), 75, 179, null, 130, null, CategoriaPeso.MEDIANO)
+        ]);
+
+        await expect(useCase.execute(ID_BOXEADOR, ID_ENTRENADOR, Rol.ENTRENADOR)).resolves.toMatchObject({
+            pesoInicial: 80,
+            alturaInicial: 178,
+            pesoActual: 75,
+            envergadura: 130,
+            categoria: CategoriaPeso.MEDIANO
+        });
     });
 
     it('devuelve el perfil al boxeador dueño', async () => {
