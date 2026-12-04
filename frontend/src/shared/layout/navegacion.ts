@@ -1,7 +1,7 @@
 import type { ComponentType, SVGProps } from 'react';
 
 import { Rol } from '../../core/types';
-import { IconApple, IconBandage, IconChart, IconChat, IconHome, IconScale, IconUsers } from '../ui';
+import { IconApple, IconBandage, IconChart, IconChat, IconHome, IconScale, IconUser, IconUsers } from '../ui';
 
 export interface ItemNavegacion {
   ruta: string;
@@ -17,11 +17,13 @@ export const NAVEGACION: Record<Rol, ItemNavegacion[]> = {
     { ruta: '/boxeador/nutricion', etiqueta: 'Nutrición', Icono: IconApple },
     { ruta: '/boxeador/sugerencias', etiqueta: 'Sugerencias', Icono: IconChat },
     { ruta: '/boxeador/evolucion', etiqueta: 'Mi evolución', Icono: IconChart },
+    { ruta: '/boxeador/perfil', etiqueta: 'Mi perfil', Icono: IconUser },
   ],
   [Rol.ENTRENADOR]: [
     { ruta: '/entrenador/boxeadores', etiqueta: 'Boxeadores', Icono: IconUsers },
     { ruta: '/entrenador/sugerencias', etiqueta: 'Sugerencias', Icono: IconChat },
     { ruta: '/entrenador/evolucion', etiqueta: 'Evolución', Icono: IconChart },
+    { ruta: '/entrenador/perfil', etiqueta: 'Mi perfil', Icono: IconUser },
   ],
 };
 
