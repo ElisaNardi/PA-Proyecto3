@@ -1,6 +1,7 @@
 //El DTO define qué datos recibimos. La Response define qué datos devolvemos al front
 
 import { TipoEntrenamiento } from '../../domain/enums';
+import type { ObjetivoResponse } from './objetivo.response';
 
 export interface AdvertenciaLesionResponse {
     tipo: 'LESION_ACTIVA';
@@ -27,5 +28,6 @@ export interface AsignarEntrenamientoResponse {
     fechaFin: string | null;
     fechaPelea: string | null;
     rutinas: RutinaAsignadaResponse[];
+    objetivos: ObjetivoResponse[];
     advertencias: AdvertenciaLesionResponse[];
 }

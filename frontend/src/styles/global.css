@@ -80,7 +80,13 @@ label{display:block;font:600 12px var(--f-body);letter-spacing:.03em;text-transf
 .stat{background:var(--surface);border:1px solid var(--line-soft);border-radius:var(--radius);padding:18px}
 .stat .lbl{font:600 11.5px var(--f-body);text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
 .stat .val{font-family:var(--f-cond);font-size:38px;color:var(--ink);letter-spacing:.01em;margin:4px 0 10px;font-variant-numeric:tabular-nums}
-.stat .val .u{font-family:var(--f-body);font-size:14px;color:var(--muted);font-weight:600;margin-left:3px}
+.stat .val .u{font-family:var(--f-body);font-size:14px;color:var(--muted);font-weight:600;margin-left:8px}
+.medidas-grid{display:grid;gap:8px;margin-top:8px}
+.medidas-grid > div{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 20px}
+.medidas-grid .label{color:var(--muted)}
+.mediciones-section + .mediciones-section{margin-top:16px}
+.sugerencia-item{padding:16px 0;border-top:1px solid var(--line)}
+.sugerencia-texto{margin:10px 0;white-space:pre-wrap;overflow-wrap:anywhere}
 .mu{color:var(--muted);font-size:13px}
 .num{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
 

@@ -10,5 +10,5 @@ export interface IEntrenamientosLector {
     findRutinasEntre(boxeadorId: number, desde: Date, hasta: Date): Promise<RutinaAsignada[]>;
 
     // Peso objetivo del objetivo vigente (null si el boxeador no tiene objetivo cargado).
-    findPesoObjetivoVigente(boxeadorId: number): Promise<number | null>;
+    findPesoObjetivoVigente(boxeadorId: number, fecha: Date): Promise<number | null>;
 }

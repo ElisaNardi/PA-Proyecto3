@@ -57,7 +57,7 @@ export function PanelNutricion({ idBoxeador, modo }: PanelNutricionProps) {
     }
     try {
       await calcular.mutateAsync({ objetivoId: Number(objetivoId), fechaPesaje });
-      mostrar('Sugerencia nutricional calculada.', 'ok');
+      mostrar('Meta nutricional enviada para revisión.', 'ok');
     } catch (error) {
       mostrar(getApiErrorMessage(error), 'info');
     }
@@ -109,7 +109,7 @@ export function PanelNutricion({ idBoxeador, modo }: PanelNutricionProps) {
       {modo === 'boxeador' && (
         <Card>
           <div className="card-head">
-            <h3>Calcular referencia</h3>
+            <h3>Calcular meta nutricional</h3>
           </div>
           {objetivos.isPending ? (
             <Cargando />
@@ -146,7 +146,7 @@ export function PanelNutricion({ idBoxeador, modo }: PanelNutricionProps) {
               </div>
               {!objetivos.data?.length && <p className="hint">Tu entrenador todavía no definió objetivos para tus entrenamientos.</p>}
               <Button type="submit" disabled={calcular.isPending || !objetivos.data?.length}>
-                {calcular.isPending ? 'Calculando…' : 'Calcular sugerencia'}
+                {calcular.isPending ? 'Calculando…' : 'Calcular y enviar para revisión'}
               </Button>
             </form>
           )}
@@ -156,7 +156,7 @@ export function PanelNutricion({ idBoxeador, modo }: PanelNutricionProps) {
       {pendiente && (
         <Card>
           <div className="card-head">
-            <h3>{modo === 'entrenador' ? 'Sugerencia pendiente' : 'Sugerencia enviada al entrenador'}</h3>
+            <h3>{modo === 'entrenador' ? 'Meta nutricional para revisar' : 'Meta nutricional enviada al entrenador'}</h3>
             <Tag tono="aviso">En revisión</Tag>
           </div>
           <div className="grid">
@@ -169,7 +169,7 @@ export function PanelNutricion({ idBoxeador, modo }: PanelNutricionProps) {
           {modo === 'entrenador' && (!ajustar ? (
             <div className="actions end">
               <Button variant="secondary" onClick={() => setAjustar(true)}>Ajustar manualmente</Button>
-              <Button variant="ok" onClick={aprobar} disabled={resolver.isPending}>Aprobar sugerencia</Button>
+              <Button variant="ok" onClick={aprobar} disabled={resolver.isPending}>Aprobar meta nutricional</Button>
             </div>
           ) : (
             <form onSubmit={async (event) => {
@@ -230,7 +230,7 @@ export function PanelNutricion({ idBoxeador, modo }: PanelNutricionProps) {
       {referencia ? (
         <Card>
           <div className="card-head">
-            <h3>Meta vigente</h3>
+            <h3>Meta nutricional vigente</h3>
             <Tag tono="ok">Aprobada</Tag>
           </div>
           <div className="grid">
@@ -249,8 +249,13 @@ export function PanelNutricion({ idBoxeador, modo }: PanelNutricionProps) {
             ))}
           </div>
         </Card>
-      ) : (
-        <Empty titulo="Sin referencia vigente" descripcion="Calculá una referencia o esperá a que el entrenador apruebe una sugerencia." />
+      ) : !pendiente && (
+        <Empty
+          titulo="Sin meta nutricional vigente"
+          descripcion={modo === 'entrenador'
+            ? 'El boxeador todavía no solicitó una meta nutricional.'
+            : 'Calculá una meta para enviársela a tu entrenador.'}
+        />
       )}
 
       {datos.entradas.length > 0 && (

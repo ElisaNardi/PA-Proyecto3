@@ -50,6 +50,8 @@ export function useCrearMedicion() {
       // Invalidar queries para que se refresque la lista
       queryClient.invalidateQueries({ queryKey: MEDICIONES_QUERY_KEY });
       queryClient.invalidateQueries({ queryKey: ['mediciones', 'ultimas'] });
+      queryClient.invalidateQueries({ queryKey: ['evolucion'] });
+      queryClient.invalidateQueries({ queryKey: ['vinculos', 'perfil'] });
       
       // Opcionalmente, agregar a cache manualmente
       queryClient.setQueryData(MEDICIONES_QUERY_KEY, (old: MedicionFisica[] | undefined) => {

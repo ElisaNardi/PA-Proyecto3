@@ -59,14 +59,6 @@ export class ConsultarEntrenamientosUseCase {
             boxeadorId
         );
 
-        // Si consulta un entrenador, mostrar únicamente aquellos
-        // de los que es responsable.
-        if (rol === Rol.ENTRENADOR) {
-            entrenamientos = entrenamientos.filter(
-                e => e.getEntrenadorId() === usuarioId
-            );
-        }
-
         // 3. Aplicar el filtro de estado, si fue solicitado.
         if (query.estado !== undefined) {
             entrenamientos = entrenamientos.filter(

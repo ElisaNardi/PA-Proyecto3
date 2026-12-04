@@ -1,38 +1,16 @@
-import {
-    BadRequestException,
-    ForbiddenException
-} from '@nestjs/common';
-
-import { AjustarRutinaUseCase } from
-    './ajustar-rutina.use-case';
-
-import { EjercicioNoEncontradoException } from
-    '../exceptions/ejercicio-no-encontrado.exception';
-
-import { RutinaNoEncontradaException } from
-    '../exceptions/rutina-no-encontrada.exception';
-
-import { RutinaSinEjerciciosException } from
-    '../../domain/exceptions/rutina-sin-ejercicios.exception';
-
-import { DomainException } from
-    '../../../../shared/domain/exceptions';
-
-import { crearMocksEntrenamientos } from
-    '../../testing/entrenamientos.mocks';
-
+import { BadRequestException,ForbiddenException} from '@nestjs/common';
+import { AjustarRutinaUseCase } from './ajustar-rutina.use-case';
+import { EjercicioNoEncontradoException } from'../exceptions/ejercicio-no-encontrado.exception';
+import { RutinaNoEncontradaException } from'../exceptions/rutina-no-encontrada.exception';
+import { RutinaSinEjerciciosException } from '../../domain/exceptions/rutina-sin-ejercicios.exception';
+import { DomainException } from '../../../../shared/domain/exceptions';
+import { crearMocksEntrenamientos } from'../../testing/entrenamientos.mocks';
 
 describe('AjustarRutinaUseCase - HU-05', () => {
-
     let mocks: ReturnType<typeof crearMocksEntrenamientos>;
-
     let useCase: AjustarRutinaUseCase;
-
-
     beforeEach(() => {
-
         mocks = crearMocksEntrenamientos();
-
         useCase = new AjustarRutinaUseCase(
             mocks.repository,
             mocks.uow,
@@ -44,7 +22,6 @@ describe('AjustarRutinaUseCase - HU-05', () => {
 
     // Modificar los parámetros de un ejercicio existente.
     it('debe permitir modificar un ejercicio de la rutina', async () => {
-
         const resultado = await useCase.execute(
             44,
             3,
@@ -60,27 +37,20 @@ describe('AjustarRutinaUseCase - HU-05', () => {
                 ]
             }
         );
-
         expect(resultado.ejercicios[0]!.series).toBe(5);
-
         expect(resultado.ejercicios[0]!.duracionSegundos)
             .toBe(200);
-
         expect(mocks.repo.update).toHaveBeenCalledTimes(1);
     });
 
-
     // Conservar los valores realizados durante los ajustes.
     it('debe conservar los datos de cumplimiento', async () => {
-
         const ejercicio =
             mocks.entrenamiento.getRutinas()[1]!.getEjercicios()[0]!;
-
         ejercicio.completar({
             pesoRealizado: 20,
             repeticionesRealizadas: 8
         });
-
         const resultado = await useCase.execute(
             45,
             3,
@@ -97,22 +67,16 @@ describe('AjustarRutinaUseCase - HU-05', () => {
                 ]
             }
         );
-
         const actualizado = resultado.ejercicios[0]!;
-
         expect(actualizado.repeticiones).toBe(15);
-
         expect(actualizado.pesoRealizado).toBe(20);
-
         expect(actualizado.repeticionesRealizadas).toBe(8);
-
         expect(actualizado.completado).toBe(true);
     });
 
 
     // No permitir editar ejercicios de otras rutinas.
     it('debe rechazar un ejercicio que no pertenece a la rutina', async () => {
-
         await expect(
             useCase.execute(
                 44,
@@ -130,7 +94,6 @@ describe('AjustarRutinaUseCase - HU-05', () => {
                 }
             )
         ).rejects.toThrow(EjercicioNoEncontradoException);
-
         expect(mocks.repo.update).not.toHaveBeenCalled();
     });
 

@@ -59,6 +59,10 @@ export class AsignarEntrenamientoUseCase {
                 fechaPelea: dto.fechaPelea
                     ? new Date(dto.fechaPelea)
                     : null,
+                objetivos: dto.objetivos?.map(objetivo => ({
+                    descripcion: objetivo.descripcion,
+                    pesoObjetivo: objetivo.pesoObjetivo ?? null
+                })),
                 rutinas: dto.rutinas.map(rutina => ({
                     ejercicios: rutina.ejercicios.map(e => ({
                         nombre: e.nombre,

@@ -48,8 +48,10 @@ export interface ResultadoReal {
 }
 
 // HU-01. El cliente HTTP compartido ya adjunta el token del entrenador.
-export function asignarPlan(boxeadorId: number, plan: Planificacion, rutinas: RutinaNueva[]) {
-  return api.post('/entrenamientos', { boxeadorId, ...plan, rutinas });
+export function asignarPlan(
+  boxeadorId: number, plan: Planificacion, rutinas: RutinaNueva[], objetivos: DatosObjetivo[] = [],
+) {
+  return api.post('/entrenamientos', { boxeadorId, ...plan, rutinas, objetivos });
 }
 
 // HU-02. El ID del objetivo distingue la edición de la creación.

@@ -2,7 +2,7 @@ import { ForbiddenException } from '@nestjs/common';
 import {AsignarEntrenamientoUseCase } from './asignar-entrenamiento.use-case';
 import { AsignarEntrenamientoDto} from '../dtos/asignar-entrenamiento.dto';
 import { TipoEntrenamiento } from '../../domain/enums';
-import {Entrenamiento, Rutina, Ejercicio} from '../../domain/entities';
+import {Entrenamiento, Rutina, Ejercicio, Objetivo} from '../../domain/entities';
 import type {IEntrenamientosRepository} from '../../domain/ports/entrenamientos-repository.port';
 import type {IUnitOfWork} from '../../../../shared/application/unit-of-work';
 import {BoxeadorFinder} from '../../../usuarios/application/services';
@@ -103,7 +103,9 @@ describe('AsignarEntrenamientoUseCase', () => {
                     entrenamiento.getBoxeadorId(),
                     entrenamiento.getTipo(),
                     rutinasGuardadas,
-                    [],
+                    entrenamiento.getObjetivos().map((objetivo, indice) => new Objetivo(
+                        201 + indice, objetivo.getDescripcion(), Objetivo.construirPeso(objetivo.getPesoObjetivo())
+                    )),
                     entrenamiento.getFechaInicio(),
                     entrenamiento.getFechaFin(),
                     entrenamiento.getFechaPelea()
@@ -125,6 +127,20 @@ describe('AsignarEntrenamientoUseCase', () => {
         expect(repo.save).toHaveBeenCalledWith(
             expect.any(Entrenamiento)
         );
+        expect(repo.save.mock.calls[0]?.[0].getEntrenadorId()).toBe(3);
+    });
+
+    it('asigna objetivos con o sin peso en el mismo guardado', async () => {
+        const resultado = await useCase.execute(3, {
+            ...crearDto(),
+            objetivos: [{ descripcion: 'Mejorar técnica' }, { descripcion: 'Objetivo de pesaje', pesoObjetivo: 75 }]
+        });
+
+        expect(repo.save).toHaveBeenCalledTimes(1);
+        expect(resultado.objetivos).toEqual([
+            { idObjetivo: 201, descripcion: 'Mejorar técnica', pesoObjetivo: null },
+            { idObjetivo: 202, descripcion: 'Objetivo de pesaje', pesoObjetivo: 75 }
+        ]);
     });
 
 

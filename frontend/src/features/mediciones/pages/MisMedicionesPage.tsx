@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ViewHeader } from '../../../shared/ui';
+import { Button, IconPlus, ViewHeader } from '../../../shared/ui';
 import { MedicionForm, MedicionesHistorial, IndicadorProgreso } from '../components';
 import { useMediciones } from '../hooks/useMediciones';
 import { obtenerUltimas } from '../utils/medicion.utils';
@@ -28,12 +28,11 @@ export default function MisMedicionesPage() {
       {/* Sección de formulario */}
       <div className="mediciones-section">
         {!mostrarFormulario && (
-          <button 
-            className="btn-primary"
-            onClick={() => setMostrarFormulario(true)}
-          >
-            + Agregar Nueva Medición
-          </button>
+          <div className="actions">
+            <Button onClick={() => setMostrarFormulario(true)}>
+              <IconPlus /> Agregar medición
+            </Button>
+          </div>
         )}
         
         {mostrarFormulario && (
@@ -41,12 +40,11 @@ export default function MisMedicionesPage() {
             <MedicionForm 
               onSuccess={() => setMostrarFormulario(false)}
             />
-            <button 
-              className="btn-secondary"
-              onClick={() => setMostrarFormulario(false)}
-            >
-              Cancelar
-            </button>
+            <div className="actions">
+              <Button variant="secondary" onClick={() => setMostrarFormulario(false)}>
+                Cancelar
+              </Button>
+            </div>
           </>
         )}
       </div>

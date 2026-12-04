@@ -46,7 +46,7 @@ export class ObtenerEvolucionBoxeadorUseCase {
             this.entrenamientos.findRutinasEntre(idBoxeador, desde, hasta),
             this.consumos.findConsumosEntre(idBoxeador, desde, hasta),
             this.consumos.findMetaDiariaVigente(idBoxeador, hasta),
-            this.entrenamientos.findPesoObjetivoVigente(idBoxeador)
+            this.entrenamientos.findPesoObjetivoVigente(idBoxeador, hasta)
         ]);
 
         const cumplimiento = CumplimientoRutinas.calcular(rutinas.length, rutinas.filter(r => r.completada).length);

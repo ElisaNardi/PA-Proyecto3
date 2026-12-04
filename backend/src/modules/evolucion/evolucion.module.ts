@@ -5,7 +5,7 @@ import { UsuariosModule } from '../usuarios/usuarios.module';
 
 import { EvolucionController } from './infrastructure/presentation/evolucion.controller';
 import { EvolucionPesoController } from './infrastructure/presentation/evolucion-peso.controller';
-import { EvolucionDemoLector } from './infrastructure/lectores-demo';
+import { EvolucionLector } from './infrastructure/evolucion.lector';
 import { ObtenerEvolucionDePesoUseCase } from './application/use-cases/obtener-evolucion-de-peso.use-case';
 
 import { MEDICIONES_LECTOR_TOKEN, CONSUMOS_LECTOR_TOKEN, ENTRENAMIENTOS_LECTOR_TOKEN } from './domain/ports';
@@ -28,11 +28,10 @@ import { AccesoEvolucionValidator } from './application/services';
     ObtenerEvolucionDePesoUseCase,
     AccesoEvolucionValidator,
     EvolucionFacade,
-    // TEMPORAL: reemplazar por los repositorios reales de Monitoreo y Entrenamientos.
-    EvolucionDemoLector,
-    { provide: MEDICIONES_LECTOR_TOKEN, useExisting: EvolucionDemoLector },
-    { provide: CONSUMOS_LECTOR_TOKEN, useExisting: EvolucionDemoLector },
-    { provide: ENTRENAMIENTOS_LECTOR_TOKEN, useExisting: EvolucionDemoLector }
+    EvolucionLector,
+    { provide: MEDICIONES_LECTOR_TOKEN, useExisting: EvolucionLector },
+    { provide: CONSUMOS_LECTOR_TOKEN, useExisting: EvolucionLector },
+    { provide: ENTRENAMIENTOS_LECTOR_TOKEN, useExisting: EvolucionLector }
   ]
 })
 export class EvolucionModule {}

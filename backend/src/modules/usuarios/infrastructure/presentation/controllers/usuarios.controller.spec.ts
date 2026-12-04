@@ -61,6 +61,8 @@ describe('UsuariosController', () => {
             sexo: Sexo.MASCULINO,
             categoria: null,
             pesoInicial: null,
+            pesoActual: null,
+            envergadura: null,
             alturaInicial: null,
             entrenadorId: 3
         };

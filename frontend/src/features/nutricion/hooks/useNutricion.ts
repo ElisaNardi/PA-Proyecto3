@@ -57,7 +57,10 @@ export function useRegistrarConsumo(idBoxeador: number) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (datos: RegistrarConsumoRequest) => registrarConsumo(idBoxeador, datos),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['nutricion', 'resumen', idBoxeador] }),
+    onSuccess: () => Promise.all([
+      queryClient.invalidateQueries({ queryKey: ['nutricion', 'resumen', idBoxeador] }),
+      queryClient.invalidateQueries({ queryKey: ['evolucion', idBoxeador] }),
+    ]),
   });
 }
 
@@ -66,6 +69,9 @@ export function useResolverReferencia(idBoxeador: number) {
   return useMutation({
     mutationFn: ({ idReferencia, datos }: { idReferencia: number; datos: ResolverReferenciaRequest }) =>
       resolverReferencia(idReferencia, datos),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['nutricion', 'resumen', idBoxeador] }),
+    onSuccess: () => Promise.all([
+      queryClient.invalidateQueries({ queryKey: ['nutricion', 'resumen', idBoxeador] }),
+      queryClient.invalidateQueries({ queryKey: ['evolucion', idBoxeador] }),
+    ]),
   });
 }

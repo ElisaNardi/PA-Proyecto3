@@ -35,13 +35,14 @@ export interface EntrenamientoResumenResponse {
     tipoEntrenamiento: TipoEntrenamiento;
     fechaInicio: string;
     fechaFin: string | null;
+    fechaPelea: string | null;
     estado: EstadoEntrenamiento;
 }
 
 // HU-03: detalle completo de la planificación.
 export interface EntrenamientoDetalleResponse
     extends EntrenamientoResumenResponse {
-    fechaPelea: string | null;
+    puedeEditar: boolean;
     rutinas: RutinaDetalleResponse[];
     objetivos: ObjetivoResponse[];
 }

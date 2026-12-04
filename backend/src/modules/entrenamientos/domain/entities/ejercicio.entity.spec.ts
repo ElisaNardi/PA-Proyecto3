@@ -1,28 +1,14 @@
 import { Ejercicio } from './ejercicio.entity';
-
-import { ValorNegativoException, DomainException } from
-    '../../../../shared/domain/exceptions';
-
-import { CumplimientoInvalidoException } from
-    '../exceptions/cumplimiento-invalido.exception';
-
-import { EjercicioSinMedidaValidaException } from
-    '../exceptions/ejercicio-sin-medida-valida.exception';
-
-import {
-    crearEntrenamientoDePrueba,
-    crearEjercicioInput
-} from '../../testing/entrenamiento.fixture';
-
+import { ValorNegativoException, DomainException } from'../../../../shared/domain/exceptions';
+import { CumplimientoInvalidoException } from'../exceptions/cumplimiento-invalido.exception';
+import { EjercicioSinMedidaValidaException } from'../exceptions/ejercicio-sin-medida-valida.exception';
+import {crearEntrenamientoDePrueba,crearEjercicioInput} from '../../testing/entrenamiento.fixture';
 
 describe('Ejercicio - Entidad de dominio', () => {
-
     let ejercicioTiempo: Ejercicio;
     let ejercicioRepeticiones: Ejercicio;
 
-
     beforeEach(() => {
-
         // Crear ejercicios nuevos antes de cada prueba.
         const entrenamiento = crearEntrenamientoDePrueba();
 
@@ -36,74 +22,55 @@ describe('Ejercicio - Entidad de dominio', () => {
 
     // HU-04: registrar un ejercicio realizado por tiempo.
     it('debe registrar los segundos realizados', () => {
-
         ejercicioTiempo.completar({
             segundosRealizados: 160
         });
-
         expect(ejercicioTiempo.fueCompletado()).toBe(true);
-
         expect(ejercicioTiempo.getSegundosRealizados()).toBe(160);
     });
 
 
     // HU-04: registrar peso y repeticiones realizadas.
     it('debe registrar peso y repeticiones', () => {
-
         ejercicioRepeticiones.completar({
             pesoRealizado: 35,
             repeticionesRealizadas: 10
         });
-
         expect(ejercicioRepeticiones.getPesoRealizado()).toBe(35);
-
-        expect(
-            ejercicioRepeticiones.getRepeticionesRealizadas()
-        ).toBe(10);
-
+        expect( ejercicioRepeticiones.getRepeticionesRealizadas()).toBe(10);
         expect(ejercicioRepeticiones.fueCompletado()).toBe(true);
     });
 
 
     // Los valores realizados pueden ser iguales a cero.
     it('debe permitir peso y repeticiones iguales a cero', () => {
-
         ejercicioRepeticiones.completar({
             pesoRealizado: 0,
             repeticionesRealizadas: 0
         });
-
         expect(ejercicioRepeticiones.getPesoRealizado()).toBe(0);
-
-        expect(
-            ejercicioRepeticiones.getRepeticionesRealizadas()
-        ).toBe(0);
+        expect(ejercicioRepeticiones.getRepeticionesRealizadas()).toBe(0);
     });
-
 
     // Probar diferentes valores de peso inválidos.
     it.each([-1, -20, NaN, Infinity])(
         'debe rechazar el peso realizado inválido %s',
         peso => {
-
             expect(() =>
                 ejercicioRepeticiones.completar({
                     pesoRealizado: peso
                 })
             ).toThrow(ValorNegativoException);
-
             expect(
                 ejercicioRepeticiones.fueCompletado()
             ).toBe(false);
         }
     );
 
-
     // Las repeticiones deben ser números enteros no negativos.
     it.each([-1, -5, 2.5])(
         'debe rechazar las repeticiones inválidas %s',
         repeticiones => {
-
             expect(() =>
                 ejercicioRepeticiones.completar({
                     repeticionesRealizadas: repeticiones
@@ -112,12 +79,10 @@ describe('Ejercicio - Entidad de dominio', () => {
         }
     );
 
-
     // Los segundos también deben ser enteros no negativos.
     it.each([-1, -10, 2.5])(
         'debe rechazar los segundos inválidos %s',
         segundos => {
-
             expect(() =>
                 ejercicioTiempo.completar({
                     segundosRealizados: segundos
@@ -126,10 +91,8 @@ describe('Ejercicio - Entidad de dominio', () => {
         }
     );
 
-
     // No registrar repeticiones en ejercicios por tiempo.
     it('debe rechazar repeticiones en ejercicios por tiempo', () => {
-
         expect(() =>
             ejercicioTiempo.completar({
                 repeticionesRealizadas: 12
@@ -137,10 +100,8 @@ describe('Ejercicio - Entidad de dominio', () => {
         ).toThrow(CumplimientoInvalidoException);
     });
 
-
     // No registrar segundos en ejercicios por repeticiones.
     it('debe rechazar segundos en ejercicios por repeticiones', () => {
-
         expect(() =>
             ejercicioRepeticiones.completar({
                 segundosRealizados: 150
@@ -148,39 +109,30 @@ describe('Ejercicio - Entidad de dominio', () => {
         ).toThrow(CumplimientoInvalidoException);
     });
 
-
     // Marcar un ejercicio como completado sin valores adicionales.
     it('debe permitir marcar un ejercicio como completado', () => {
-
         ejercicioTiempo.marcarCompletado();
-
         expect(ejercicioTiempo.fueCompletado()).toBe(true);
-
         expect(ejercicioTiempo.getSegundosRealizados()).toBeNull();
     });
 
 
     // HU-05: modificar los parámetros planificados.
     it('debe permitir modificar los parámetros del ejercicio', () => {
-
         ejercicioRepeticiones.modificarPlanificacion({
             ...crearEjercicioInput(),
             series: 5,
             repeticiones: 15,
             peso: 50
         });
-
         expect(ejercicioRepeticiones.getSeries()).toBe(5);
-
         expect(ejercicioRepeticiones.getRepeticiones()).toBe(15);
-
         expect(ejercicioRepeticiones.getPeso()).toBe(50);
     });
 
 
     // Un ejercicio debe tener exactamente una medida de ejecución.
     it('debe rechazar repeticiones y duración simultáneas', () => {
-
         expect(() =>
             ejercicioRepeticiones.modificarPlanificacion({
                 ...crearEjercicioInput(),
@@ -191,7 +143,6 @@ describe('Ejercicio - Entidad de dominio', () => {
 
 
     it('debe rechazar un ejercicio sin medida de ejecución', () => {
-
         expect(() =>
             ejercicioRepeticiones.modificarPlanificacion({
                 ...crearEjercicioInput(),
@@ -204,7 +155,6 @@ describe('Ejercicio - Entidad de dominio', () => {
 
     // Modificar la planificación sin perder los datos reales.
     it('debe conservar el cumplimiento cuando cambia la planificación', () => {
-
         ejercicioRepeticiones.completar({
             pesoRealizado: 20,
             repeticionesRealizadas: 8
@@ -218,23 +168,19 @@ describe('Ejercicio - Entidad de dominio', () => {
 
         // Valores nuevos de la planificación.
         expect(ejercicioRepeticiones.getPeso()).toBe(50);
-
         expect(ejercicioRepeticiones.getRepeticiones()).toBe(15);
 
         // Valores anteriores de cumplimiento.
         expect(ejercicioRepeticiones.getPesoRealizado()).toBe(20);
-
         expect(
             ejercicioRepeticiones.getRepeticionesRealizadas()
         ).toBe(8);
-
         expect(ejercicioRepeticiones.fueCompletado()).toBe(true);
     });
 
 
     // Evitar cambiar la modalidad si ya existe cumplimiento.
     it('debe rechazar el cambio de modalidad de un ejercicio realizado', () => {
-
         ejercicioTiempo.completar({
             segundosRealizados: 150
         });
@@ -246,9 +192,7 @@ describe('Ejercicio - Entidad de dominio', () => {
         ).toThrow(DomainException);
     });
 
-
     it('debe rechazar cantidades de series inválidas', () => {
-
         expect(() =>
             ejercicioRepeticiones.modificarPlanificacion({
                 ...crearEjercicioInput(),

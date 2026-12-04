@@ -1,6 +1,7 @@
 import { IsString,IsNotEmpty, IsInt, IsPositive, IsNumber, IsOptional, IsEnum, IsDateString, IsArray, ValidateNested, MaxLength,Max, Matches} from 'class-validator';
 import { Type } from 'class-transformer';
 import { TipoEntrenamiento } from '../../domain/enums';
+import { CrearObjetivoDto } from './crear-objetivo.dto';
 
 export class CrearEjercicioDto {
     @IsString()
@@ -67,4 +68,10 @@ export class AsignarEntrenamientoDto {
     @ValidateNested({ each: true })
     @Type(() => CrearRutinaDto)
     rutinas!: CrearRutinaDto[];
+
+    @IsOptional()
+    @IsArray()
+    @ValidateNested({ each: true })
+    @Type(() => CrearObjetivoDto)
+    objetivos?: CrearObjetivoDto[];
 }

@@ -41,6 +41,7 @@ export function DetalleEntrenamiento({ idEntrenamiento, boxeadorId }: Props) {
   }
 
   const entrenamiento = consulta.data;
+  const boxeadorEditable = entrenamiento.puedeEditar ? boxeadorId : undefined;
 
   return (
     <section aria-label="Detalle del entrenamiento">
@@ -55,8 +56,12 @@ export function DetalleEntrenamiento({ idEntrenamiento, boxeadorId }: Props) {
         )}
       </Card>
 
-      {boxeadorId !== undefined && (
-        <PlanificacionForm boxeadorId={boxeadorId} inicial={entrenamiento} />
+      {boxeadorId !== undefined && boxeadorEditable === undefined && (
+        <p className="mu">Solo lectura · La edición está reservada al entrenador responsable.</p>
+      )}
+
+      {boxeadorEditable !== undefined && (
+        <PlanificacionForm boxeadorId={boxeadorEditable} inicial={entrenamiento} />
       )}
 
       {entrenamiento.rutinas.map((rutina, indice) => (
@@ -93,20 +98,21 @@ export function DetalleEntrenamiento({ idEntrenamiento, boxeadorId }: Props) {
             </div>
           ))}
 
-          {boxeadorId !== undefined ? (
+          {boxeadorEditable !== undefined && (
             <EditarRutinaForm
               rutina={rutina}
-              boxeadorId={boxeadorId}
+              boxeadorId={boxeadorEditable}
               ultima={entrenamiento.rutinas.length === 1}
             />
-          ) : (
-            !rutina.completada && <CompletarRutinaForm rutinaId={rutina.idRutina} />
+          )}
+          {boxeadorId === undefined && !rutina.completada && (
+            <CompletarRutinaForm rutinaId={rutina.idRutina} />
           )}
         </Card>
       ))}
 
-      {boxeadorId !== undefined && (
-        <AgregarRutinaForm planId={idEntrenamiento} boxeadorId={boxeadorId} />
+      {boxeadorEditable !== undefined && (
+        <AgregarRutinaForm planId={idEntrenamiento} boxeadorId={boxeadorEditable} />
       )}
 
       <Card>
@@ -120,7 +126,7 @@ export function DetalleEntrenamiento({ idEntrenamiento, boxeadorId }: Props) {
               <li key={objetivo.idObjetivo}>
                 {objetivo.descripcion}
                 {objetivo.pesoObjetivo !== null && ` · ${objetivo.pesoObjetivo} kg`}
-                {boxeadorId !== undefined && (
+                {boxeadorEditable !== undefined && (
                   <ObjetivoForm planId={idEntrenamiento} objetivo={objetivo} />
                 )}
               </li>
@@ -129,7 +135,7 @@ export function DetalleEntrenamiento({ idEntrenamiento, boxeadorId }: Props) {
         )}
 
         {/* Fuera del listado para que se pueda agregar el primer objetivo. */}
-        {boxeadorId !== undefined && <ObjetivoForm planId={idEntrenamiento} />}
+        {boxeadorEditable !== undefined && <ObjetivoForm planId={idEntrenamiento} />}
       </Card>
     </section>
   );

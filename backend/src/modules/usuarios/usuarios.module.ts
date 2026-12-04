@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { MonitoreoModule } from '../monitoreo/monitoreo.module';
 
 import { UsuariosPersistenceModule } from './infrastructure/persistence/usuarios-persistence.module';
 import { UsuariosController } from './infrastructure/presentation/controllers';
@@ -9,7 +10,8 @@ import { BoxeadorFinder } from './application/services';
 
 @Module({
   imports: [
-    UsuariosPersistenceModule
+    UsuariosPersistenceModule,
+    MonitoreoModule
   ],
   controllers: [
     UsuariosController

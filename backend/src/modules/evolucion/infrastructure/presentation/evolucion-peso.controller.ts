@@ -6,6 +6,7 @@ import { JwtAuthGuard, RolesGuard } from '../../../../shared/infrastructure/secu
 import { Roles, UsuarioAutenticado } from '../../../../shared/infrastructure/security/decorators';
 import { ObtenerEvolucionDePesoUseCase } from '../../application/use-cases/obtener-evolucion-de-peso.use-case';
 import { EvolucionPesoQueryDto } from './dtos/evolucion-peso-query.dto';
+import { finDelDia } from '../evolucion.lector';
 
 @Controller('evolucion')
 @UseGuards(JwtAuthGuard, RolesGuard)
@@ -24,6 +25,6 @@ export class EvolucionPesoController {
     if (desde && hasta && desde > hasta) {
       throw new BadRequestException('"desde" no puede ser posterior a "hasta"');
     }
-    return this.obtenerEvolucion.execute(boxeadorId, usuario.sub, usuario.rol, desde, hasta);
+    return this.obtenerEvolucion.execute(boxeadorId, usuario.sub, usuario.rol, desde, hasta ? finDelDia(hasta) : undefined);
   }
 }

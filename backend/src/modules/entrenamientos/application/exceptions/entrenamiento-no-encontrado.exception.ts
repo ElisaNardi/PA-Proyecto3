@@ -6,7 +6,6 @@ import { AppErrorCode } from '../../../../shared/exceptions';
 
 export class EntrenamientoNoEncontradoException
     extends ApplicationException {
-
     constructor() {
         super(
             'Entrenamiento no encontrado',

@@ -34,7 +34,8 @@ export class ObtenerEntrenamientoUseCase {
 
         // 3. Transformar el dominio en la respuesta de la API.
         return EntrenamientosResponseMapper.toDetalle(
-            entrenamiento
+            entrenamiento,
+            rol === Rol.ENTRENADOR && entrenamiento.getEntrenadorId() === usuarioId
         );
     }
 }

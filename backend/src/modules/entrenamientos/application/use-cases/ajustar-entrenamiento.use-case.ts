@@ -12,7 +12,6 @@ import { EntrenamientosResponseMapper } from'../mappers/entrenamientos-response.
 export class AjustarEntrenamientoUseCase {
 
     constructor(
-
         @Inject(ENTRENAMIENTOS_REPOSITORY_TOKEN)
         private readonly repo: IEntrenamientosRepository,
         @Inject(UNIT_OF_WORK_TOKEN)
