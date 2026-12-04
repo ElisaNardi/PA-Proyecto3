@@ -1,12 +1,6 @@
 import { MedidaInvalidaException } from "../exceptions";
 
 export class Medida {
-    valor(valor: any): import("../enums").CategoriaPeso {
-      throw new Error('Method not implemented.');
-    }
-    getAltura() {
-        throw new Error("Method not implemented.");
-    }
     private constructor(
         private readonly medida: number
     ) {}
