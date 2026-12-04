@@ -32,7 +32,7 @@ const tonoEstado: Record<string, 'aviso' | 'ok' | 'peligro'> = {
 export function PanelNutricion({ idBoxeador, modo }: PanelNutricionProps) {
   const { mostrar } = useToast();
   const resumen = useResumenNutricional(idBoxeador);
-  const objetivos = useObjetivosBoxeador(modo === 'boxeador' ? undefined : idBoxeador);
+  const objetivos = useObjetivosBoxeador(undefined, modo === 'boxeador');
   const calcular = useCalcularReferencia(idBoxeador);
   const registrar = useRegistrarConsumo(idBoxeador);
   const resolver = useResolverReferencia(idBoxeador);
@@ -121,6 +121,7 @@ export function PanelNutricion({ idBoxeador, modo }: PanelNutricionProps) {
                 <Field label="Objetivo" htmlFor="objetivo-nutricion">
                   <select
                     id="objetivo-nutricion"
+                    required
                     value={objetivoId}
                     onChange={(event) => setObjetivoId(event.target.value)}
                   >
@@ -137,12 +138,14 @@ export function PanelNutricion({ idBoxeador, modo }: PanelNutricionProps) {
                   <input
                     id="fecha-pesaje"
                     type="date"
+                    required
                     value={fechaPesaje}
                     onChange={(event) => setFechaPesaje(event.target.value)}
                   />
                 </Field>
               </div>
-              <Button type="submit" disabled={calcular.isPending}>
+              {!objetivos.data?.length && <p className="hint">Tu entrenador todavía no definió objetivos para tus entrenamientos.</p>}
+              <Button type="submit" disabled={calcular.isPending || !objetivos.data?.length}>
                 {calcular.isPending ? 'Calculando…' : 'Calcular sugerencia'}
               </Button>
             </form>
@@ -150,11 +153,11 @@ export function PanelNutricion({ idBoxeador, modo }: PanelNutricionProps) {
         </Card>
       )}
 
-      {pendiente && modo === 'entrenador' && (
+      {pendiente && (
         <Card>
           <div className="card-head">
-            <h3>Sugerencia pendiente</h3>
-            <Tag tono="aviso">Pendiente</Tag>
+            <h3>{modo === 'entrenador' ? 'Sugerencia pendiente' : 'Sugerencia enviada al entrenador'}</h3>
+            <Tag tono="aviso">En revisión</Tag>
           </div>
           <div className="grid">
             <div className="stat"><span className="lbl">Calorías</span><div className="val">{pendiente.caloriasDiarias}<span className="u">kcal</span></div></div>
@@ -163,7 +166,7 @@ export function PanelNutricion({ idBoxeador, modo }: PanelNutricionProps) {
             <div className="stat"><span className="lbl">Grasas</span><div className="val">{pendiente.grasas}<span className="u">g</span></div></div>
           </div>
 
-          {!ajustar ? (
+          {modo === 'entrenador' && (!ajustar ? (
             <div className="actions end">
               <Button variant="secondary" onClick={() => setAjustar(true)}>Ajustar manualmente</Button>
               <Button variant="ok" onClick={aprobar} disabled={resolver.isPending}>Aprobar sugerencia</Button>
@@ -171,15 +174,16 @@ export function PanelNutricion({ idBoxeador, modo }: PanelNutricionProps) {
           ) : (
             <form onSubmit={async (event) => {
               event.preventDefault();
+              const valores = new FormData(event.currentTarget);
               try {
                 await resolver.mutateAsync({
                   idReferencia: pendiente.idReferenciaNutricional,
                   datos: {
                     accion: 'AJUSTAR',
-                    caloriasDiarias: Number(calorias || pendiente.caloriasDiarias),
-                    proteinas: Number(proteinas || pendiente.proteinas),
-                    carbohidratos: Number(carbohidratos || pendiente.carbohidratos),
-                    grasas: Number(grasas || pendiente.grasas),
+                    caloriasDiarias: Number(valores.get('ajuste-calorias')),
+                    proteinas: Number(valores.get('ajuste-proteinas')),
+                    carbohidratos: Number(valores.get('ajuste-carbohidratos')),
+                    grasas: Number(valores.get('ajuste-grasas')),
                   },
                 });
                 setAjustar(false);
@@ -189,17 +193,17 @@ export function PanelNutricion({ idBoxeador, modo }: PanelNutricionProps) {
               }
             }}>
               <div className="field-row">
-                <Field label="Calorías" htmlFor="ajuste-calorias"><input id="ajuste-calorias" type="number" min="0" defaultValue={pendiente.caloriasDiarias} onChange={(event) => setCalorias(event.target.value)} /></Field>
-                <Field label="Proteínas" htmlFor="ajuste-proteinas"><input id="ajuste-proteinas" type="number" min="0" defaultValue={pendiente.proteinas} onChange={(event) => setProteinas(event.target.value)} /></Field>
-                <Field label="Carbohidratos" htmlFor="ajuste-carbohidratos"><input id="ajuste-carbohidratos" type="number" min="0" defaultValue={pendiente.carbohidratos} onChange={(event) => setCarbohidratos(event.target.value)} /></Field>
-                <Field label="Grasas" htmlFor="ajuste-grasas"><input id="ajuste-grasas" type="number" min="0" defaultValue={pendiente.grasas} onChange={(event) => setGrasas(event.target.value)} /></Field>
+                <Field label="Calorías" htmlFor="ajuste-calorias"><input id="ajuste-calorias" name="ajuste-calorias" type="number" min="0" step="0.01" required defaultValue={pendiente.caloriasDiarias} /></Field>
+                <Field label="Proteínas" htmlFor="ajuste-proteinas"><input id="ajuste-proteinas" name="ajuste-proteinas" type="number" min="0" step="0.01" required defaultValue={pendiente.proteinas} /></Field>
+                <Field label="Carbohidratos" htmlFor="ajuste-carbohidratos"><input id="ajuste-carbohidratos" name="ajuste-carbohidratos" type="number" min="0" step="0.01" required defaultValue={pendiente.carbohidratos} /></Field>
+                <Field label="Grasas" htmlFor="ajuste-grasas"><input id="ajuste-grasas" name="ajuste-grasas" type="number" min="0" step="0.01" required defaultValue={pendiente.grasas} /></Field>
               </div>
               <div className="actions end">
                 <Button variant="secondary" type="button" onClick={() => setAjustar(false)}>Cancelar</Button>
                 <Button type="submit" disabled={resolver.isPending}>Guardar ajuste</Button>
               </div>
             </form>
-          )}
+          ))}
         </Card>
       )}
 
@@ -210,13 +214,13 @@ export function PanelNutricion({ idBoxeador, modo }: PanelNutricionProps) {
           </div>
           <form onSubmit={registrarConsumo}>
             <Field label="Fecha" htmlFor="fecha-consumo">
-              <input id="fecha-consumo" type="date" value={fechaConsumo} onChange={(event) => setFechaConsumo(event.target.value)} />
+              <input id="fecha-consumo" type="date" required value={fechaConsumo} onChange={(event) => setFechaConsumo(event.target.value)} />
             </Field>
             <div className="field-row">
-              <Field label="Calorías" htmlFor="calorias"><input id="calorias" type="number" min="0" value={calorias} onChange={(event) => setCalorias(event.target.value)} /></Field>
-              <Field label="Proteínas (g)" htmlFor="proteinas"><input id="proteinas" type="number" min="0" value={proteinas} onChange={(event) => setProteinas(event.target.value)} /></Field>
-              <Field label="Carbohidratos (g)" htmlFor="carbohidratos"><input id="carbohidratos" type="number" min="0" value={carbohidratos} onChange={(event) => setCarbohidratos(event.target.value)} /></Field>
-              <Field label="Grasas (g)" htmlFor="grasas"><input id="grasas" type="number" min="0" value={grasas} onChange={(event) => setGrasas(event.target.value)} /></Field>
+              <Field label="Calorías" htmlFor="calorias"><input id="calorias" type="number" min="0" step="0.01" required value={calorias} onChange={(event) => setCalorias(event.target.value)} /></Field>
+              <Field label="Proteínas (g)" htmlFor="proteinas"><input id="proteinas" type="number" min="0" step="0.01" required value={proteinas} onChange={(event) => setProteinas(event.target.value)} /></Field>
+              <Field label="Carbohidratos (g)" htmlFor="carbohidratos"><input id="carbohidratos" type="number" min="0" step="0.01" required value={carbohidratos} onChange={(event) => setCarbohidratos(event.target.value)} /></Field>
+              <Field label="Grasas (g)" htmlFor="grasas"><input id="grasas" type="number" min="0" step="0.01" required value={grasas} onChange={(event) => setGrasas(event.target.value)} /></Field>
             </div>
             <Button type="submit" disabled={registrar.isPending}>{registrar.isPending ? 'Guardando…' : 'Registrar consumo'}</Button>
           </form>

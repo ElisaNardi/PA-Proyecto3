@@ -1,10 +1,10 @@
 # Estado de la Epica 5: Monitoreo nutricional
 
-Actualizado: 2026-12-02
+Actualizado: 2026-12-03
 
 ## Alcance acordado
 
-En esta etapa se completaron cambios de backend para HU-13, HU-14 y el alcance reducido de HU-15. El usuario pidió dejar frontend y pruebas para una etapa posterior.
+En esta etapa se completaron cambios de backend y frontend para HU-13, HU-14 y el alcance reducido de HU-15. Las pruebas unitarias del módulo Monitoreo ya se ejecutaron con resultado verde.
 
 HU-15 se redujo a: el entrenador vinculado consulta el resumen nutricional actual de su boxeador y puede aprobar o ajustar manualmente una referencia sugerida. No forman parte del alcance actual el historial de 7/30/90 días ni las notificaciones push.
 
@@ -63,8 +63,9 @@ HU-15 se redujo a: el entrenador vinculado consulta el resumen nutricional actua
 
 - La pestaña Nutrición del perfil del entrenador carga el resumen del boxeador vinculado.
 - Presenta la referencia vigente, la sugerencia pendiente y el progreso diario.
-- Permite aprobar la sugerencia o abrir el formulario manual de calorías y macros.
-- Informa visualmente el resultado de aprobar, ajustar o rechazar una operación por API.
+- Permite aprobar la sugerencia o ajustarla manualmente con calorías y macros.
+- El boxeador ve su sugerencia pendiente como "En revisión"; las acciones de aprobar/ajustar solo aparecen para el entrenador.
+- Informa visualmente el resultado de aprobar o ajustar.
 
 ### Fuera del alcance actual
 
@@ -81,13 +82,11 @@ HU-15 se redujo a: el entrenador vinculado consulta el resumen nutricional actua
 
 - `npm run build` del backend terminó con exit code 0.
 - `npm run build` del frontend terminó con exit code 0.
-- No se ejecutaron pruebas: se acordó dejarlas para la siguiente etapa.
-- El backend declara Node.js `>=24.9`; el entorno usado en esta sesion era Node `22.18.0` y npm mostro advertencias de engine.
+- Las pruebas unitarias del módulo Monitoreo pasaron: 7 suites, 20 tests. Se ejecutaron con Node 26 portátil porque el Node global de Windows sigue en `22.18.0` y el backend requiere `>=24.9`.
 - El esquema usa sincronizacion TypeORM solo en desarrollo; el proyecto aun no tiene migraciones configuradas. La nueva columna `aprobada` necesita una migracion antes de desplegar con sincronizacion desactivada.
 
 ## Siguiente paso sugerido
 
-1. Implementar la pestaña Nutricion del perfil del entrenador usando el resumen diario existente.
-2. Implementar la experiencia del boxeador para HU-13/HU-14.
-3. Con Node >=24.9, correr build y pruebas del modulo Monitoreo.
-4. Definir y agregar la migracion de `referencias_nutricionales.aprobada` antes de despliegue fuera de desarrollo.
+1. Añadir la migración de `referencias_nutricionales.aprobada` antes de desplegar con sincronización desactivada.
+2. Ejecutar las pruebas del backend completo y continuar con cualquier corrección que aparezca.
+3. Decidir posteriormente si se amplía HU-15 con historial de 7/30/90 días o notificaciones push.

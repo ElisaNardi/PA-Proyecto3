@@ -20,9 +20,10 @@ export interface ObjetivoDisponible extends Objetivo {
   entrenamientoId: number;
 }
 
-export function useObjetivosBoxeador(idBoxeador?: number) {
+export function useObjetivosBoxeador(idBoxeador?: number, habilitado = true) {
   return useQuery({
     queryKey: ['nutricion', 'objetivos', idBoxeador ?? 'propio'],
+    enabled: habilitado,
     queryFn: async () => {
       const entrenamientos = await listarEntrenamientos(idBoxeador);
       const detalles = await Promise.all(entrenamientos.map((entrenamiento) =>
