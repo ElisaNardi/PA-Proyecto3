@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, ParseIntPipe, Post, UseGuards } from "@nestjs/common";
+import { Body, Controller, Get, Param, ParseIntPipe, Patch, Post, Req, UseGuards } from "@nestjs/common";
 
 import { Rol } from "../../../../../shared/domain/enums";
 
@@ -9,6 +9,7 @@ import { Roles, UsuarioAutenticado } from "../../../../../shared/infrastructure/
 import { VincularBoxeadorDto } from "../../../application/dtos";
 import { BoxeadorVinculadoResponse, PerfilBoxeadorResponse, PerfilUsuarioResponse, VincularBoxeadorResponse } from "../../../application/responses";
 import { UsuariosFacade } from "../../../application/facades";
+import { ActualizarPerfilDto } from "../../../application/dtos/actualizar-perfil.dto";
 
 @Controller()
 export class UsuariosController {
@@ -52,5 +53,14 @@ export class UsuariosController {
         @UsuarioAutenticado() usuario: JwtPayload
     ): Promise<PerfilBoxeadorResponse> {
         return this.usuariosFacade.obtenerPerfilDeBoxeador(idBoxeador, usuario.sub, usuario.rol);
+    }
+    
+    @Patch('usuarios/me')
+    @UseGuards(JwtAuthGuard)
+    actualizarMiPerfil(
+        @UsuarioAutenticado() usuario: JwtPayload,
+        @Body() dto: ActualizarPerfilDto
+    ) {
+        return this.usuariosFacade.actualizarPerfil(String(usuario.sub), dto);
     }
 }

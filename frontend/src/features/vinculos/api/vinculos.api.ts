@@ -71,3 +71,14 @@ export async function obtenerPerfilUsuario(): Promise<PerfilUsuarioResponse> {
   const { data } = await api.get<PerfilUsuarioResponse>('/usuarios/me');
   return data;
 }
+
+export type ActualizarPerfilPayload = {
+  nombre?: string;
+  email?: string;
+  sexo?: 'MASCULINO' | 'FEMENINO';
+};
+
+export const actualizarMiPerfil = async (payload: ActualizarPerfilPayload) => {
+  const { data } = await api.patch('/usuarios/me', payload);
+  return data;
+};
