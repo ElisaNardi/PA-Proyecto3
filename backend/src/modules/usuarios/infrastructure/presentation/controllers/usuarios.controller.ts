@@ -7,7 +7,7 @@ import { RolesGuard, JwtAuthGuard } from "../../../../../shared/infrastructure/s
 import { Roles, UsuarioAutenticado } from "../../../../../shared/infrastructure/security/decorators";
 
 import { VincularBoxeadorDto } from "../../../application/dtos";
-import { BoxeadorVinculadoResponse, PerfilBoxeadorResponse, VincularBoxeadorResponse } from "../../../application/responses";
+import { BoxeadorVinculadoResponse, PerfilBoxeadorResponse, PerfilUsuarioResponse, VincularBoxeadorResponse } from "../../../application/responses";
 import { UsuariosFacade } from "../../../application/facades";
 
 @Controller()
@@ -15,6 +15,14 @@ export class UsuariosController {
     constructor(
         private readonly usuariosFacade: UsuariosFacade
     ) {}
+
+    @Get('usuarios/me')
+    @UseGuards(JwtAuthGuard)
+    async obtenerPerfilUsuario(
+        @UsuarioAutenticado() usuario: JwtPayload
+    ): Promise<PerfilUsuarioResponse> {
+        return this.usuariosFacade.obtenerPerfilUsuario(usuario.sub);
+    }
 
     @Post('entrenadores/:idEntrenador/boxeadores')
     @UseGuards(JwtAuthGuard, RolesGuard)

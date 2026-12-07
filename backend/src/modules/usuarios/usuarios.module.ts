@@ -4,7 +4,7 @@ import { MonitoreoModule } from '../monitoreo/monitoreo.module';
 import { UsuariosPersistenceModule } from './infrastructure/persistence/usuarios-persistence.module';
 import { UsuariosController } from './infrastructure/presentation/controllers';
 
-import { VincularBoxeadorAEntrenadorUseCase, ObtenerBoxeadoresDeEntrenadorUseCase, ObtenerPerfilBoxeadorUseCase } from './application/use-cases';
+import { VincularBoxeadorAEntrenadorUseCase, ObtenerBoxeadoresDeEntrenadorUseCase, ObtenerPerfilBoxeadorUseCase, ObtenerPerfilUsuarioUseCase } from './application/use-cases';
 import { UsuariosFacade } from './application/facades';
 import { BoxeadorFinder } from './application/services';
 
@@ -20,6 +20,7 @@ import { BoxeadorFinder } from './application/services';
     VincularBoxeadorAEntrenadorUseCase,
     ObtenerBoxeadoresDeEntrenadorUseCase,
     ObtenerPerfilBoxeadorUseCase,
+    ObtenerPerfilUsuarioUseCase,
     BoxeadorFinder,
     UsuariosFacade
   ],
