@@ -20,7 +20,7 @@ export class MedicionesRepository implements IMedicionesRepository {
     if (desde) qb.andWhere('m.fecha >= :desde', { desde });
     if (hasta) qb.andWhere('m.fecha <= :hasta', { hasta });
     return (await qb.orderBy('m.fecha', 'ASC').addOrderBy('m.id', 'ASC').getMany())
-      .map(MedicionFisicaOrmMapper.toDomain);
+      .map((orm) => MedicionFisicaOrmMapper.toDomain(orm));
   }
 
   async findUltimaPorBoxeadores(ids: number[]) {
@@ -31,6 +31,6 @@ export class MedicionesRepository implements IMedicionesRepository {
                          WHERE m2."boxeadorId" = m."boxeadorId"
                          ORDER BY m2.fecha DESC, m2.id DESC LIMIT 1)`)
       .getMany();
-    return rows.map(MedicionFisicaOrmMapper.toDomain);
+    return rows.map((orm) => MedicionFisicaOrmMapper.toDomain(orm));
   }
 }

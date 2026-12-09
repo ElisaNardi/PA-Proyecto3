@@ -26,6 +26,6 @@ export class RegistrosConsumoRepository implements IRegistrosConsumoRepository {
             .addOrderBy('registro.id', 'ASC')
             .getMany();
 
-        return registros.map(RegistroConsumoOrmMapper.toDomain);
+        return registros.map((orm) => RegistroConsumoOrmMapper.toDomain(orm));
     }
 }

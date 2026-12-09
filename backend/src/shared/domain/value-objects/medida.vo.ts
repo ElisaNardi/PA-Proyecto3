@@ -9,7 +9,8 @@ export class Medida {
         return Medida.create(valor, 'medida');
     }
 
-    static create(valor: number, nombre: string): Medida {
+    // `_nombre` identifica la medida en quien llama; el mensaje de error es el mismo para todas.
+    static create(valor: number, _nombre: string): Medida {
         if (!Number.isFinite(valor) || valor <= 0) throw new MedidaInvalidaException();
         return new Medida(valor);
     }

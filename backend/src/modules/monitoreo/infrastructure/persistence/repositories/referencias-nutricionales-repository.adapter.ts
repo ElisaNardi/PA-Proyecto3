@@ -23,7 +23,7 @@ export class ReferenciasNutricionalesRepository implements IReferenciasNutricion
             .orderBy('referencia.fechaInicio', 'DESC')
             .getMany();
 
-        return referencias.map(ReferenciaNutricionalOrmMapper.toDomain);
+        return referencias.map((orm) => ReferenciaNutricionalOrmMapper.toDomain(orm));
     }
 
     async findPendientesByBoxeadorId(idBoxeador: number): Promise<ReferenciaNutricional[]> {
@@ -37,7 +37,7 @@ export class ReferenciasNutricionalesRepository implements IReferenciasNutricion
             .orderBy('referencia.fechaInicio', 'DESC')
             .getMany();
 
-        return referencias.map(ReferenciaNutricionalOrmMapper.toDomain);
+        return referencias.map((orm) => ReferenciaNutricionalOrmMapper.toDomain(orm));
     }
 
     async findByIdWithBoxeador(idReferencia: number) {

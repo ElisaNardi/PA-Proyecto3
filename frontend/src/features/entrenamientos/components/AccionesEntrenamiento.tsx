@@ -4,9 +4,11 @@ import {
   agregarRutina, completarRutina, eliminarRutina, guardarObjetivo,
   modificarRutina, registrarResultado,
 } from '../api/entrenamientos.api';
-import { FormularioAccion, numeroOpcional } from './FormularioAccion';
-import { EditorRutina, leerEjercicios } from './EditorRutinas';
-import { useAvisoLesiones } from './PlanificacionForm';
+import { FormularioAccion } from './FormularioAccion';
+import { numeroOpcional } from './FormularioAccion.utils';
+import { EditorRutina } from './EditorRutinas';
+import { leerEjercicios } from './EditorRutinas.utils';
+import { useAvisoLesiones } from './PlanificacionForm.utils';
 
 // HU-02. El mismo formulario sirve para crear o editar un objetivo.
 export function ObjetivoForm({ planId, objetivo }: { planId: number; objetivo?: Objetivo }) {

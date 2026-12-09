@@ -20,7 +20,7 @@ const crear = async (env: Record<string, string>) => {
 };
 
 describe('ZonaHorariaModule', () => {
-    const base = { JWT_SECRET: 'a'.repeat(32) };
+    const base = { JWT_SECRET: 'a'.repeat(32), DB_USERNAME: 'postgres', DB_PASSWORD: 'secreto' };
 
     it('usa Buenos Aires si APP_TIMEZONE no está definida', async () => {
         delete process.env.APP_TIMEZONE;

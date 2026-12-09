@@ -4,43 +4,14 @@ import { useQuery } from '@tanstack/react-query';
 import { TipoEntrenamiento } from '../../../core/types/enums';
 import { Button, Card, Tag } from '../../../shared/ui';
 import { etiquetaEnum, formatearFecha, hoyISO } from '../../../shared/utils';
-import { useLesionesActivas } from '../../lesiones/hooks/useLesiones';
 import { usePerfilBoxeador } from '../../vinculos/hooks/usePerfilBoxeador';
 import type { EntrenamientoDetalle } from '../types/entrenamiento.types';
 import { ajustarPlan, asignarPlan, listarEntrenamientos, type Planificacion } from '../api/entrenamientos.api';
-import { FormularioAccion, numeroOpcional } from './FormularioAccion';
-import { EditorVariasRutinas, leerEjercicios } from './EditorRutinas';
-
-// Se comparte entre la asignación y todos los ajustes del entrenador.
-export function useAvisoLesiones(boxeadorId: number) {
-  const consulta = useLesionesActivas(boxeadorId);
-  let aviso = null;
-
-  if (consulta.isError) {
-    aviso = (
-      <div className="warn-box" role="alert">
-        No se pudieron verificar las lesiones activas.
-        <Button variant="subtle" onClick={() => void consulta.refetch()}>Reintentar</Button>
-      </div>
-    );
-  } else if (consulta.isPending) {
-    aviso = <p role="status">Consultando lesiones activas…</p>;
-  } else if (consulta.data.length > 0) {
-    aviso = (
-      <div className="warn-box" role="status">
-        <div>
-          <b>Lesiones activas</b>
-          <ul>{consulta.data.map(l => (
-            <li key={l.idLesion}>{l.zona} · {etiquetaEnum(l.gravedad)}</li>
-          ))}</ul>
-          Podés confirmar la planificación teniendo en cuenta estas lesiones.
-        </div>
-      </div>
-    );
-  }
-
-  return { aviso, bloqueado: consulta.isPending || consulta.isError };
-}
+import { FormularioAccion } from './FormularioAccion';
+import { numeroOpcional } from './FormularioAccion.utils';
+import { EditorVariasRutinas } from './EditorRutinas';
+import { leerEjercicios } from './EditorRutinas.utils';
+import { useAvisoLesiones } from './PlanificacionForm.utils';
 
 function CamposPlan({ inicial, proximaPelea }: {
   inicial?: EntrenamientoDetalle;

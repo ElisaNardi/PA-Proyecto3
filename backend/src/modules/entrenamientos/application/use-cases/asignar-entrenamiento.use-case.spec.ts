@@ -131,10 +131,11 @@ describe('AsignarEntrenamientoUseCase', () => {
     });
 
     it('asigna objetivos con o sin peso en el mismo guardado', async () => {
-        const resultado = await useCase.execute(3, {
-            ...crearDto(),
+        // crearDto() devuelve un objeto plano tipado como el DTO; Object.assign evita el spread sobre "instancia".
+        const dto = Object.assign(crearDto(), {
             objetivos: [{ descripcion: 'Mejorar técnica' }, { descripcion: 'Objetivo de pesaje', pesoObjetivo: 75 }]
         });
+        const resultado = await useCase.execute(3, dto);
 
         expect(repo.save).toHaveBeenCalledTimes(1);
         expect(resultado.objetivos).toEqual([

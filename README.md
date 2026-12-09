@@ -80,7 +80,16 @@ npm run dev
 
 ## 7. Base de datos
 
-`docker compose up -d` (desde `backend/`) levanta Postgres con el usuario/contraseña/base definidos en `.env`, persistidos en un volumen — no hace falta crear la base a mano. Migraciones de TypeORM: pendientes de configurar; no asumir que las tablas existen automáticamente, coordinar con el equipo hasta tenerlas. **No usar `synchronize: true` en producción.**
+`docker compose up -d` (desde `backend/`) levanta Postgres con el usuario/contraseña/base definidos en `.env`, persistidos en un volumen — no hace falta crear la base a mano. El puerto del host es `DB_PORT` (por defecto **5434**, el mismo en `.env.example`, `compose.yaml`, `database.config.ts` y `src/database/setup.ts`; dentro del contenedor Postgres sigue en 5432).
+
+Scripts (desde `backend/`; leen las credenciales solo del `.env`, no hay contraseñas por defecto):
+
+```bash
+npm run db:setup                       # crea la base si no existe (necesita DB_USERNAME y DB_PASSWORD)
+SEED_PASSWORD=<mín. 8 caracteres> npm run seed   # usuarios de prueba, idempotente; requiere que las tablas ya existan
+```
+
+Migraciones de TypeORM: pendientes de configurar; no asumir que las tablas existen automáticamente, coordinar con el equipo hasta tenerlas. **No usar `synchronize: true` en producción.**
 
 ## 8. Testing
 

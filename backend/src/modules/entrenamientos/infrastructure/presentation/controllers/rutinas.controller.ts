@@ -1,5 +1,5 @@
 
-import {Delete, HttpCode, Body, Controller, HttpStatus, UseGuards, Get, Param, Patch  } from '@nestjs/common';
+import {Delete, HttpCode, Body, Controller, HttpStatus, UseGuards, Param, Patch  } from '@nestjs/common';
 import { ParseIdPipe } from '../../../../../shared/pipes';
 
 // Componentes de seguridad existentes.

@@ -34,7 +34,7 @@ export class LesionesFactory {
     }
 
     static reconstruir(input: ReconstruirLesionInput): Lesion {
-        const cambiosEstado = input.cambiosEstado.map(CambioEstadoLesion.reconstruir);
+        const cambiosEstado = input.cambiosEstado.map((cambio) => CambioEstadoLesion.reconstruir(cambio));
         return new Lesion(
             input.id,
             input.boxeadorId,

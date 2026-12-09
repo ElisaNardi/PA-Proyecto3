@@ -1,5 +1,6 @@
 // IMPORTANTE: estos rangos deben mantenerse sincronizados con los del backend:
-//   backend/src/modules/monitoreo/domain/constants/rangos-medicion.ts
+//   - peso:  backend/src/shared/domain/constants/rango-peso-corporal.ts
+//   - resto: backend/src/modules/monitoreo/domain/constants/rangos-medicion.ts
 // Si cambian allá, hay que actualizarlos acá (y viceversa).
 export const RANGOS_MEDICION = {
   peso: { min: 30, max: 250 },

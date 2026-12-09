@@ -1,47 +1,67 @@
 import { Client } from 'pg';
 
 /**
- * Script para verificar y crear la base de datos si no existe
- * Uso: npx ts-node src/database/setup.ts
+ * Crea la base de datos si no existe.
+ * Uso: npm run db:setup
+ *
+ * Las credenciales salen SOLO del .env (DB_USERNAME y DB_PASSWORD son obligatorias; no hay valores por defecto).
+ * DB_HOST (localhost), DB_PORT (5434) y DB_NAME (EVOBOX) son opcionales.
  */
-async function setup() {
+const PUERTO_POR_DEFECTO = 5434;
+
+function cargarEnv(): void {
+  try {
+    process.loadEnvFile();
+  } catch {
+    // Sin archivo .env: se usan las variables ya definidas en el entorno.
+  }
+}
+
+function variableObligatoria(nombre: string): string {
+  const valor = process.env[nombre]?.trim();
+  if (!valor) {
+    throw new Error(`Falta la variable ${nombre}. Definila en el archivo .env (ver .env.example).`);
+  }
+  return valor;
+}
+
+async function setup(): Promise<void> {
+  cargarEnv();
+
+  const user = variableObligatoria('DB_USERNAME');
+  const password = variableObligatoria('DB_PASSWORD');
+  const dbName = process.env.DB_NAME?.trim() || 'EVOBOX';
+
   const client = new Client({
     host: process.env.DB_HOST || 'localhost',
-    port: parseInt(process.env.DB_PORT || '5432'),
-    user: process.env.DB_USERNAME || 'postgres',
-    password: process.env.DB_PASSWORD || 'trini123',
-    database: 'postgres', // Conectar a BD por defecto para crear la nueva
+    port: Number(process.env.DB_PORT || PUERTO_POR_DEFECTO),
+    user,
+    password,
+    database: 'postgres', // Conectar a la BD por defecto para crear la nueva
   });
 
+  console.log('🔗 Conectando a PostgreSQL...');
+  await client.connect();
   try {
-    console.log('🔗 Conectando a PostgreSQL...');
-    await client.connect();
     console.log('✅ Conectado correctamente');
 
-    const dbName = process.env.DB_NAME || 'EVOBOX';
-
-    // Verificar si la BD existe
-    const result = await client.query(
-      `SELECT datname FROM pg_catalog.pg_database WHERE datname = $1`,
-      [dbName]
-    );
+    const result = await client.query(`SELECT datname FROM pg_catalog.pg_database WHERE datname = $1`, [dbName]);
 
     if (result.rows.length === 0) {
       console.log(`📦 Base de datos "${dbName}" no existe. Creándola...`);
-      await client.query(`CREATE DATABASE "${dbName}"`);
+      await client.query(`CREATE DATABASE "${dbName.replace(/"/g, '""')}"`);
       console.log(`✅ Base de datos "${dbName}" creada exitosamente`);
     } else {
       console.log(`✅ Base de datos "${dbName}" ya existe`);
     }
-
+  } finally {
     await client.end();
-    console.log('\n✅ Setup completado. Ahora puedes iniciar el backend con: npm run start:dev');
-    process.exit(0);
-  } catch (error) {
-    console.error('❌ Error durante setup:', error);
-    await client.end();
-    process.exit(1);
   }
+
+  console.log('\n✅ Setup completado. Ahora puedes iniciar el backend con: npm run start:dev');
 }
 
-setup();
+setup().catch((error: unknown) => {
+  console.error('❌ Error durante setup:', error instanceof Error ? error.message : error);
+  process.exitCode = 1;
+});

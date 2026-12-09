@@ -1,9 +1,7 @@
 import { useState } from 'react';
 
 import { Button } from '../../../shared/ui';
-import type { EjercicioNuevo } from '../api/entrenamientos.api';
 import type { EjercicioDetalle } from '../types/entrenamiento.types';
-import { numeroOpcional } from './FormularioAccion';
 
 interface Fila {
   clave: string;
@@ -87,24 +85,6 @@ export function EditorRutina({ grupo, iniciales = [] }: {
       </Button>
     </div>
   );
-}
-
-// Reconstruye exactamente los campos aceptados por el DTO del backend.
-export function leerEjercicios(datos: FormData, grupo: string) {
-  return datos.getAll(`${grupo}.filas`).map(valor => {
-    const p = String(valor);
-    const tiempo = datos.get(`${p}.modo`) === 'tiempo';
-    const cantidad = Number(datos.get(`${p}.cantidad`));
-    const ejercicio: EjercicioNuevo = {
-      nombre: String(datos.get(`${p}.nombre`)).trim(),
-      descripcion: String(datos.get(`${p}.descripcion`)).trim(),
-      series: Number(datos.get(`${p}.series`)),
-      repeticiones: tiempo ? null : cantidad,
-      duracionSegundos: tiempo ? cantidad : null,
-      peso: numeroOpcional(datos, `${p}.peso`),
-    };
-    return { id: numeroOpcional(datos, `${p}.id`), ejercicio };
-  });
 }
 
 // En la asignación inicial el entrenador puede armar varias rutinas de una vez.
