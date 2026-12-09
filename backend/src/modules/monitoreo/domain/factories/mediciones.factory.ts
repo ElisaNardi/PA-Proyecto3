@@ -1,4 +1,3 @@
-import { Injectable } from '@nestjs/common';
 import { CreateMedicionFisicaInput } from '../inputs/create-medicion-fisica.input';
 import { MedicionFisica } from '../entities/medicion-fisica.entity';
 import { Medida } from '../../../../shared/domain/value-objects';
@@ -7,32 +6,8 @@ import { categoriaPesoPara } from '../../../../shared/domain/sevices/categoria-p
 import { FechaMedicionFuturaException } from '../exceptions';
 import { CategoriaPeso } from '../../../../shared/domain/enums';
 
-@Injectable()
 export class MedicionesFactory {
-  crear(
-    boxeadorId: number,
-    fecha: Date,
-    peso: number,
-    altura: number,
-    porcentajeGrasa: number | null,
-    envergadura: number | null,
-    perimetros: { brazo: number | null; pecho: number | null; cintura: number | null; cadera: number | null; muslo: number | null; pantorrilla: number | null } | null,
-    categoriaPeso: CategoriaPeso,
-  ): MedicionFisica {
-    if (fecha.getTime() > Date.now()) throw new FechaMedicionFuturaException();
-    return new MedicionFisica(
-      null,
-      boxeadorId,
-      fecha,
-      Medida.create(peso, 'peso'),
-      Medida.create(altura, 'altura'),
-      porcentajeGrasa != null ? Medida.create(porcentajeGrasa, 'porcentajeGrasa') : null,
-      envergadura != null ? Medida.create(envergadura, 'envergadura') : null,
-      perimetros ? Perimetros.create(perimetros) : null,
-      categoriaPeso,
-    );
-  }
-
+  /** Creación: valida las invariantes y calcula siempre la categoría a partir del peso. */
   static create(d: CreateMedicionFisicaInput): MedicionFisica {
     if (d.fecha.getTime() > Date.now()) throw new FechaMedicionFuturaException();
     const peso = Medida.create(d.peso, 'peso');
@@ -44,15 +19,17 @@ export class MedicionesFactory {
       categoriaPesoPara(peso.getMedida()),
     );
   }
+
+  /** Reconstitución: confía en lo persistido, no vuelve a validar. */
   static reconstitute(d: {
     id: number; boxeadorId: number; fecha: Date; peso: number; altura: number;
     porcentajeGrasa: number | null; envergadura: number | null;
     perimetros: Perimetros | null; categoriaPeso: CategoriaPeso;
   }): MedicionFisica {
     return new MedicionFisica(
-      d.id, d.boxeadorId, d.fecha, Medida.create(d.peso, 'peso'), Medida.create(d.altura, 'altura'),
-      d.porcentajeGrasa != null ? Medida.create(d.porcentajeGrasa, 'porcentajeGrasa') : null,
-      d.envergadura != null ? Medida.create(d.envergadura, 'envergadura') : null,
+      d.id, d.boxeadorId, d.fecha, Medida.reconstituir(d.peso), Medida.reconstituir(d.altura),
+      d.porcentajeGrasa != null ? Medida.reconstituir(d.porcentajeGrasa) : null,
+      d.envergadura != null ? Medida.reconstituir(d.envergadura) : null,
       d.perimetros, d.categoriaPeso,
     );
   }

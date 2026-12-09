@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Field, Button, Card, ErrorFormulario } from '../../../shared/ui';
-import { CategoriaPeso } from '../../../core/types/enums';
-import type { CrearMedicionDTO } from '../types';
+import type { CrearMedicionDTO, MedicionFisica } from '../types';
+import { RANGOS_MEDICION } from '../utils/rangos-medicion';
 import { useCrearMedicion } from '../hooks/useMediciones';
 import { getApiErrorMessage } from '../../../core/api/errores';
 
@@ -12,12 +12,12 @@ interface MedicionFormProps {
 export function MedicionForm({ onSuccess }: MedicionFormProps) {
   const crearMedicion = useCrearMedicion();
   const [error, setError] = useState<string | null>(null);
+  const [guardada, setGuardada] = useState<MedicionFisica | null>(null);
   const [form, setForm] = useState({
     peso: '',
     altura: '',
     porcentajeGrasa: '',
     envergadura: '',
-    categoriaPeso: CategoriaPeso.MINIMO,
     perimetros: {
       brazo: '',
       pecho: '',
@@ -63,7 +63,6 @@ export function MedicionForm({ onSuccess }: MedicionFormProps) {
       altura: parseFloat(form.altura),
       porcentajeGrasa: form.porcentajeGrasa ? parseFloat(form.porcentajeGrasa) : null,
       envergadura: form.envergadura ? parseFloat(form.envergadura) : null,
-      categoriaPeso: form.categoriaPeso as CategoriaPeso,
       perimetros: Object.entries(form.perimetros).some(([, v]) => v)
         ? {
             brazo: form.perimetros.brazo ? parseFloat(form.perimetros.brazo) : null,
@@ -77,14 +76,13 @@ export function MedicionForm({ onSuccess }: MedicionFormProps) {
     };
 
     try {
-      await crearMedicion.mutateAsync(payload);
+      const medicionGuardada = await crearMedicion.mutateAsync(payload);
       setForm({
         peso: '',
         altura: '',
         porcentajeGrasa: '',
         envergadura: '',
-        categoriaPeso: CategoriaPeso.MINIMO,
-        perimetros: {
+            perimetros: {
           brazo: '',
           pecho: '',
           cintura: '',
@@ -93,11 +91,25 @@ export function MedicionForm({ onSuccess }: MedicionFormProps) {
           pantorrilla: '',
         },
       });
-      onSuccess?.();
+      setGuardada(medicionGuardada);
     } catch (err) {
       setError(getApiErrorMessage(err));
     }
   };
+
+  if (guardada) {
+    return (
+      <Card>
+        <div className="form">
+          <h3>Medición guardada</h3>
+          <Field label="Categoría de peso" htmlFor="categoria-guardada" hint="Calculada por el sistema a partir de tu peso">
+            <output id="categoria-guardada">{guardada.categoriaPeso}</output>
+          </Field>
+          <Button onClick={() => onSuccess?.()}>Aceptar</Button>
+        </div>
+      </Card>
+    );
+  }
 
   return (
     <Card>
@@ -114,8 +126,9 @@ export function MedicionForm({ onSuccess }: MedicionFormProps) {
             value={form.peso}
             onChange={handleInputChange}
             placeholder="70.5"
-            step="0.1"
-            min="0"
+            step="0.01"
+            min={RANGOS_MEDICION.peso.min}
+            max={RANGOS_MEDICION.peso.max}
             required
           />
         </Field>
@@ -128,8 +141,9 @@ export function MedicionForm({ onSuccess }: MedicionFormProps) {
             value={form.altura}
             onChange={handleInputChange}
             placeholder="180"
-            step="0.1"
-            min="0"
+            step="0.01"
+            min={RANGOS_MEDICION.altura.min}
+            max={RANGOS_MEDICION.altura.max}
             required
           />
         </Field>
@@ -142,8 +156,9 @@ export function MedicionForm({ onSuccess }: MedicionFormProps) {
             value={form.porcentajeGrasa}
             onChange={handleInputChange}
             placeholder="15.5"
-            step="0.1"
-            min="0"
+            step="0.01"
+            min={RANGOS_MEDICION.porcentajeGrasa.min}
+            max={RANGOS_MEDICION.porcentajeGrasa.max}
           />
         </Field>
 
@@ -155,25 +170,15 @@ export function MedicionForm({ onSuccess }: MedicionFormProps) {
             value={form.envergadura}
             onChange={handleInputChange}
             placeholder="185"
-            step="0.1"
-            min="0"
+            step="0.01"
+            min={RANGOS_MEDICION.envergadura.min}
+            max={RANGOS_MEDICION.envergadura.max}
           />
         </Field>
 
-        <Field label="Categoría de peso" htmlFor="categoriaPeso">
-          <select
-            id="categoriaPeso"
-            name="categoriaPeso"
-            value={form.categoriaPeso}
-            onChange={handleInputChange}
-          >
-            {Object.values(CategoriaPeso).map((cat) => (
-              <option key={cat} value={cat}>
-                {cat}
-              </option>
-            ))}
-          </select>
-        </Field>
+        <p className="hint">
+          La categoría de peso se calcula automáticamente a partir del peso al guardar.
+        </p>
 
         <fieldset>
           <legend>Perímetros (Opcional)</legend>
@@ -185,8 +190,9 @@ export function MedicionForm({ onSuccess }: MedicionFormProps) {
               name="brazo"
               value={form.perimetros.brazo}
               onChange={handlePerimetroChange}
-              step="0.1"
-              min="0"
+              step="0.01"
+              min={RANGOS_MEDICION.perimetro.min}
+              max={RANGOS_MEDICION.perimetro.max}
             />
           </Field>
 
@@ -197,8 +203,9 @@ export function MedicionForm({ onSuccess }: MedicionFormProps) {
               name="pecho"
               value={form.perimetros.pecho}
               onChange={handlePerimetroChange}
-              step="0.1"
-              min="0"
+              step="0.01"
+              min={RANGOS_MEDICION.perimetro.min}
+              max={RANGOS_MEDICION.perimetro.max}
             />
           </Field>
 
@@ -209,8 +216,9 @@ export function MedicionForm({ onSuccess }: MedicionFormProps) {
               name="cintura"
               value={form.perimetros.cintura}
               onChange={handlePerimetroChange}
-              step="0.1"
-              min="0"
+              step="0.01"
+              min={RANGOS_MEDICION.perimetro.min}
+              max={RANGOS_MEDICION.perimetro.max}
             />
           </Field>
 
@@ -221,8 +229,9 @@ export function MedicionForm({ onSuccess }: MedicionFormProps) {
               name="cadera"
               value={form.perimetros.cadera}
               onChange={handlePerimetroChange}
-              step="0.1"
-              min="0"
+              step="0.01"
+              min={RANGOS_MEDICION.perimetro.min}
+              max={RANGOS_MEDICION.perimetro.max}
             />
           </Field>
 
@@ -233,8 +242,9 @@ export function MedicionForm({ onSuccess }: MedicionFormProps) {
               name="muslo"
               value={form.perimetros.muslo}
               onChange={handlePerimetroChange}
-              step="0.1"
-              min="0"
+              step="0.01"
+              min={RANGOS_MEDICION.perimetro.min}
+              max={RANGOS_MEDICION.perimetro.max}
             />
           </Field>
 
@@ -245,8 +255,9 @@ export function MedicionForm({ onSuccess }: MedicionFormProps) {
               name="pantorrilla"
               value={form.perimetros.pantorrilla}
               onChange={handlePerimetroChange}
-              step="0.1"
-              min="0"
+              step="0.01"
+              min={RANGOS_MEDICION.perimetro.min}
+              max={RANGOS_MEDICION.perimetro.max}
             />
           </Field>
         </fieldset>
