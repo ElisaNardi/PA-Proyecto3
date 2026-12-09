@@ -1,4 +1,5 @@
-import { Body, Controller, Get, Param, ParseIntPipe, Post, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, Param, Post, UseGuards } from '@nestjs/common';
+import { ParseIdPipe } from '../../../../../shared/pipes';
 
 import { Rol } from '../../../../../shared/domain/enums';
 import { type JwtPayload } from '../../../../../shared/infrastructure/security/interfaces';
@@ -39,7 +40,7 @@ export class MedicionesController {
   @Get('entrenador/:idEntrenador/ultimas')
   @Roles(Rol.ENTRENADOR)
   async obtenerUltimasMedicionesDeEntrenador(
-    @Param('idEntrenador', ParseIntPipe) idEntrenador: number,
+    @Param('idEntrenador', ParseIdPipe) idEntrenador: number,
     @UsuarioAutenticado() usuario: JwtPayload,
   ) {
     const mediciones = await this.listarUltimasMediciones.execute(idEntrenador, usuario.sub);

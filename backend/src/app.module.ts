@@ -4,6 +4,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 
 import databaseConfig from './config/database.config';
 import jwtConfig from './config/jwt.config';
+import { validateEnv } from './config/env.validation';
 
 import { JwtConfigModule } from './shared/infrastructure/security/jwt-config.module';
 import { UnitOfWorkModule } from './shared/infrastructure/unit-of-work/unit-of-work.module';
@@ -20,6 +21,7 @@ import { EvolucionModule } from './modules/evolucion/evolucion.module';
     ConfigModule.forRoot({
       isGlobal: true,
       load: [databaseConfig, jwtConfig],
+      validate: validateEnv,
     }),
 
     TypeOrmModule.forRootAsync({

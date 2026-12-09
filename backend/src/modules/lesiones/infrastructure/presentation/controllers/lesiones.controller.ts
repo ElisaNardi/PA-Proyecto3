@@ -1,4 +1,5 @@
-import { Body, Controller, Get, Param, ParseIntPipe, Patch, Post, Query, UseGuards } from "@nestjs/common";
+import { Body, Controller, Get, Param, Patch, Post, Query, UseGuards } from "@nestjs/common";
+import { ParseIdPipe } from '../../../../../shared/pipes';
 
 import { type JwtPayload } from "../../../../../shared/infrastructure/security/interfaces";
 import { JwtAuthGuard, RolesGuard } from "../../../../../shared/infrastructure/security/guards";
@@ -18,7 +19,7 @@ export class LesionesController {
     @Get('boxeadores/:idBoxeador/lesiones')
     @UseGuards(JwtAuthGuard)
     async consultarLesiones(
-        @Param('idBoxeador', ParseIntPipe) idBoxeador: number,
+        @Param('idBoxeador', ParseIdPipe) idBoxeador: number,
         @UsuarioAutenticado() usuario: JwtPayload,
         @Query() query: ConsultarLesionesQueryDto
     ): Promise<LesionResponse[]> {
@@ -29,7 +30,7 @@ export class LesionesController {
     @UseGuards(JwtAuthGuard, RolesGuard)
     @Roles(Rol.BOXEADOR)
     async registrarLesion(
-        @Param('idBoxeador', ParseIntPipe) idBoxeador: number,
+        @Param('idBoxeador', ParseIdPipe) idBoxeador: number,
         @UsuarioAutenticado() usuario: JwtPayload,
         @Body() body: RegistrarLesionDto
     ): Promise<LesionResponse> {
@@ -39,7 +40,7 @@ export class LesionesController {
     @Get('lesiones/:idLesion')
     @UseGuards(JwtAuthGuard)
     async obtenerLesion(
-        @Param('idLesion', ParseIntPipe) idLesion: number,
+        @Param('idLesion', ParseIdPipe) idLesion: number,
         @UsuarioAutenticado() usuario: JwtPayload
     ): Promise<LesionDetalleResponse> {
         return this.facade.obtenerLesion(idLesion, usuario.sub, usuario.rol);
@@ -49,7 +50,7 @@ export class LesionesController {
     @UseGuards(JwtAuthGuard, RolesGuard)
     @Roles(Rol.BOXEADOR)
     async actualizarEstadoLesion(
-        @Param('idLesion', ParseIntPipe) idLesion: number,
+        @Param('idLesion', ParseIdPipe) idLesion: number,
         @UsuarioAutenticado() usuario: JwtPayload,
         @Body() body: ActualizarEstadoLesionDto
     ): Promise<ActualizarEstadoLesionResponse> {

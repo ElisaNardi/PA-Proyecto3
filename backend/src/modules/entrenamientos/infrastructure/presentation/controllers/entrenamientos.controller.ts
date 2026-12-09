@@ -1,6 +1,7 @@
 //Entrada HTTP y delegación al caso de uso
 
-import {Query, Body, Controller, Post, UseGuards, Get, Param, ParseIntPipe, Patch  } from '@nestjs/common';
+import {Query, Body, Controller, Post, UseGuards, Get, Param, Patch  } from '@nestjs/common';
+import { ParseIdPipe } from '../../../../../shared/pipes';
 
 // Seguridad.
 import { JwtAuthGuard, RolesGuard} from '../../../../../shared/infrastructure/security/guards';
@@ -57,7 +58,7 @@ export class EntrenamientosController {
     @UseGuards(JwtAuthGuard, RolesGuard)
     @Roles(Rol.ENTRENADOR)
     async definirObjetivo(
-        @Param('idEntrenamiento', ParseIntPipe)
+        @Param('idEntrenamiento', ParseIdPipe)
         entrenamientoId: number,
         @UsuarioAutenticado()
         usuario: JwtPayload,
@@ -77,9 +78,9 @@ export class EntrenamientosController {
     @UseGuards(JwtAuthGuard, RolesGuard)
     @Roles(Rol.ENTRENADOR)
     async modificarObjetivo(
-        @Param('idEntrenamiento', ParseIntPipe)
+        @Param('idEntrenamiento', ParseIdPipe)
         entrenamientoId: number,
-        @Param('idObjetivo', ParseIntPipe)
+        @Param('idObjetivo', ParseIdPipe)
         objetivoId: number,
         @UsuarioAutenticado()
         usuario: JwtPayload,
@@ -100,7 +101,7 @@ export class EntrenamientosController {
     @UseGuards(JwtAuthGuard, RolesGuard)
     @Roles(Rol.ENTRENADOR, Rol.BOXEADOR)
     async consultarObjetivos(
-        @Param('idEntrenamiento', ParseIntPipe)
+        @Param('idEntrenamiento', ParseIdPipe)
         entrenamientoId: number,
         @UsuarioAutenticado()
         usuario: JwtPayload
@@ -136,7 +137,7 @@ export class EntrenamientosController {
     @UseGuards(JwtAuthGuard, RolesGuard)
     @Roles(Rol.BOXEADOR, Rol.ENTRENADOR)
     async obtenerEntrenamiento(
-        @Param('idEntrenamiento', ParseIntPipe)
+        @Param('idEntrenamiento', ParseIdPipe)
         entrenamientoId: number,
         @UsuarioAutenticado()
         usuario: JwtPayload
@@ -154,7 +155,7 @@ export class EntrenamientosController {
     @UseGuards(JwtAuthGuard, RolesGuard)
     @Roles(Rol.ENTRENADOR)
     async ajustarEntrenamiento(
-        @Param('idEntrenamiento', ParseIntPipe)
+        @Param('idEntrenamiento', ParseIdPipe)
         entrenamientoId: number,
         @UsuarioAutenticado()
         usuario: JwtPayload,
@@ -174,7 +175,7 @@ export class EntrenamientosController {
     @UseGuards(JwtAuthGuard, RolesGuard)
     @Roles(Rol.ENTRENADOR)
     async agregarRutina(
-        @Param('idEntrenamiento', ParseIntPipe)
+        @Param('idEntrenamiento', ParseIdPipe)
         entrenamientoId: number,
         @UsuarioAutenticado()
         usuario: JwtPayload,
@@ -194,7 +195,7 @@ export class EntrenamientosController {
     @UseGuards(JwtAuthGuard, RolesGuard)
     @Roles(Rol.ENTRENADOR)
     async consultarAdvertencias(
-        @Param('idEntrenamiento', ParseIntPipe)
+        @Param('idEntrenamiento', ParseIdPipe)
         entrenamientoId: number,
         @UsuarioAutenticado()
         usuario: JwtPayload

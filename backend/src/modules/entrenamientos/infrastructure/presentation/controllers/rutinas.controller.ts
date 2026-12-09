@@ -1,5 +1,6 @@
 
-import {Delete, HttpCode, Body, Controller, HttpStatus, UseGuards, Get, Param, ParseIntPipe, Patch  } from '@nestjs/common';
+import {Delete, HttpCode, Body, Controller, HttpStatus, UseGuards, Get, Param, Patch  } from '@nestjs/common';
+import { ParseIdPipe } from '../../../../../shared/pipes';
 
 // Componentes de seguridad existentes.
 import {JwtAuthGuard, RolesGuard} from '../../../../../shared/infrastructure/security/guards';
@@ -29,10 +30,10 @@ export class RutinasController {
     @Roles(Rol.BOXEADOR)
     async registrarCumplimiento(
 
-        @Param('idRutina', ParseIntPipe)
+        @Param('idRutina', ParseIdPipe)
         rutinaId: number,
 
-        @Param('idEjercicio', ParseIntPipe)
+        @Param('idEjercicio', ParseIdPipe)
         ejercicioId: number,
 
         @UsuarioAutenticado()
@@ -59,7 +60,7 @@ export class RutinasController {
     @Roles(Rol.BOXEADOR)
     async completarRutina(
 
-        @Param('idRutina', ParseIntPipe)
+        @Param('idRutina', ParseIdPipe)
         rutinaId: number,
 
         @UsuarioAutenticado()
@@ -85,7 +86,7 @@ export class RutinasController {
     @Roles(Rol.ENTRENADOR)
     async ajustarRutina(
 
-        @Param('idRutina', ParseIntPipe)
+        @Param('idRutina', ParseIdPipe)
         rutinaId: number,
 
         @UsuarioAutenticado()
@@ -112,7 +113,7 @@ export class RutinasController {
     @Roles(Rol.ENTRENADOR)
     async eliminarRutina(
 
-        @Param('idRutina', ParseIntPipe)
+        @Param('idRutina', ParseIdPipe)
         rutinaId: number,
 
         @UsuarioAutenticado()

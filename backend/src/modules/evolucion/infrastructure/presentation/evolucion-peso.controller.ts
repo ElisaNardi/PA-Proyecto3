@@ -1,4 +1,5 @@
-import { BadRequestException, Controller, Get, Param, ParseIntPipe, Query, UseGuards } from '@nestjs/common';
+import { BadRequestException, Controller, Get, Param, Query, UseGuards } from '@nestjs/common';
+import { ParseIdPipe } from '../../../../shared/pipes';
 
 import { Rol } from '../../../../shared/domain/enums';
 import { type JwtPayload } from '../../../../shared/infrastructure/security/interfaces';
@@ -16,7 +17,7 @@ export class EvolucionPesoController {
   @Get('boxeadores/:idBoxeador/peso')
   @Roles(Rol.BOXEADOR, Rol.ENTRENADOR)
   async obtenerEvolucionDePeso(
-    @Param('idBoxeador', ParseIntPipe) boxeadorId: number,
+    @Param('idBoxeador', ParseIdPipe) boxeadorId: number,
     @UsuarioAutenticado() usuario: JwtPayload,
     @Query() query: EvolucionPesoQueryDto,
   ) {
