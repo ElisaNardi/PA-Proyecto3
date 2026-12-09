@@ -11,7 +11,7 @@ import { BoxeadorNoEncontradoException } from "../../../usuarios/application/exc
 import { type IMedicionesLector, type IConsumosLector, type IEntrenamientosLector } from "../../domain/ports";
 
 import { PeriodoInvalidoException } from "../exceptions";
-import { AccesoEvolucionValidator } from "../services";
+import { AccesoEvolucionValidator, PeriodoEvolucionResolver } from "../services";
 
 import { ObtenerEvolucionBoxeadorUseCase } from "./obtener-evolucion-boxeador.use-case";
 
@@ -35,6 +35,9 @@ const rutinas = (completadas: number, asignadas: number) =>
 
 describe('ObtenerEvolucionBoxeadorUseCase', () => {
     let findUsuarioById: jest.MockedFunction<IUsuariosRepository['findById']>;
+    let findFechaPrimeraMedicion: jest.MockedFunction<IMedicionesLector['findFechaPrimeraMedicion']>;
+    let findFechaPrimerConsumo: jest.MockedFunction<IConsumosLector['findFechaPrimerConsumo']>;
+    let findFechaPrimeraRutina: jest.MockedFunction<IEntrenamientosLector['findFechaPrimeraRutina']>;
     let findPesosEntre: jest.MockedFunction<IMedicionesLector['findPesosEntre']>;
     let findConsumosEntre: jest.MockedFunction<IConsumosLector['findConsumosEntre']>;
     let findMetaDiariaVigente: jest.MockedFunction<IConsumosLector['findMetaDiariaVigente']>;
@@ -43,6 +46,10 @@ describe('ObtenerEvolucionBoxeadorUseCase', () => {
     let useCase: ObtenerEvolucionBoxeadorUseCase;
 
     beforeEach(() => {
+        jest.useFakeTimers({ now: new Date('2026-11-05T01:00:00Z') }); // 22:00 del 2026-11-04 en Argentina
+        findFechaPrimeraMedicion = jest.fn().mockResolvedValue(new Date('2026-09-01'));
+        findFechaPrimerConsumo = jest.fn().mockResolvedValue(new Date('2026-10-24'));
+        findFechaPrimeraRutina = jest.fn().mockResolvedValue(null);
         findUsuarioById = jest.fn().mockResolvedValue(boxeador);
         findPesosEntre = jest.fn().mockResolvedValue([
             { fecha: new Date('2026-09-01'), peso: 70 },
@@ -65,12 +72,13 @@ describe('ObtenerEvolucionBoxeadorUseCase', () => {
             findBoxeadoresByEntrenador: jest.fn(),
             vincularEntrenadorSiNoTiene: jest.fn()
         };
-        const mediciones: IMedicionesLector = { findPesosEntre };
-        const consumos: IConsumosLector = { findConsumosEntre, findMetaDiariaVigente };
-        const entrenamientos: IEntrenamientosLector = { findRutinasEntre, findPesoObjetivoVigente };
+        const mediciones: IMedicionesLector = { findPesosEntre, findFechaPrimeraMedicion };
+        const consumos: IConsumosLector = { findConsumosEntre, findMetaDiariaVigente, findFechaPrimerConsumo };
+        const entrenamientos: IEntrenamientosLector = { findRutinasEntre, findPesoObjetivoVigente, findFechaPrimeraRutina };
 
         const acceso = new AccesoEvolucionValidator(new BoxeadorFinder(usuariosRepo));
-        useCase = new ObtenerEvolucionBoxeadorUseCase(mediciones, consumos, entrenamientos, acceso);
+        const periodo = new PeriodoEvolucionResolver(mediciones, consumos, entrenamientos, 'America/Argentina/Buenos_Aires');
+        useCase = new ObtenerEvolucionBoxeadorUseCase(mediciones, consumos, entrenamientos, acceso, periodo);
     });
 
     afterEach(() => {
@@ -128,20 +136,37 @@ describe('ObtenerEvolucionBoxeadorUseCase', () => {
             expect(findMetaDiariaVigente).toHaveBeenCalledWith(ID_BOXEADOR, hasta);
         });
 
-        it('si no pide desde, arranca en la primera medición', async () => {
+        it('si no pide desde, arranca en el registro más antiguo entre mediciones, consumos y rutinas', async () => {
             const respuesta = await useCase.execute(ID_BOXEADOR, ID_BOXEADOR, Rol.BOXEADOR, { hasta: '2026-10-26' });
 
             expect(respuesta.periodo).toEqual({ desde: '2026-09-01', hasta: '2026-10-26' });
-            expect(findPesosEntre).toHaveBeenCalledWith(ID_BOXEADOR, null, new Date('2026-10-26'));
+            expect(findPesosEntre).toHaveBeenCalledWith(ID_BOXEADOR, new Date('2026-09-01'), new Date('2026-10-26'));
             expect(findRutinasEntre).toHaveBeenCalledWith(ID_BOXEADOR, new Date('2026-09-01'), new Date('2026-10-26'));
         });
 
-        it('si no pide hasta, termina hoy', async () => {
-            jest.useFakeTimers().setSystemTime(new Date('2026-11-20T15:30:00Z'));
-
+        it('si no pide hasta, termina hoy en zona argentina (22:00 ART = ya es mañana en UTC)', async () => {
             const respuesta = await useCase.execute(ID_BOXEADOR, ID_BOXEADOR, Rol.BOXEADOR, { desde: '2026-09-01' });
 
-            expect(respuesta.periodo).toEqual({ desde: '2026-09-01', hasta: '2026-11-20' });
+            expect(respuesta.periodo).toEqual({ desde: '2026-09-01', hasta: '2026-11-04' });
+        });
+
+        it('B-06: un consumo anterior a la primera medición entra en el período y en el promedio', async () => {
+            findFechaPrimeraMedicion.mockResolvedValue(new Date('2026-11-04'));
+            findFechaPrimerConsumo.mockResolvedValue(new Date('2026-11-03'));
+
+            const respuesta = await useCase.execute(ID_BOXEADOR, ID_BOXEADOR, Rol.BOXEADOR, {});
+
+            expect(respuesta.periodo).toEqual({ desde: '2026-11-03', hasta: '2026-11-04' });
+            expect(findConsumosEntre).toHaveBeenCalledWith(ID_BOXEADOR, new Date('2026-11-03'), new Date('2026-11-04'));
+            expect(findRutinasEntre).toHaveBeenCalledWith(ID_BOXEADOR, new Date('2026-11-03'), new Date('2026-11-04'));
+        });
+
+        it('con desde y hasta explícitos no consulta las fechas más antiguas', async () => {
+            await useCase.execute(ID_BOXEADOR, ID_BOXEADOR, Rol.BOXEADOR, query);
+
+            expect(findFechaPrimeraMedicion).not.toHaveBeenCalled();
+            expect(findFechaPrimerConsumo).not.toHaveBeenCalled();
+            expect(findFechaPrimeraRutina).not.toHaveBeenCalled();
         });
 
         it('lanza 400 si desde es posterior a hasta y no consulta datos', async () => {
@@ -165,11 +190,13 @@ describe('ObtenerEvolucionBoxeadorUseCase', () => {
             findMetaDiariaVigente.mockResolvedValue(null);
             findRutinasEntre.mockResolvedValue([]);
             findPesoObjetivoVigente.mockResolvedValue(null);
+            findFechaPrimeraMedicion.mockResolvedValue(null);
+            findFechaPrimerConsumo.mockResolvedValue(null);
 
-            const respuesta = await useCase.execute(ID_BOXEADOR, ID_BOXEADOR, Rol.BOXEADOR, { hasta: '2026-10-26' });
+            const respuesta = await useCase.execute(ID_BOXEADOR, ID_BOXEADOR, Rol.BOXEADOR, {});
 
             expect(respuesta).toEqual({
-                periodo: { desde: '2026-10-26', hasta: '2026-10-26' },
+                periodo: { desde: '2026-11-04', hasta: '2026-11-04' },
                 cumplimientoRutinas: { asignadas: 0, completadas: 0, porcentaje: 0 },
                 peso: { inicial: null, actual: null, objetivo: null },
                 nutricion: { promedioCaloriasDiarias: null, metaCaloriasDiarias: null }

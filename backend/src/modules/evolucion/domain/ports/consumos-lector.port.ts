@@ -7,6 +7,9 @@ export interface ConsumoRegistrado {
 
 // Lo que Evolución necesita saber de Monitoreo sobre la alimentación.
 export interface IConsumosLector {
+    // Fecha del consumo más antiguo del boxeador (null si no tiene ninguno). Consulta liviana: MIN(fecha).
+    findFechaPrimerConsumo(boxeadorId: number): Promise<Date | null>;
+
     // Consumos registrados entre desde y hasta (inclusive), un item por día con registro.
     findConsumosEntre(boxeadorId: number, desde: Date, hasta: Date): Promise<ConsumoRegistrado[]>;
 
