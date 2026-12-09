@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react';
 
 import { getApiErrorMessage } from '../../../core/api';
-import { hoyISO } from '../../../shared/utils/fechas';
+import { hoyISO, mananaISO } from '../../../shared/utils/fechas';
 import { Button, Card, Cargando, Empty, Field, Tag, useToast } from '../../../shared/ui';
 
 import {
@@ -38,7 +38,7 @@ export function PanelNutricion({ idBoxeador, modo }: PanelNutricionProps) {
   const resolver = useResolverReferencia(idBoxeador);
 
   const [objetivoId, setObjetivoId] = useState('');
-  const [fechaPesaje, setFechaPesaje] = useState(hoyISO());
+  const [fechaPesaje, setFechaPesaje] = useState(mananaISO());
   const [fechaConsumo, setFechaConsumo] = useState(hoyISO());
   const [calorias, setCalorias] = useState('');
   const [proteinas, setProteinas] = useState('');
@@ -139,6 +139,7 @@ export function PanelNutricion({ idBoxeador, modo }: PanelNutricionProps) {
                     id="fecha-pesaje"
                     type="date"
                     required
+                    min={mananaISO()}
                     value={fechaPesaje}
                     onChange={(event) => setFechaPesaje(event.target.value)}
                   />
@@ -214,7 +215,7 @@ export function PanelNutricion({ idBoxeador, modo }: PanelNutricionProps) {
           </div>
           <form onSubmit={registrarConsumo}>
             <Field label="Fecha" htmlFor="fecha-consumo">
-              <input id="fecha-consumo" type="date" required value={fechaConsumo} onChange={(event) => setFechaConsumo(event.target.value)} />
+              <input id="fecha-consumo" type="date" required max={hoyISO()} value={fechaConsumo} onChange={(event) => setFechaConsumo(event.target.value)} />
             </Field>
             <div className="field-row">
               <Field label="Calorías" htmlFor="calorias"><input id="calorias" type="number" min="0" step="0.01" required value={calorias} onChange={(event) => setCalorias(event.target.value)} /></Field>

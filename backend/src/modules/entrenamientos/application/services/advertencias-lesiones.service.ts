@@ -3,6 +3,7 @@ import { Rol } from '../../../../shared/domain/enums';
 import { LesionesFacade } from'../../../lesiones/application/facades';
 import { EstadoLesion } from'../../../lesiones/domain/enums';
 import { AdvertenciaLesionResponse } from'../responses/asignar-entrenamiento.response';
+import { AdvertenciasLesionesMapper } from '../mappers/advertencias-lesiones.mapper';
 
 @Injectable()
 export class AdvertenciasLesionesService {
@@ -25,16 +26,7 @@ export class AdvertenciasLesionesService {
             EstadoLesion.ACTIVA
         );
 
-        // Convertir cada lesión en una advertencia informativa.
-        return lesiones.map(lesion => ({
-            tipo: 'LESION_ACTIVA',
-
-            lesionId: lesion.idLesion,
-
-            zona: lesion.zona,
-
-            mensaje:
-                `El boxeador tiene una lesión activa en ${lesion.zona.toLowerCase()}.`
-        }));
+        // Una advertencia por zona con lesión activa (no una por lesión).
+        return AdvertenciasLesionesMapper.desdeLesionesActivas(lesiones);
     }
 }

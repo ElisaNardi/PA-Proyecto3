@@ -1,12 +1,24 @@
+import { inicioDeHoy, inicioDelDiaSiguiente, ZONA_HORARIA_POR_DEFECTO } from "../../../../shared/domain/sevices/dia-calendario";
+
 import { EstadoLesion } from "../enums";
 import { CrearLesionInput, ReconstruirLesionInput } from "../inputs";
 import { CambioEstadoLesion, Lesion } from "../entities";
-import { FechaLesionFuturaException } from "../exceptions";
+import { FechaLesionFuturaException, FechaLesionMuyAntiguaException } from "../exceptions";
+import { ANIOS_MAXIMOS_ANTIGUEDAD_LESION } from "../constants";
 
 export class LesionesFactory {
-    static crear(input: CrearLesionInput): Lesion {
-        if (input.fecha > new Date()) {
+    /**
+     * Creación: la fecha debe estar entre hace 30 años y hoy, con "hoy" calculado en `zona`.
+     * Al reconstruir desde la base no se revalida.
+     */
+    static crear(input: CrearLesionInput, ahora: Date = new Date(), zona: string = ZONA_HORARIA_POR_DEFECTO): Lesion {
+        if (input.fecha >= inicioDelDiaSiguiente(ahora, zona)) {
             throw new FechaLesionFuturaException();
+        }
+        const limiteInferior = inicioDeHoy(ahora, zona);
+        limiteInferior.setUTCFullYear(limiteInferior.getUTCFullYear() - ANIOS_MAXIMOS_ANTIGUEDAD_LESION);
+        if (input.fecha < limiteInferior) {
+            throw new FechaLesionMuyAntiguaException();
         }
 
         const cambioEstado = CambioEstadoLesion.crear({ estadoNuevo: EstadoLesion.ACTIVA, fecha: input.fecha });

@@ -71,7 +71,7 @@ describe('RegistrarLesionUseCase', () => {
                 }
             }
         };
-        useCase = new RegistrarLesionUseCase(repo, uow);
+        useCase = new RegistrarLesionUseCase(repo, uow, 'America/Argentina/Buenos_Aires');
     });
 
     afterEach(() => {
@@ -113,10 +113,25 @@ describe('RegistrarLesionUseCase', () => {
         expect(cambios[0].getFecha()).toEqual(new Date('2026-10-20'));
     });
 
-    it('acepta una lesión registrada en el momento actual', async () => {
-        await expect(useCase.execute(ID_BOXEADOR, ID_BOXEADOR, crearDto(AHORA.toISOString()))).resolves.toMatchObject({
+    it('acepta una lesión con la fecha de hoy', async () => {
+        await expect(useCase.execute(ID_BOXEADOR, ID_BOXEADOR, crearDto('2026-11-04'))).resolves.toMatchObject({
             estado: EstadoLesion.ACTIVA,
             fecha: '2026-11-04'
+        });
+    });
+
+    describe('"hoy" en la zona horaria configurada (22:00 en Argentina = 01:00 UTC del día siguiente)', () => {
+        beforeEach(() => {
+            jest.setSystemTime(new Date('2026-11-05T01:00:00Z'));
+        });
+
+        it('acepta la fecha de hoy según Argentina aunque en UTC ya sea mañana', async () => {
+            await expect(useCase.execute(ID_BOXEADOR, ID_BOXEADOR, crearDto('2026-11-04'))).resolves.toMatchObject({ fecha: '2026-11-04' });
+        });
+
+        it('rechaza la fecha de mañana según Argentina aunque en UTC sea hoy', async () => {
+            await expect(useCase.execute(ID_BOXEADOR, ID_BOXEADOR, crearDto('2026-11-05'))).rejects.toThrow(FechaLesionFuturaException);
+            expect(save).not.toHaveBeenCalled();
         });
     });
 

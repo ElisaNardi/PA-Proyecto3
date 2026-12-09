@@ -19,10 +19,20 @@ export function formatearFechaCorta(iso: string): string {
   return `${dia}/${mes}`;
 }
 
+const aISOLocal = (fecha: Date): string => {
+  const mes = String(fecha.getMonth() + 1).padStart(2, '0');
+  const dia = String(fecha.getDate()).padStart(2, '0');
+  return `${fecha.getFullYear()}-${mes}-${dia}`;
+};
+
 /** Fecha local de hoy como 'YYYY-MM-DD' (no usa toISOString, que está en UTC). */
 export function hoyISO(): string {
+  return aISOLocal(new Date());
+}
+
+/** Fecha local de mañana como 'YYYY-MM-DD', mismo criterio que hoyISO (día local, sin pasar por UTC). */
+export function mananaISO(): string {
   const ahora = new Date();
-  const mes = String(ahora.getMonth() + 1).padStart(2, '0');
-  const dia = String(ahora.getDate()).padStart(2, '0');
-  return `${ahora.getFullYear()}-${mes}-${dia}`;
+  // Se construye con año/mes/día locales (+1): suma de calendario, robusta ante cambios de horario de verano.
+  return aISOLocal(new Date(ahora.getFullYear(), ahora.getMonth(), ahora.getDate() + 1));
 }

@@ -183,7 +183,8 @@ describe('AsignarEntrenamientoUseCase', () => {
                 tipo: 'LESION_ACTIVA',
                 lesionId: 5,
                 zona: 'HOMBRO',
-                mensaje: 'El boxeador tiene una lesión activa en hombro.'
+                mensaje: 'El boxeador tiene una lesión activa en hombro.',
+                cantidadLesiones: 1
             }
         ]);
         expect(lesionesFacade.consultarLesiones)
