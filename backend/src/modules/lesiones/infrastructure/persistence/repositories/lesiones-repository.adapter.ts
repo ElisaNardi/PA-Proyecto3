@@ -24,10 +24,12 @@ export class LesionesRepository implements ILesionesRepository {
         return LesionesOrmMapper.toDomain(lesionGuardada, cambiosGuardados);
     }
 
-    async findById(id: number): Promise<Lesion | null> {
-        const lesion = await this.gestor.actual.createQueryBuilder(LesionOrmEntity, 'lesiones')
-                                               .where('lesiones.id = :id', { id })
-                                               .getOne();
+    async findById(id: number, bloquear = false): Promise<Lesion | null> {
+        const consulta = this.gestor.actual.createQueryBuilder(LesionOrmEntity, 'lesiones')
+                                           .where('lesiones.id = :id', { id });
+        // Solo se bloquea la fila de la lesión; los cambios de estado se leen después, ya con el bloqueo tomado.
+        if (bloquear) consulta.setLock('pessimistic_write');
+        const lesion = await consulta.getOne();
         if (!lesion) return null;
 
         const cambios = await this.gestor.actual.createQueryBuilder(CambioEstadoLesionOrmEntity, 'cambios')

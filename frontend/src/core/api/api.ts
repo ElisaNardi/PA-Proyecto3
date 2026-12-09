@@ -3,6 +3,8 @@ import axios from 'axios';
 // Instancia única de axios para hablar con el backend.
 export const api = axios.create({
   baseURL: import.meta.env.VITE_API_URL,
+  // Sin respuesta en este tiempo, getApiErrorMessage informa que no hay conexión.
+  timeout: 20_000,
 });
 
 interface ManejadoresAuth {

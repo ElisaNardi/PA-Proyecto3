@@ -4,43 +4,16 @@ import { useQuery } from '@tanstack/react-query';
 import { TipoEntrenamiento } from '../../../core/types/enums';
 import { Button, Card, Tag } from '../../../shared/ui';
 import { etiquetaEnum, formatearFecha, hoyISO } from '../../../shared/utils';
-import { useLesionesActivas } from '../../lesiones/hooks/useLesiones';
+import { LONGITUDES_ENTRENAMIENTO, MAXIMOS_ARREGLOS, RANGO_PESO_OBJETIVO } from '../utils/limites-entrenamiento';
+import { fechaMaximaPlan, validarCantidades, validarEjercicios, validarFechasPlan, validarObjetivo } from '../utils/validaciones-entrenamiento';
 import { usePerfilBoxeador } from '../../vinculos/hooks/usePerfilBoxeador';
 import type { EntrenamientoDetalle } from '../types/entrenamiento.types';
 import { ajustarPlan, asignarPlan, listarEntrenamientos, type Planificacion } from '../api/entrenamientos.api';
-import { FormularioAccion, numeroOpcional } from './FormularioAccion';
-import { EditorVariasRutinas, leerEjercicios } from './EditorRutinas';
-
-// Se comparte entre la asignación y todos los ajustes del entrenador.
-export function useAvisoLesiones(boxeadorId: number) {
-  const consulta = useLesionesActivas(boxeadorId);
-  let aviso = null;
-
-  if (consulta.isError) {
-    aviso = (
-      <div className="warn-box" role="alert">
-        No se pudieron verificar las lesiones activas.
-        <Button variant="subtle" onClick={() => void consulta.refetch()}>Reintentar</Button>
-      </div>
-    );
-  } else if (consulta.isPending) {
-    aviso = <p role="status">Consultando lesiones activas…</p>;
-  } else if (consulta.data.length > 0) {
-    aviso = (
-      <div className="warn-box" role="status">
-        <div>
-          <b>Lesiones activas</b>
-          <ul>{consulta.data.map(l => (
-            <li key={l.idLesion}>{l.zona} · {etiquetaEnum(l.gravedad)}</li>
-          ))}</ul>
-          Podés confirmar la planificación teniendo en cuenta estas lesiones.
-        </div>
-      </div>
-    );
-  }
-
-  return { aviso, bloqueado: consulta.isPending || consulta.isError };
-}
+import { FormularioAccion } from './FormularioAccion';
+import { exigirValido, numeroOpcional } from './FormularioAccion.utils';
+import { EditorVariasRutinas } from './EditorRutinas';
+import { leerEjercicios } from './EditorRutinas.utils';
+import { useAvisoLesiones } from './PlanificacionForm.utils';
 
 function CamposPlan({ inicial, proximaPelea }: {
   inicial?: EntrenamientoDetalle;
@@ -48,6 +21,12 @@ function CamposPlan({ inicial, proximaPelea }: {
 }) {
   const [tipo, setTipo] = useState(inicial?.tipoEntrenamiento ?? TipoEntrenamiento.RUTINARIO);
   const [pelea, setPelea] = useState(inicial?.fechaPelea ?? '');
+  const [inicio, setInicio] = useState(inicial?.fechaInicio ?? '');
+  const [fin, setFin] = useState(inicial?.fechaFin ?? '');
+  const maxima = fechaMaximaPlan();
+  const esPrePelea = tipo === TipoEntrenamiento.PRE_PELEA;
+  // La pelea no puede ser anterior al fin (o al inicio si no hay fin) en pre-pelea.
+  const minimaPelea = esPrePelea ? (fin || inicio || undefined) : undefined;
 
   return (
     <>
@@ -60,15 +39,17 @@ function CamposPlan({ inicial, proximaPelea }: {
         </select>
       </label>
       <label className="field">Fecha de inicio
-        <input name="inicio" type="date" required defaultValue={inicial?.fechaInicio} />
+        <input name="inicio" type="date" required max={maxima} value={inicio}
+          onChange={e => setInicio(e.target.value)} />
       </label>
       <label className="field">Fecha de fin (opcional)
-        <input name="fin" type="date" defaultValue={inicial?.fechaFin ?? ''} />
+        <input name="fin" type="date" min={inicio || undefined} max={maxima} value={fin}
+          onChange={e => setFin(e.target.value)} />
       </label>
       <label className="field">
         {tipo === TipoEntrenamiento.PRE_PELEA ? 'Fecha de pelea (obligatoria)' : 'Fecha de pelea (opcional)'}
         <input name="pelea" type="date" value={pelea} onChange={e => setPelea(e.target.value)}
-          required={tipo === TipoEntrenamiento.PRE_PELEA} />
+          min={minimaPelea} max={maxima} required={esPrePelea} />
       </label>
       {!inicial && proximaPelea && tipo !== TipoEntrenamiento.RUTINARIO && (
         <div className="actions">
@@ -92,17 +73,17 @@ function CamposObjetivos() {
           <legend>Objetivo {indice + 1}</legend>
           <input type="hidden" name="objetivos" value={id} />
           <label className="field">Descripción de la meta
-            <input name={`objetivo.${id}.descripcion`} required maxLength={255} pattern=".*\S.*" />
+            <input name={`objetivo.${id}.descripcion`} required maxLength={LONGITUDES_ENTRENAMIENTO.descripcionObjetivo} pattern=".*\S.*" />
           </label>
           <label className="field">Peso objetivo en kg (opcional)
-            <input name={`objetivo.${id}.peso`} type="number" min="0.01" max="999.99" step="0.01" />
+            <input name={`objetivo.${id}.peso`} type="number" min={RANGO_PESO_OBJETIVO.min} max={RANGO_PESO_OBJETIVO.max} step="0.01" />
           </label>
           <Button size="sm" variant="subtle" onClick={() => setFilas(actuales => actuales.filter(f => f !== id))}>
             Quitar objetivo
           </Button>
         </fieldset>
       ))}
-      <Button size="sm" variant="secondary" onClick={() => {
+      <Button size="sm" variant="secondary" disabled={filas.length >= MAXIMOS_ARREGLOS.objetivos} onClick={() => {
         const id = crypto.randomUUID();
         setFilas(actuales => [...actuales, id]);
       }}>
@@ -135,6 +116,7 @@ export function PlanificacionForm({ boxeadorId, inicial }: {
       fechaPelea: String(datos.get('pelea') ?? '') || null,
     };
 
+    exigirValido(validarFechasPlan(plan));
     if (inicial) return ajustarPlan(inicial.idEntrenamiento, plan);
 
     const rutinas = datos.getAll('grupos').map(grupo => ({
@@ -144,6 +126,9 @@ export function PlanificacionForm({ boxeadorId, inicial }: {
       descripcion: String(datos.get(`objetivo.${id}.descripcion`) ?? '').trim(),
       pesoObjetivo: numeroOpcional(datos, `objetivo.${id}.peso`),
     }));
+    exigirValido(validarCantidades(rutinas.length, objetivos.length));
+    rutinas.forEach(r => exigirValido(validarEjercicios(r.ejercicios)));
+    objetivos.forEach(o => exigirValido(validarObjetivo(o.descripcion, o.pesoObjetivo)));
     return asignarPlan(boxeadorId, plan, rutinas, objetivos);
   }
 

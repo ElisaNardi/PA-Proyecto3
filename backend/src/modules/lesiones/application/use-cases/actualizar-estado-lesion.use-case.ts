@@ -20,22 +20,24 @@ export class ActualizarEstadoLesionUseCase {
     ) {}
 
     async execute(idLesion: number, idBoxeadorAutenticado: number, dto: ActualizarEstadoLesionDto): Promise<ActualizarEstadoLesionResponse> {
-        const lesion = await this.repo.findById(idLesion);
-        if (!lesion) {
-            throw new LesionNoEncontradaException();
-        }
-
-        if (lesion.getBoxeadorId() !== idBoxeadorAutenticado) {
-            throw new ForbiddenException();
-        }
-
-        if (dto.estado === EstadoLesion.ACTIVA) {
-            lesion.marcarActiva();
-        } else {
-            lesion.marcarRecuperada();
-        }
-
         return this.uow.runInTransaction(async () => {
+            // Se lee con bloqueo de escritura dentro de la transacción: dos cambios simultáneos se serializan y
+            // el segundo ve el estado ya cambiado (409) en lugar de duplicar el cambio de estado.
+            const lesion = await this.repo.findById(idLesion, true);
+            if (!lesion) {
+                throw new LesionNoEncontradaException();
+            }
+
+            if (lesion.getBoxeadorId() !== idBoxeadorAutenticado) {
+                throw new ForbiddenException();
+            }
+
+            if (dto.estado === EstadoLesion.ACTIVA) {
+                lesion.marcarActiva();
+            } else {
+                lesion.marcarRecuperada();
+            }
+
             const lesionGuardada = await this.repo.save(lesion);
             return LesionesResponseMapper.toActualizarEstadoResponse(lesionGuardada);
         });

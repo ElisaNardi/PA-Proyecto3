@@ -11,7 +11,6 @@ import {
   RegistrarConsumoUseCase,
   ResolverReferenciaNutricionalUseCase,
 } from './application/use-cases';
-import { MedicionesFactory } from './domain/factories/mediciones.factory';
 import { MEDICIONES_REPOSITORY_TOKEN } from './domain/ports/mediciones-repository.port';
 import { MedicionesRepository } from './infrastructure/mediciones.repository';
 import { MonitoreoPersistenceModule } from './infrastructure/persistence/monitoreo-persistence.module';
@@ -28,7 +27,6 @@ import { MonitoreoController } from './infrastructure/presentation/controllers/m
     RegistrarConsumoUseCase,
     MonitoreoFacade,
     MedicionesRepository,
-    MedicionesFactory,
     {
       provide: MEDICIONES_REPOSITORY_TOKEN,
       useExisting: MedicionesRepository,

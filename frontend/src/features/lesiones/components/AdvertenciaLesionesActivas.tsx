@@ -1,6 +1,7 @@
 import { IconWarn } from '../../../shared/ui';
 
 import { useLesionesActivas } from '../hooks/useLesiones';
+import { agruparLesionesPorZona } from '../utils/agrupar-lesiones';
 
 interface AdvertenciaLesionesActivasProps {
   idBoxeador: number;
@@ -22,8 +23,12 @@ export function AdvertenciaLesionesActivas({ idBoxeador, mensaje }: AdvertenciaL
   }
   if (!data || data.length === 0) return null;
 
+  // Una entrada por zona (no una por lesión).
+  const zonas = agruparLesionesPorZona(data);
   const una = data.length === 1;
-  const detalle = data.map((l) => `${l.zona} (${l.gravedad.toLowerCase()})`).join(', ');
+  const detalle = zonas
+    .map((g) => `${g.zona} (${g.cantidad === 1 ? g.gravedad.toLowerCase() : `${g.cantidad} lesiones`})`)
+    .join(', ');
   const cierre = mensaje ?? (una ? 'Tenela en cuenta al planificar.' : 'Tenelas en cuenta al planificar.');
 
   return (

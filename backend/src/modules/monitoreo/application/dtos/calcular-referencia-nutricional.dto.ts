@@ -1,10 +1,11 @@
-import { IsDateString, IsInt, Min } from 'class-validator';
+import { FechaEstricta, RangoDecimal } from '../../../../shared/application/validation';
+
+import { RANGOS_NUTRICION } from '../../domain/constants';
 
 export class CalcularReferenciaNutricionalDto {
-    @IsInt()
-    @Min(1)
+    @RangoDecimal(RANGOS_NUTRICION.idObjetivo.min, RANGOS_NUTRICION.idObjetivo.max, { nombre: 'El id del objetivo', decimales: 0 })
     objetivoId!: number;
 
-    @IsDateString()
+    @FechaEstricta({ message: 'La fecha de pesaje debe tener formato YYYY-MM-DD (sin hora)' })
     fechaPesaje!: string;
 }

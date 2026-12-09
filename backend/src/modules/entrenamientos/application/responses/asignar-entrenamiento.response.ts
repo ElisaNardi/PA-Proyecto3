@@ -8,6 +8,8 @@ export interface AdvertenciaLesionResponse {
     lesionId: number;
     zona: string;
     mensaje: string;
+    // Cantidad de lesiones activas en esa zona (una sola advertencia por zona).
+    cantidadLesiones: number;
 }
 
 export interface EjercicioAsignadoResponse {

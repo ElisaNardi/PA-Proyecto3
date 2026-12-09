@@ -44,42 +44,45 @@ export class ResolverReferenciaNutricionalUseCase {
         if (referencia.getId() === null) throw new ReferenciaNutricionalNoEncontradaException();
         const fechaResolucion = new Date();
 
-        const guardada = await this.uow.runInTransaction(async () => {
-            const vigentes = await this.referenciasRepository.findVigentesByBoxeadorId(idBoxeador);
-            for (const vigente of vigentes) {
-            vigente.cerrarVigencia(fechaResolucion);
-                await this.referenciasRepository.save(vigente);
-            }
+        if (dto.accion === AccionReferenciaNutricional.AJUSTAR && (
+            dto.caloriasDiarias === undefined || dto.proteinas === undefined ||
+            dto.carbohidratos === undefined || dto.grasas === undefined
+        )) {
+            throw new BadRequestException('Se requieren todos los valores para ajustar la referencia.');
+        }
 
+        const guardada = await this.uow.runInTransaction(async () => {
+            // Primer paso, atómico: reclamar la referencia con un UPDATE condicional (sigue pendiente).
+            // Si otra resolución concurrente ya la cerró o aprobó, affected es 0 y se aborta sin
+            // tocar nada más (la transacción se revierte).
+            const reclamada = dto.accion === AccionReferenciaNutricional.APROBAR
+                ? await this.referenciasRepository.aprobarSiPendiente(idReferencia)
+                : await this.referenciasRepository.cerrarSiPendiente(idReferencia, fechaResolucion);
+            if (!reclamada) throw new ReferenciaNutricionalYaResueltaException();
+
+            // La referencia reclamada ya no está pendiente: se cierran las demás vigentes y pendientes,
+            // salvo ella misma (si se aprobó ahora es la nueva vigente).
+            const vigentes = await this.referenciasRepository.findVigentesByBoxeadorId(idBoxeador);
             const pendientes = await this.referenciasRepository.findPendientesByBoxeadorId(idBoxeador);
-            for (const pendiente of pendientes) {
-                if (pendiente.getId() !== idReferencia) {
-                    pendiente.cerrarVigencia(fechaResolucion);
-                    await this.referenciasRepository.save(pendiente);
-                }
+            for (const otra of [...vigentes, ...pendientes]) {
+                if (otra.getId() === idReferencia) continue;
+                otra.cerrarVigencia(fechaResolucion);
+                await this.referenciasRepository.save(otra);
             }
 
             if (dto.accion === AccionReferenciaNutricional.APROBAR) {
                 referencia.aprobar();
-                return this.referenciasRepository.save(referencia);
+                return referencia;
             }
 
-            const { caloriasDiarias, proteinas, carbohidratos, grasas } = dto;
-            if (
-                caloriasDiarias === undefined || proteinas === undefined ||
-                carbohidratos === undefined || grasas === undefined
-            ) {
-                throw new BadRequestException('Se requieren todos los valores para ajustar la referencia.');
-            }
-
+            // AJUSTAR: la referencia nueva se crea solo si el cierre condicional tuvo éxito.
             referencia.cerrarVigencia(fechaResolucion);
-            await this.referenciasRepository.save(referencia);
             const ajustada = ReferenciasNutricionalesFactory.crearAjustada({
                 objetivoId: referencia.getObjetivoId(),
-                caloriasDiarias,
-                proteinas,
-                carbohidratos,
-                grasas,
+                caloriasDiarias: dto.caloriasDiarias!,
+                proteinas: dto.proteinas!,
+                carbohidratos: dto.carbohidratos!,
+                grasas: dto.grasas!,
                 fechaInicio: fechaResolucion,
                 fechaPesaje: referencia.getFechaPesaje()
             });

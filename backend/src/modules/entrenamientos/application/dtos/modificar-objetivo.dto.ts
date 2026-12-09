@@ -1,4 +1,8 @@
-import { IsString,IsNotEmpty, IsOptional, ValidateIf, MaxLength, IsNumber, Max } from 'class-validator';
+import { IsString, IsNotEmpty, IsOptional, ValidateIf, MaxLength } from 'class-validator';
+
+import { RangoDecimal } from '../../../../shared/application/validation';
+// El peso objetivo usa el mismo rango que el peso corporal de las mediciones.
+import { RANGO_PESO_CORPORAL } from '../../../../shared/domain/constants';
 
 
 // Define los datos que pueden modificarse de un objetivo.
@@ -16,7 +20,6 @@ export class ModificarObjetivoDto {
 
     // Permite modificar el peso o eliminarlo enviando null.
     @IsOptional()
-    @IsNumber({ maxDecimalPlaces: 2 })
-    @Max(999.99)
+    @RangoDecimal(RANGO_PESO_CORPORAL.min, RANGO_PESO_CORPORAL.max, { nombre: 'El peso objetivo', unidad: RANGO_PESO_CORPORAL.unidad })
     pesoObjetivo?: number | null;
 }

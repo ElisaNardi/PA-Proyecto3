@@ -1,6 +1,5 @@
 import { CategoriaPeso } from '../../../../shared/domain/enums';
 import { type IMedicionesRepository } from '../../domain/ports/mediciones-repository.port';
-import { MedicionesFactory } from '../../domain/factories/mediciones.factory';
 
 import { RegistrarMedicionFisicaUseCase } from './registrar-medicion-fisica.use-case';
 
@@ -14,7 +13,7 @@ describe('RegistrarMedicionFisicaUseCase', () => {
       save,
       findByBoxeador: jest.fn(),
       findUltimaPorBoxeadores: jest.fn(),
-    }, new MedicionesFactory());
+    });
   });
 
   it('crea y persiste la medición del boxeador autenticado', async () => {
@@ -25,7 +24,6 @@ describe('RegistrarMedicionFisicaUseCase', () => {
       altura: 175,
       porcentajeGrasa: 15,
       envergadura: 180,
-      categoriaPeso: CategoriaPeso.MEDIANO,
       perimetros: { brazo: 32, pecho: 100 },
     });
 
@@ -43,11 +41,21 @@ describe('RegistrarMedicionFisicaUseCase', () => {
     expect(guardada).toBe(medicion);
   });
 
+  it.each([
+    [150, CategoriaPeso.PESADO],
+    [70, CategoriaPeso.MEDIANO],
+    [50, CategoriaPeso.MOSCA],
+  ])('calcula la categoría en el servidor para %p kg y nunca la toma del cliente', async (peso, esperada) => {
+    // Un cliente malicioso podría mandar categoriaPeso; el caso de uso la ignora aunque llegue.
+    await useCase.execute(7, { peso, altura: 175, categoriaPeso: CategoriaPeso.MOSCA } as never);
+
+    expect(save.mock.calls[0][0].categoriaPeso).toBe(esperada);
+  });
+
   it('propaga errores de validación del dominio sin guardar la medición', async () => {
     await expect(useCase.execute(7, {
       peso: -1,
       altura: 175,
-      categoriaPeso: CategoriaPeso.MEDIANO,
     })).rejects.toThrow();
 
     expect(save).not.toHaveBeenCalled();

@@ -23,6 +23,7 @@ describe('ListarUltimasMedicionesDeEntrenadorUseCase', () => {
         findByEmail: jest.fn(),
         findById: jest.fn(),
         findBoxeadoresByEntrenador,
+        vincularEntrenadorSiNoTiene: jest.fn(),
       },
       {
         save: jest.fn(),

@@ -1,5 +1,6 @@
 import { ForbiddenException, Inject, Injectable } from "@nestjs/common";
 
+import { ZONA_HORARIA_TOKEN } from "../../../../shared/application/config";
 import { type IUnitOfWork, UNIT_OF_WORK_TOKEN } from "../../../../shared/application/unit-of-work";
 
 import { type ILesionesRepository, LESIONES_REPOSITORY_TOKEN } from "../../domain/ports";
@@ -15,7 +16,9 @@ export class RegistrarLesionUseCase {
         @Inject(LESIONES_REPOSITORY_TOKEN)
         private readonly repo: ILesionesRepository,
         @Inject(UNIT_OF_WORK_TOKEN)
-        private readonly uow: IUnitOfWork
+        private readonly uow: IUnitOfWork,
+        @Inject(ZONA_HORARIA_TOKEN)
+        private readonly zona: string
     ) {}
 
     async execute(idBoxeadorRuta: number, idBoxeadorAutenticado: number, dto: RegistrarLesionDto): Promise<LesionResponse> {
@@ -29,8 +32,8 @@ export class RegistrarLesionUseCase {
                 zona: dto.zona,
                 descripcion: dto.descripcion,
                 gravedad: dto.gravedad,
-                fecha: new Date(dto.fecha)
-            });
+                fecha: new Date(`${dto.fecha}T00:00:00.000Z`)
+            }, new Date(), this.zona);
 
             const lesionGuardada = await this.repo.save(lesion);
             return LesionesResponseMapper.toResponse(lesionGuardada);

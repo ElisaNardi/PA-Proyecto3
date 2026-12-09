@@ -3,6 +3,7 @@ import { Column, Entity, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from 't
 import { BoxeadorOrmEntity } from '../../../../usuarios/infrastructure/persistence/entities';
 
 import { Gravedad } from '../../../domain/enums';
+import { LONGITUD_MAXIMA_DESCRIPCION, LONGITUD_MAXIMA_ZONA } from '../../../domain/constants';
 
 @Entity('lesiones')
 export class LesionOrmEntity {
@@ -16,10 +17,10 @@ export class LesionOrmEntity {
   @JoinColumn({ name: 'boxeadorId' })
   boxeador!: BoxeadorOrmEntity;
 
-  @Column({ type: 'varchar', length: 255 })
+  @Column({ type: 'varchar', length: LONGITUD_MAXIMA_DESCRIPCION })
   descripcion!: string;
 
-  @Column({ type: 'varchar', length: 100 })
+  @Column({ type: 'varchar', length: LONGITUD_MAXIMA_ZONA })
   zona!: string;
 
   @Column({ type: 'enum', enum: Gravedad })

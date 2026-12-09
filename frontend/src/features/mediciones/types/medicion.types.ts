@@ -33,7 +33,6 @@ export interface CrearMedicionDTO {
   porcentajeGrasa?: number | null;
   perimetros?: Perimetros | null;
   envergadura?: number | null;
-  categoriaPeso: CategoriaPeso;
 }
 
 // DTO para actualizar una medición existente

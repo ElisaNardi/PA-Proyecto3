@@ -6,6 +6,9 @@ export interface RutinaAsignada {
 
 // Lo que Evolución necesita saber de Entrenamientos.
 export interface IEntrenamientosLector {
+    // Fecha de inicio del entrenamiento más antiguo que tenga rutinas (null si no hay). Consulta liviana: MIN(fechaInicio).
+    findFechaPrimeraRutina(boxeadorId: number): Promise<Date | null>;
+
     // Rutinas asignadas al boxeador en el período. "completada" sale de Rutina.estaCompletada().
     findRutinasEntre(boxeadorId: number, desde: Date, hasta: Date): Promise<RutinaAsignada[]>;
 

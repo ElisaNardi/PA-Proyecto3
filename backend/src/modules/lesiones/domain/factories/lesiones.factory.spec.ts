@@ -1,5 +1,7 @@
 import { EstadoLesion, Gravedad } from "../enums";
-import { FechaLesionFuturaException } from "../exceptions";
+import { AppErrorCode } from "../../../../shared/exceptions";
+
+import { FechaLesionFuturaException, FechaLesionMuyAntiguaException } from "../exceptions";
 import { CrearLesionInput } from "../inputs";
 
 import { LesionesFactory } from "./lesiones.factory";
@@ -44,6 +46,46 @@ describe('LesionesFactory', () => {
             expect(() => LesionesFactory.crear(crearInput(manana))).toThrow('La fecha de la lesión no puede ser futura');
         });
 
+        it('rechaza una fecha anterior a 30 años desde hoy y acepta el límite exacto', () => {
+            // Hoy (Argentina) es 2026-11-04 → el límite inferior es 1996-11-04.
+            expect(() => LesionesFactory.crear(crearInput(new Date('1996-11-04')))).not.toThrow();
+
+            const rechazo = () => LesionesFactory.crear(crearInput(new Date('1996-11-03')));
+            expect(rechazo).toThrow(FechaLesionMuyAntiguaException);
+            expect(rechazo).toThrow(expect.objectContaining({
+                code: AppErrorCode.INVALID_INPUT,
+                message: 'La fecha de la lesión no puede ser anterior a 30 años desde hoy'
+            }));
+            expect(() => LesionesFactory.crear(crearInput(new Date('1900-01-01')))).toThrow(FechaLesionMuyAntiguaException);
+        });
+
+        describe('"hoy" según la zona horaria (22:00 en Argentina = 01:00 UTC del día siguiente)', () => {
+            const veintidosArgentina = new Date('2026-11-05T01:00:00Z');
+
+            it('acepta la fecha de hoy argentina y rechaza la de mañana (aunque en UTC sea al revés)', () => {
+                expect(() => LesionesFactory.crear(crearInput(new Date('2026-11-04')), veintidosArgentina)).not.toThrow();
+                expect(() => LesionesFactory.crear(crearInput(new Date('2026-11-05')), veintidosArgentina)).toThrow(FechaLesionFuturaException);
+            });
+
+            it('el cambio de día ocurre a las 00:00 argentinas (03:00 UTC)', () => {
+                expect(() => LesionesFactory.crear(crearInput(new Date('2026-11-05')), new Date('2026-11-05T02:59:59.999Z')))
+                    .toThrow(FechaLesionFuturaException);
+                expect(() => LesionesFactory.crear(crearInput(new Date('2026-11-05')), new Date('2026-11-05T03:00:00.000Z')))
+                    .not.toThrow();
+            });
+
+            it('el límite inferior también se calcula con el día de la zona', () => {
+                const hoyArgentina = new Date('2026-11-05T01:00:00Z');
+                expect(() => LesionesFactory.crear(crearInput(new Date('1996-11-04')), hoyArgentina)).not.toThrow();
+                expect(() => LesionesFactory.crear(crearInput(new Date('1996-11-03')), hoyArgentina)).toThrow(FechaLesionMuyAntiguaException);
+            });
+
+            it('con otra zona (UTC) el mismo instante da otro "hoy"', () => {
+                expect(() => LesionesFactory.crear(crearInput(new Date('2026-11-05')), veintidosArgentina, 'UTC')).not.toThrow();
+                expect(() => LesionesFactory.crear(crearInput(new Date('2026-11-06')), veintidosArgentina, 'UTC')).toThrow(FechaLesionFuturaException);
+            });
+        });
+
         it('acepta la fecha de hoy y el momento actual', () => {
             expect(() => LesionesFactory.crear(crearInput(new Date('2026-11-04')))).not.toThrow();
             expect(() => LesionesFactory.crear(crearInput(new Date(AHORA)))).not.toThrow();
@@ -66,6 +108,24 @@ describe('LesionesFactory', () => {
 
             expect(lesion.getFecha()).toEqual(futura);
             expect(lesion.getCambiosEstado()[0].getFecha()).toEqual(futura);
+        });
+
+        it('no revalida: acepta una fecha anterior al límite y textos más largos que la columna', () => {
+            const antigua = new Date('1900-01-01');
+
+            const lesion = LesionesFactory.reconstruir({
+                id: 5,
+                boxeadorId: 7,
+                zona: 'z'.repeat(500),
+                descripcion: '   ',
+                gravedad: Gravedad.LEVE,
+                fecha: antigua,
+                cambiosEstado: []
+            });
+
+            expect(lesion.getFecha()).toEqual(antigua);
+            expect(lesion.getZona()).toHaveLength(500);
+            expect(lesion.getDescripcion()).toBe('   ');
         });
 
         it('mapea todos los datos y todos los cambios de estado en orden', () => {

@@ -84,7 +84,8 @@ describe('ConsultarLesionesUseCase', () => {
             save: jest.fn(),
             findByEmail: jest.fn(),
             findById: findUsuarioById,
-            findBoxeadoresByEntrenador: jest.fn()
+            findBoxeadoresByEntrenador: jest.fn(),
+            vincularEntrenadorSiNoTiene: jest.fn()
         };
         useCase = new ConsultarLesionesUseCase(lesionesRepo, new AccesoLesionesValidator(new BoxeadorFinder(usuariosRepo)));
     });

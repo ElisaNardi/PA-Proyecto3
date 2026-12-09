@@ -27,6 +27,6 @@ export class ConsultarLesionesUseCase {
 
         const lesiones = await this.repo.findByBoxeadorId(idBoxeadorRuta);
         const filtradas = estado ? lesiones.filter(e => e.getEstadoActual() === estado) : lesiones;
-        return filtradas.map(LesionesResponseMapper.toResponse);
+        return filtradas.map((lesion) => LesionesResponseMapper.toResponse(lesion));
     }
 }

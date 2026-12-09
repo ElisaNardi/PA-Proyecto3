@@ -1,5 +1,6 @@
 import { ForbiddenException, Inject, Injectable } from '@nestjs/common';
 
+import { ZONA_HORARIA_TOKEN } from '../../../../shared/application/config';
 import { UNIT_OF_WORK_TOKEN } from '../../../../shared/application/unit-of-work';
 import type { IUnitOfWork } from '../../../../shared/application/unit-of-work';
 import { REGISTROS_CONSUMO_REPOSITORY_TOKEN } from '../../domain/ports';
@@ -15,7 +16,9 @@ export class RegistrarConsumoUseCase {
         @Inject(REGISTROS_CONSUMO_REPOSITORY_TOKEN)
         private readonly registrosRepository: IRegistrosConsumoRepository,
         @Inject(UNIT_OF_WORK_TOKEN)
-        private readonly uow: IUnitOfWork
+        private readonly uow: IUnitOfWork,
+        @Inject(ZONA_HORARIA_TOKEN)
+        private readonly zona: string
     ) {}
 
     async execute(
@@ -34,7 +37,7 @@ export class RegistrarConsumoUseCase {
             proteinasConsumidas: dto.proteinasConsumidas,
             carbohidratosConsumidos: dto.carbohidratosConsumidos,
             grasasConsumidas: dto.grasasConsumidas
-        });
+        }, new Date(), this.zona);
 
         return this.uow.runInTransaction(async () => {
             const guardado = await this.registrosRepository.save(registro);

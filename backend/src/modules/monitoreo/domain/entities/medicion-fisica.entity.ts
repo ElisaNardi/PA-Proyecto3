@@ -1,5 +1,3 @@
-import { NotImplementedException } from "@nestjs/common";
-
 import { CategoriaPeso } from "../../../../shared/domain/enums";
 import { Medida } from "../../../../shared/domain/value-objects";
 
@@ -34,16 +32,6 @@ export class MedicionFisica {
             porcentajeGrasa: dif(this.porcentajeGrasa, anterior.porcentajeGrasa),
             perimetros: this._perimetros ? this._perimetros.diferenciaCon(anterior.perimetros) : null,
         };
-    }
-
-    // TODO: implementar calculo de distancia a categoria
-    public distanciaAcategoria(categoria: CategoriaPeso): number {
-        throw new NotImplementedException();
-    }
-
-    // TODO: implementar o quitar, está en el diagrama de clases pero no sé qué utilidad tiene
-    public calcularVariacionesPeso(pesoReferencia: Medida): number {
-        throw new NotImplementedException();
     }
 
     public getId(): number | null {

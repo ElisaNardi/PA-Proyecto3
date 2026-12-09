@@ -1,7 +1,9 @@
-import { IsDateString, IsOptional } from 'class-validator';
+import { IsOptional } from 'class-validator';
+
+import { FechaEstricta } from '../../../../shared/application/validation';
 
 export class ObtenerResumenNutricionalDto {
     @IsOptional()
-    @IsDateString({ strict: true })
+    @FechaEstricta({ message: 'La fecha debe tener formato YYYY-MM-DD (sin hora)' })
     fecha?: string;
 }

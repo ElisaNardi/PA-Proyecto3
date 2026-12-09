@@ -1,4 +1,5 @@
 import { Test, TestingModule } from '@nestjs/testing';
+import { ThrottlerGuard } from '@nestjs/throttler';
 
 import { Rol } from '../../../../shared/domain/enums';
 
@@ -24,7 +25,9 @@ describe('AuthController', () => {
             providers: [
                 { provide: AuthFacade, useValue: { registrar, login } }
             ]
-        }).compile();
+        })
+            .overrideGuard(ThrottlerGuard).useValue({ canActivate: () => true })
+            .compile();
 
         controller = module.get<AuthController>(AuthController);
     });

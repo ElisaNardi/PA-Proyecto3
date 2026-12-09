@@ -85,15 +85,14 @@ static entrenamientoToOrm(entrenamiento: Entrenamiento ): EntrenamientoOrmEntity
             orm.repeticiones,
             orm.duracionSegundos,
             orm.series,
-            // Peso planificado: debe ser positivo.
+            // Se reconstituye sin validar: lo persistido se asume cierto.
             orm.peso === null
                 ? null
-                : Medida.create(orm.peso, 'peso'),
+                : Medida.reconstituir(orm.peso),
             orm.completado,
-            // Peso realizado: puede ser cero.
             orm.pesoRealizado === null
                 ? null
-                : Medida.crearNoNegativa(orm.pesoRealizado),
+                : Medida.reconstituir(orm.pesoRealizado),
             orm.repeticionesRealizadas,
             orm.segundosRealizados
         );
@@ -160,7 +159,7 @@ static entrenamientoToOrm(entrenamiento: Entrenamiento ): EntrenamientoOrmEntity
     return new Objetivo(
         orm.id,
         orm.descripcion,
-        Objetivo.construirPeso(orm.pesoObjetivo)
+        orm.pesoObjetivo === null ? null : Medida.reconstituir(orm.pesoObjetivo)
     );
     }
 }

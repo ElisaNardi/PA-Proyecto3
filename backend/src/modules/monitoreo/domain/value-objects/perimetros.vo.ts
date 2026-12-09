@@ -13,6 +13,18 @@ export class Perimetros {
             pantorrilla: perimetros.pantorrilla ?? null,
         });
     }
+    /** Reconstruye perímetros ya persistidos sin volver a aplicar las invariantes de creación. */
+    static reconstituir(input: CrearPerimetrosInput): Perimetros {
+        const medida = (valor?: number | null) => (valor != null ? Medida.reconstituir(valor) : null);
+        return new Perimetros(
+            medida(input.brazo),
+            medida(input.cintura),
+            medida(input.cadera),
+            medida(input.pecho),
+            medida(input.muslo),
+            medida(input.pantorrilla)
+        );
+    }
     diferenciaCon(otro: Perimetros | null) {
         const dif = (a: number | null, b: number | null) =>
             a != null && b != null ? +(a - b).toFixed(2) : null;

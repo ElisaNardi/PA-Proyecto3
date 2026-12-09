@@ -4,8 +4,10 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 
 import databaseConfig from './config/database.config';
 import jwtConfig from './config/jwt.config';
+import { validateEnv } from './config/env.validation';
 
 import { JwtConfigModule } from './shared/infrastructure/security/jwt-config.module';
+import { ZonaHorariaModule } from './shared/infrastructure/config/zona-horaria.module';
 import { UnitOfWorkModule } from './shared/infrastructure/unit-of-work/unit-of-work.module';
 
 import { AuthModule } from './modules/auth/auth.module';
@@ -20,6 +22,7 @@ import { EvolucionModule } from './modules/evolucion/evolucion.module';
     ConfigModule.forRoot({
       isGlobal: true,
       load: [databaseConfig, jwtConfig],
+      validate: validateEnv,
     }),
 
     TypeOrmModule.forRootAsync({
@@ -34,9 +37,11 @@ import { EvolucionModule } from './modules/evolucion/evolucion.module';
 
         //CAMBIO TEMPORAL, PARA -> Sincronización automática: TypeORM crea o ajusta tablas a partir de las entidades.
         autoLoadEntities: true,
+        // DB_SYNCHRONIZE=true solo se respeta con NODE_ENV=test: lo usan los tests de integración (base desechable).
         synchronize:
-          process.env.NODE_ENV === 'development' &&
-          configService.get<string>('database.name') === 'EVOBOX',
+          (process.env.NODE_ENV === 'development' &&
+            configService.get<string>('database.name') === 'EVOBOX') ||
+          (process.env.NODE_ENV === 'test' && process.env.DB_SYNCHRONIZE === 'true'),
         //DESPUES VA ASI:
         // autoLoadEntities: true,
         // synchronize: false,
@@ -44,6 +49,7 @@ import { EvolucionModule } from './modules/evolucion/evolucion.module';
     }),
 
     JwtConfigModule,
+    ZonaHorariaModule,
     UnitOfWorkModule,
     AuthModule,
     UsuariosModule,

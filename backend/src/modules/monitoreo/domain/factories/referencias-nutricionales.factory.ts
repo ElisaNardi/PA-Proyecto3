@@ -1,4 +1,5 @@
-import { ValoresNutricionalesNegativosException } from "../exceptions";
+import { inicioDelDiaSiguiente, ZONA_HORARIA_POR_DEFECTO } from "../../../../shared/domain/services/dia-calendario";
+import { FechaPesajeInvalidaException, ValoresNutricionalesNegativosException } from "../exceptions";
 import { ReferenciaNutricional } from "../entities/referencia-nutricional.entity";
 import { CantidadNutricional } from '../value-objects';
 
@@ -49,7 +50,14 @@ export class ReferenciasNutricionalesFactory {
         );
     }
 
-    static calcular(input: CalcularReferenciaInput): ReferenciaNutricional {
+    /**
+     * La fecha de pesaje debe ser posterior a hoy. Solo se valida; no interviene en el cálculo.
+     * (crearAjustada y reconstruir no la revalidan: la fecha ya fue aceptada al crear la original.)
+     */
+    static calcular(input: CalcularReferenciaInput, ahora: Date = new Date(), zona: string = ZONA_HORARIA_POR_DEFECTO): ReferenciaNutricional {
+        if (input.fechaPesaje < inicioDelDiaSiguiente(ahora, zona)) {
+            throw new FechaPesajeInvalidaException();
+        }
         const caloriasBase = Math.round(input.pesoActual * 31);
         const caloriasDiarias = input.pesoObjetivo === null || input.pesoObjetivo === input.pesoActual
             ? caloriasBase
@@ -82,10 +90,10 @@ export class ReferenciasNutricionalesFactory {
         return new ReferenciaNutricional(
             input.id,
             input.objetivoId,
-            CantidadNutricional.crear(input.caloriasDiarias),
-            CantidadNutricional.crear(input.proteinas),
-            CantidadNutricional.crear(input.carbohidratos),
-            CantidadNutricional.crear(input.grasas),
+            CantidadNutricional.reconstituir(input.caloriasDiarias),
+            CantidadNutricional.reconstituir(input.proteinas),
+            CantidadNutricional.reconstituir(input.carbohidratos),
+            CantidadNutricional.reconstituir(input.grasas),
             input.fechaInicio,
             input.fechaFin,
             input.fechaPesaje,

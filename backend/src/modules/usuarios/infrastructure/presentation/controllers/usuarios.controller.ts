@@ -1,4 +1,5 @@
-import { Body, Controller, Get, Param, ParseIntPipe, Post, UseGuards } from "@nestjs/common";
+import { Body, Controller, Get, Param, Post, UseGuards } from "@nestjs/common";
+import { ParseIdPipe } from '../../../../../shared/pipes';
 
 import { Rol } from "../../../../../shared/domain/enums";
 
@@ -20,7 +21,7 @@ export class UsuariosController {
     @UseGuards(JwtAuthGuard, RolesGuard)
     @Roles(Rol.ENTRENADOR)
     async vincular(
-        @Param('idEntrenador', ParseIntPipe) idEntrenador: number,
+        @Param('idEntrenador', ParseIdPipe) idEntrenador: number,
         @UsuarioAutenticado() usuario: JwtPayload,
         @Body() dto: VincularBoxeadorDto
     ): Promise<VincularBoxeadorResponse> {
@@ -31,7 +32,7 @@ export class UsuariosController {
     @UseGuards(JwtAuthGuard, RolesGuard)
     @Roles(Rol.ENTRENADOR)
     async obtenerBoxeadores(
-        @Param('idEntrenador', ParseIntPipe) idEntrenador: number,
+        @Param('idEntrenador', ParseIdPipe) idEntrenador: number,
         @UsuarioAutenticado() usuario: JwtPayload
     ): Promise<BoxeadorVinculadoResponse[]> {
         return this.usuariosFacade.obtenerBoxeadores(idEntrenador, usuario.sub);
@@ -40,7 +41,7 @@ export class UsuariosController {
     @Get('boxeadores/:idBoxeador')
     @UseGuards(JwtAuthGuard)
     async obtenerPerfilBoxeador(
-        @Param('idBoxeador', ParseIntPipe) idBoxeador: number,
+        @Param('idBoxeador', ParseIdPipe) idBoxeador: number,
         @UsuarioAutenticado() usuario: JwtPayload
     ): Promise<PerfilBoxeadorResponse> {
         return this.usuariosFacade.obtenerPerfilDeBoxeador(idBoxeador, usuario.sub, usuario.rol);

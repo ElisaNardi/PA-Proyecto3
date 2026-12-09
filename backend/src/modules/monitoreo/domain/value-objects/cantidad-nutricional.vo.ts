@@ -10,6 +10,11 @@ export class CantidadNutricional {
         return new CantidadNutricional(cantidad);
     }
 
+    /** Reconstruye una cantidad ya persistida sin validarla. */
+    static reconstituir(cantidad: number): CantidadNutricional {
+        return new CantidadNutricional(cantidad);
+    }
+
     getCantidad(): number {
         return this.cantidad;
     }

@@ -1,7 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { GestorEntityManager } from '../../../shared/infrastructure/unit-of-work';
 import { EjercicioOrmEntity, ObjetivoOrmEntity, RutinaOrmEntity } from '../../entrenamientos/infrastructure/persistence/entities';
-import { ReferenciaNutricionalOrmEntity, RegistroConsumoOrmEntity } from '../../monitoreo/infrastructure/persistence/entities';
+import { MedicionFisicaOrmEntity, ReferenciaNutricionalOrmEntity, RegistroConsumoOrmEntity } from '../../monitoreo/infrastructure/persistence/entities';
 import { MEDICIONES_REPOSITORY_TOKEN, type IMedicionesRepository } from '../../monitoreo/domain/ports/mediciones-repository.port';
 import type { IConsumosLector, IEntrenamientosLector, IMedicionesLector } from '../domain/ports';
 
@@ -10,6 +10,8 @@ export function finDelDia(fecha: Date): Date {
     return new Date(Date.UTC(fecha.getUTCFullYear(), fecha.getUTCMonth(), fecha.getUTCDate() + 1) - 1);
 }
 
+const aFecha = (valor: Date | string | null | undefined): Date | null => (valor ? new Date(valor) : null);
+
 @Injectable()
 export class EvolucionLector implements IMedicionesLector, IConsumosLector, IEntrenamientosLector {
     constructor(
@@ -17,6 +19,32 @@ export class EvolucionLector implements IMedicionesLector, IConsumosLector, IEnt
         @Inject(MEDICIONES_REPOSITORY_TOKEN)
         private readonly mediciones: IMedicionesRepository,
     ) {}
+
+    async findFechaPrimeraMedicion(boxeadorId: number) {
+        const fila = await this.gestor.actual.createQueryBuilder(MedicionFisicaOrmEntity, 'm')
+            .select('MIN(m.fecha)', 'fecha')
+            .where('m.boxeadorId = :boxeadorId', { boxeadorId })
+            .getRawOne<{ fecha: Date | string | null }>();
+        return aFecha(fila?.fecha);
+    }
+
+    async findFechaPrimerConsumo(boxeadorId: number) {
+        const fila = await this.gestor.actual.createQueryBuilder(RegistroConsumoOrmEntity, 'registro')
+            .select('MIN(registro.fecha)', 'fecha')
+            .where('registro.boxeadorId = :boxeadorId', { boxeadorId })
+            .getRawOne<{ fecha: Date | string | null }>();
+        return aFecha(fila?.fecha);
+    }
+
+    async findFechaPrimeraRutina(boxeadorId: number) {
+        // Las rutinas se asocian al período por la fecha de inicio de su entrenamiento (igual que findRutinasEntre).
+        const fila = await this.gestor.actual.createQueryBuilder(RutinaOrmEntity, 'rutina')
+            .innerJoin('rutina.entrenamiento', 'entrenamiento')
+            .select('MIN(entrenamiento.fechaInicio)', 'fecha')
+            .where('entrenamiento.boxeadorId = :boxeadorId', { boxeadorId })
+            .getRawOne<{ fecha: Date | string | null }>();
+        return aFecha(fila?.fecha);
+    }
 
     async findPesosEntre(boxeadorId: number, desde: Date | null, hasta: Date) {
         const mediciones = await this.mediciones.findByBoxeador(boxeadorId, desde ?? undefined, finDelDia(hasta));

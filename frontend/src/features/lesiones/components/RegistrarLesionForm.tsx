@@ -2,10 +2,13 @@ import { useState, type FormEvent } from 'react';
 
 import { getApiErrorMessage } from '../../../core/api';
 import { Gravedad } from '../../../core/types';
-import { Button, Card, ErrorFormulario, Field, useToast } from '../../../shared/ui';
-import { etiquetaEnum, hoyISO } from '../../../shared/utils';
+import { Button, Card, ErrorFormulario, Field, useErrorFormulario, useToast } from '../../../shared/ui';
+import { etiquetaEnum, hoyISO, sumarAniosISO, validarFechaRequerida, validarTexto } from '../../../shared/utils';
 
 import { useRegistrarLesion } from '../hooks/useMutacionesLesion';
+import { LIMITES_LESION } from '../utils/limites-lesion';
+
+const { zonaMaxLength, descripcionMaxLength, aniosMaximosAntiguedad } = LIMITES_LESION;
 
 const inicial = () => ({ zona: '', gravedad: Gravedad.MODERADA, fecha: hoyISO(), descripcion: '' });
 
@@ -13,13 +16,23 @@ export function RegistrarLesionForm({ idBoxeador }: { idBoxeador: number }) {
   const [datos, setDatos] = useState(inicial);
   const registrar = useRegistrarLesion(idBoxeador);
   const { mostrar } = useToast();
+  const { errorLocal, disparador, fijarError: setErrorLocal } = useErrorFormulario();
   const hoy = hoyISO();
+  const fechaMinima = sumarAniosISO(hoy, -aniosMaximosAntiguedad);
 
   const cambiar = <K extends keyof ReturnType<typeof inicial>>(campo: K, valor: ReturnType<typeof inicial>[K]) =>
     setDatos((actual) => ({ ...actual, [campo]: valor }));
 
   const enviar = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    const invalido =
+      validarTexto(datos.zona, 'La zona', zonaMaxLength) ??
+      validarTexto(datos.descripcion, 'La descripción', descripcionMaxLength) ??
+      validarFechaRequerida(datos.fecha, 'La fecha') ??
+      (datos.fecha > hoy ? 'La fecha de la lesión no puede ser futura' : null) ??
+      (datos.fecha < fechaMinima ? `La fecha de la lesión no puede ser anterior a ${aniosMaximosAntiguedad} años desde hoy` : null);
+    setErrorLocal(invalido);
+    if (invalido) return;
     registrar.mutate(
       { ...datos, zona: datos.zona.trim(), descripcion: datos.descripcion.trim() },
       {
@@ -35,15 +48,15 @@ export function RegistrarLesionForm({ idBoxeador }: { idBoxeador: number }) {
   return (
     <Card>
       <h3 className="sec">Registrar lesión</h3>
-      <ErrorFormulario mensaje={registrar.isError ? getApiErrorMessage(registrar.error) : null} />
-      <form onSubmit={enviar}>
+      <ErrorFormulario disparador={disparador} mensaje={errorLocal ?? (registrar.isError ? getApiErrorMessage(registrar.error) : null)} />
+      <form noValidate onSubmit={enviar}>
         <div className="field-row">
           <Field label="Zona del cuerpo" htmlFor="lesion-zona">
             <input
               id="lesion-zona"
               placeholder="Ej: Hombro derecho"
               required
-              maxLength={100}
+              maxLength={zonaMaxLength}
               value={datos.zona}
               onChange={(e) => cambiar('zona', e.target.value)}
             />
@@ -67,6 +80,7 @@ export function RegistrarLesionForm({ idBoxeador }: { idBoxeador: number }) {
               id="lesion-fecha"
               type="date"
               required
+              min={fechaMinima}
               max={hoy}
               value={datos.fecha}
               onChange={(e) => cambiar('fecha', e.target.value)}
@@ -78,7 +92,7 @@ export function RegistrarLesionForm({ idBoxeador }: { idBoxeador: number }) {
             id="lesion-descripcion"
             placeholder="¿Qué sentís y cuándo?"
             required
-            maxLength={255}
+            maxLength={descripcionMaxLength}
             value={datos.descripcion}
             onChange={(e) => cambiar('descripcion', e.target.value)}
           />

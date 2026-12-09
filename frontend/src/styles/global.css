@@ -180,9 +180,11 @@ tr.clickable:hover{background:var(--surface-2)}
 .auth-foot{text-align:center;margin-top:18px;font-size:13px;color:var(--muted)}
 
 /* ---------- app shell ---------- */
-.app{display:grid;grid-template-columns:232px 1fr;min-height:100%}
+/* La columna del menú se pinta en el contenedor: así llega hasta el final de la página aunque el contenido sea más largo que la ventana. */
+.app{display:grid;grid-template-columns:232px 1fr;min-height:100vh;
+  background:linear-gradient(90deg,var(--surface) 0 231px,var(--line-soft) 231px 232px,transparent 232px)}
 aside{background:var(--surface);border-right:1px solid var(--line-soft);padding:18px 14px;
-  display:flex;flex-direction:column;position:sticky;top:0;height:100vh;z-index:10}
+  display:flex;flex-direction:column;position:sticky;top:0;height:100vh;height:100dvh;align-self:start;z-index:10}
 aside .logo{font-family:var(--f-display);color:#fff;font-size:19px;padding:4px 10px 20px;display:flex;align-items:center;gap:9px}
 aside .logo .glove{width:25px;flex:none;filter:drop-shadow(0 2px 8px rgba(226,52,47,.4))}
 aside .logo .wm span{color:var(--accent-2)}
@@ -207,7 +209,7 @@ main{min-width:0;padding:30px clamp(18px,4vw,46px) 90px}
 
 .bottom-tabs{display:none}
 @media(max-width:860px){
-  .app{grid-template-columns:1fr}
+  .app{grid-template-columns:1fr;background:none}
   aside{position:fixed;left:0;right:0;top:0;height:auto;flex-direction:row;align-items:center;
     padding:10px max(14px,env(safe-area-inset-left,0px)) 10px max(14px,env(safe-area-inset-left,0px));z-index:50;border-right:0;border-bottom:1px solid var(--line-soft)}
   aside .logo{padding:4px 8px}

@@ -23,7 +23,7 @@ export class ResumenNutricionalResponseMapper {
         referencia: ReferenciaNutricional | null,
         referenciaPendiente: ReferenciaNutricional | null
     ): ResumenNutricionalResponse {
-        const entradas = registros.map(ResumenNutricionalResponseMapper.toEntrada);
+        const entradas = registros.map((registro) => ResumenNutricionalResponseMapper.toEntrada(registro));
         const dia = ResumenNutricionalResponseMapper.toDia(fecha, registros, referencia);
 
         return {

@@ -1,4 +1,5 @@
-import { Controller, Get, Param, ParseIntPipe, Query, UseGuards } from '@nestjs/common';
+import { Controller, Get, Param, Query, UseGuards } from '@nestjs/common';
+import { ParseIdPipe } from '../../../../shared/pipes';
 
 import { type JwtPayload } from '../../../../shared/infrastructure/security/interfaces';
 import { JwtAuthGuard } from '../../../../shared/infrastructure/security/guards';
@@ -14,7 +15,7 @@ export class EvolucionController {
   @Get('boxeadores/:idBoxeador/evolucion')
   @UseGuards(JwtAuthGuard)
   obtenerEvolucion(
-    @Param('idBoxeador', ParseIntPipe) idBoxeador: number,
+    @Param('idBoxeador', ParseIdPipe) idBoxeador: number,
     @UsuarioAutenticado() usuario: JwtPayload,
     @Query() query: ObtenerEvolucionQueryDto
   ): Promise<EvolucionResponse> {

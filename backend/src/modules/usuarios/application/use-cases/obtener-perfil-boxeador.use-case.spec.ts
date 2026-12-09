@@ -52,7 +52,8 @@ describe('ObtenerPerfilBoxeadorUseCase', () => {
             save: jest.fn(),
             findByEmail: jest.fn(),
             findById,
-            findBoxeadoresByEntrenador: jest.fn()
+            findBoxeadoresByEntrenador: jest.fn(),
+            vincularEntrenadorSiNoTiene: jest.fn()
         };
         historial = jest.fn().mockResolvedValue([]);
         useCase = new ObtenerPerfilBoxeadorUseCase(new BoxeadorFinder(repo), {
@@ -71,10 +72,9 @@ describe('ObtenerPerfilBoxeadorUseCase', () => {
             alturaInicial: null,
             categoria: null
         }));
-        const factory = new MedicionesFactory();
         historial.mockResolvedValue([
-            factory.crear(ID_BOXEADOR, new Date('2025-01-01'), 80, 178, null, null, null, CategoriaPeso.SEMIPESADO),
-            factory.crear(ID_BOXEADOR, new Date('2025-02-01'), 75, 179, null, 130, null, CategoriaPeso.MEDIANO)
+            MedicionesFactory.create({ boxeadorId: ID_BOXEADOR, fecha: new Date('2025-01-01'), peso: 80, altura: 178 }),
+            MedicionesFactory.create({ boxeadorId: ID_BOXEADOR, fecha: new Date('2025-02-01'), peso: 75, altura: 179, envergadura: 130 })
         ]);
 
         await expect(useCase.execute(ID_BOXEADOR, ID_ENTRENADOR, Rol.ENTRENADOR)).resolves.toMatchObject({
@@ -82,7 +82,7 @@ describe('ObtenerPerfilBoxeadorUseCase', () => {
             alturaInicial: 178,
             pesoActual: 75,
             envergadura: 130,
-            categoria: CategoriaPeso.MEDIANO
+            categoria: CategoriaPeso.SEMIPESADO
         });
     });
 

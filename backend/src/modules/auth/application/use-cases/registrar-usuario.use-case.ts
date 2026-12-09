@@ -9,7 +9,7 @@ import { type IUsuariosRepository, USUARIOS_REPOSITORY_TOKEN } from "../../../us
 import { UsuarioResponse } from "../responses";
 import { RegistrarUsuarioDto } from "../dtos";
 import { UsuarioAuthResponseMapper } from "../mappers";
-import { EmailYaRegistradoException } from "../exceptions";
+import { EmailYaRegistradoException } from "../../../usuarios/application/exceptions";
 import { type IHasher, HASHER_TOKEN } from "../ports";
 
 @Injectable()
