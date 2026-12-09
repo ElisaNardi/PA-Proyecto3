@@ -1,3 +1,4 @@
+import { AUTH_THROTTLE_LIMIT_POR_DEFECTO } from '../modules/auth/infrastructure/throttling/auth-throttler.config';
 import { esZonaHorariaValida, ZONA_HORARIA_POR_DEFECTO } from '../shared/domain/services/dia-calendario';
 
 const JWT_SECRET_LARGO_MINIMO = 32;
@@ -38,5 +39,16 @@ export function validateEnv(config: Record<string, unknown>): Record<string, unk
             `Configuración inválida: APP_TIMEZONE "${zona}" no es una zona horaria IANA válida (ej.: America/Argentina/Buenos_Aires).`
         );
     }
-    return { ...config, APP_TIMEZONE: zona };
+
+    // AUTH_THROTTLE_LIMIT es opcional: solicitudes por minuto y por IP en /auth (por defecto 10). Entero positivo.
+    const limiteCrudo = config.AUTH_THROTTLE_LIMIT;
+    const limite = limiteCrudo === undefined || (typeof limiteCrudo === 'string' && limiteCrudo.trim() === '')
+        ? AUTH_THROTTLE_LIMIT_POR_DEFECTO
+        : Number(limiteCrudo);
+    if (!Number.isInteger(limite) || limite < 1) {
+        throw new Error(
+            `Configuración inválida: AUTH_THROTTLE_LIMIT "${String(limiteCrudo)}" debe ser un entero mayor o igual a 1.`
+        );
+    }
+    return { ...config, APP_TIMEZONE: zona, AUTH_THROTTLE_LIMIT: limite };
 }

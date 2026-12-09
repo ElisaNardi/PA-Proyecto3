@@ -37,4 +37,18 @@ describe('validateEnv', () => {
             expect(() => validateEnv({ ...base, APP_TIMEZONE: zona })).toThrow(/APP_TIMEZONE.*zona horaria IANA válida/);
         });
     });
+
+    describe('AUTH_THROTTLE_LIMIT', () => {
+        it.each([undefined, '', '   '])('usa 10 por defecto (%p)', (valor) => {
+            expect(validateEnv({ ...base, AUTH_THROTTLE_LIMIT: valor }).AUTH_THROTTLE_LIMIT).toBe(10);
+        });
+
+        it.each([['5', 5], ['1000', 1000], [20, 20]])('acepta %p', (valor, esperado) => {
+            expect(validateEnv({ ...base, AUTH_THROTTLE_LIMIT: valor }).AUTH_THROTTLE_LIMIT).toBe(esperado);
+        });
+
+        it.each(['0', '-1', '1.5', 'abc', '1e3x'])('rechaza %p con un mensaje claro', (valor) => {
+            expect(() => validateEnv({ ...base, AUTH_THROTTLE_LIMIT: valor })).toThrow(/AUTH_THROTTLE_LIMIT.*entero mayor o igual a 1/);
+        });
+    });
 });

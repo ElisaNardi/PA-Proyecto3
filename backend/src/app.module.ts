@@ -37,9 +37,11 @@ import { EvolucionModule } from './modules/evolucion/evolucion.module';
 
         //CAMBIO TEMPORAL, PARA -> Sincronización automática: TypeORM crea o ajusta tablas a partir de las entidades.
         autoLoadEntities: true,
+        // DB_SYNCHRONIZE=true solo se respeta con NODE_ENV=test: lo usan los tests de integración (base desechable).
         synchronize:
-          process.env.NODE_ENV === 'development' &&
-          configService.get<string>('database.name') === 'EVOBOX',
+          (process.env.NODE_ENV === 'development' &&
+            configService.get<string>('database.name') === 'EVOBOX') ||
+          (process.env.NODE_ENV === 'test' && process.env.DB_SYNCHRONIZE === 'true'),
         //DESPUES VA ASI:
         // autoLoadEntities: true,
         // synchronize: false,

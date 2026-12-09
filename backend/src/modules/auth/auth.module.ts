@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { ThrottlerModule } from '@nestjs/throttler';
 
 import { UsuariosPersistenceModule } from '../usuarios/infrastructure/persistence/usuarios-persistence.module';
@@ -9,11 +10,15 @@ import { AutenticarUsuarioUseCase, RegistrarUsuarioUseCase } from './application
 
 import { AuthController } from './infrastructure/presentation';
 import { BcryptHasher } from './infrastructure/adapters';
-import { AUTH_THROTTLER_OPTIONS } from './infrastructure/throttling/auth-throttler.config';
+import { AUTH_THROTTLE_LIMIT_POR_DEFECTO, authThrottlerOptions } from './infrastructure/throttling/auth-throttler.config';
 
 @Module({
   imports: [
-    ThrottlerModule.forRoot(AUTH_THROTTLER_OPTIONS),
+    ThrottlerModule.forRootAsync({
+      inject: [ConfigService],
+      useFactory: (config: ConfigService) =>
+        authThrottlerOptions(config.get<number>('AUTH_THROTTLE_LIMIT', AUTH_THROTTLE_LIMIT_POR_DEFECTO))
+    }),
     UsuariosPersistenceModule
   ],
   controllers: [

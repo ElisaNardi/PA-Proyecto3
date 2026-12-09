@@ -55,6 +55,8 @@ describe('ActualizarEstadoLesionUseCase', () => {
     let save: jest.MockedFunction<ILesionesRepository['save']>;
     let enTransaccion: boolean;
     let guardadoEnTransaccion: boolean | undefined;
+    let leidoEnTransaccion: boolean | undefined;
+    let llamadas: string[];
     let useCase: ActualizarEstadoLesionUseCase;
 
     beforeEach(() => {
@@ -62,8 +64,15 @@ describe('ActualizarEstadoLesionUseCase', () => {
         jest.setSystemTime(AHORA);
         enTransaccion = false;
         guardadoEnTransaccion = undefined;
-        findById = jest.fn().mockResolvedValue(crearLesion([CAMBIO_INICIAL]));
+        leidoEnTransaccion = undefined;
+        llamadas = [];
+        findById = jest.fn(async (_id: number, _bloquear?: boolean) => {
+            leidoEnTransaccion = enTransaccion;
+            llamadas.push('findById');
+            return crearLesion([CAMBIO_INICIAL]);
+        });
         save = jest.fn(async (lesion) => {
+            llamadas.push('save');
             guardadoEnTransaccion = enTransaccion;
             return conIds(lesion);
         });
@@ -96,7 +105,7 @@ describe('ActualizarEstadoLesionUseCase', () => {
 
         await expect(ejecucion).rejects.toThrow(LesionNoEncontradaException);
         await expect(ejecucion).rejects.toMatchObject({ code: AppErrorCode.NOT_FOUND });
-        expect(findById).toHaveBeenCalledWith(99);
+        expect(findById).toHaveBeenCalledWith(99, true);
         expect(save).not.toHaveBeenCalled();
     });
 
@@ -139,6 +148,25 @@ describe('ActualizarEstadoLesionUseCase', () => {
         await expect(ejecucion).rejects.toThrow(LesionYaEnEseEstadoException);
         await expect(ejecucion).rejects.toMatchObject({ code: AppErrorCode.CONFLICT });
         expect(save).not.toHaveBeenCalled();
+    });
+
+    it('lee la lesión con bloqueo de escritura, dentro de la transacción y antes de guardar', async () => {
+        await useCase.execute(5, ID_BOXEADOR, { estado: EstadoLesion.RECUPERADA });
+
+        expect(findById).toHaveBeenCalledWith(5, true);
+        expect(leidoEnTransaccion).toBe(true);
+        expect(llamadas).toEqual(['findById', 'save']);
+    });
+
+    it('el chequeo "ya está en ese estado" ocurre sobre la lectura bloqueada (dentro de la transacción)', async () => {
+        findById.mockImplementation(async () => {
+            leidoEnTransaccion = enTransaccion;
+            return crearLesion([CAMBIO_INICIAL, CAMBIO_RECUPERADA]);
+        });
+
+        await expect(useCase.execute(5, ID_BOXEADOR, { estado: EstadoLesion.RECUPERADA })).rejects.toThrow(LesionYaEnEseEstadoException);
+        expect(leidoEnTransaccion).toBe(true);
+        expect(findById).toHaveBeenCalledWith(5, true);
     });
 
     it('guarda dentro de la transacción', async () => {
