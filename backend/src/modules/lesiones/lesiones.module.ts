@@ -25,6 +25,9 @@ import { AccesoLesionesValidator } from './application/services';
     ObtenerLesionUseCase,
     AccesoLesionesValidator,
     LesionesFacade
+  ],
+  exports: [
+    LesionesFacade
   ]
 })
 export class LesionesModule {}

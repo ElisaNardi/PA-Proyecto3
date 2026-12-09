@@ -1,7 +1,6 @@
 import { Column, Entity, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
-
 import { BoxeadorOrmEntity } from '../../../../usuarios/infrastructure/persistence/entities';
-
+import { EntrenadorOrmEntity } from'../../../../usuarios/infrastructure/persistence/entities';
 import { TipoEntrenamiento } from '../../../domain/enums';
 
 @Entity('entrenamientos')
@@ -27,4 +26,15 @@ export class EntrenamientoOrmEntity {
 
   @Column({ type: 'timestamp', nullable: true })
   fechaPelea!: Date | null;
+
+  // Entrenador responsable de la planificación.
+  // Nullable para mantener compatibilidad con registros anteriores.
+  @Column({ type: 'int', nullable: true })
+  entrenadorId!: number | null;
+
+  // Relación entre el entrenamiento y el entrenador que lo asignó.
+  @ManyToOne(() => EntrenadorOrmEntity, { nullable: true })
+  @JoinColumn({ name: 'entrenadorId' })
+  entrenador!: EntrenadorOrmEntity | null;
+
 }

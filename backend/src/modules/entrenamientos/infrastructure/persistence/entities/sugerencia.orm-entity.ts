@@ -28,4 +28,10 @@ export class SugerenciaOrmEntity {
 
   @Column({ type: 'enum', enum: EstadoSugerencia, default: EstadoSugerencia.PENDIENTE })
   estado!: EstadoSugerencia;
+
+  @Column({ type: 'timestamp', nullable: true })
+  fechaEnvio!: Date | null;
+
+  @Column({ type: 'timestamp', nullable: true })
+  fechaResolucion!: Date | null;
 }

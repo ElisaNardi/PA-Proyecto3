@@ -27,6 +27,8 @@ export class UsuariosResponseMapper {
             sexo: boxeador.getSexo(),
             categoria: boxeador.getCategoria(),
             pesoInicial: boxeador.getPesoInicial(),
+            pesoActual: null,
+            envergadura: null,
             alturaInicial: boxeador.getAlturaInicial(),
             entrenadorId: boxeador.getEntrenadorId()
         };

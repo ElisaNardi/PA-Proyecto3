@@ -4,10 +4,14 @@ export class Medida {
     private constructor(
         private readonly medida: number
     ) {}
+    
+    static crear(valor: number): Medida {
+        return Medida.create(valor, 'medida');
+    }
 
-    public static crear(medida: number): Medida {
-        this.validar(medida);
-        return new Medida(medida);
+    static create(valor: number, nombre: string): Medida {
+        if (!Number.isFinite(valor) || valor <= 0) throw new MedidaInvalidaException();
+        return new Medida(valor);
     }
 
     private static validar(medida: number): void {
@@ -19,4 +23,13 @@ export class Medida {
     public getMedida(): number {
         return this.medida;
     }
+
+    // Construye una medida que admite el valor cero.
+    // Se utiliza para registrar pesos realizados.
+    public static crearNoNegativa(valor: number): Medida {
+        if (!Number.isFinite(valor) || valor < 0) {
+            throw new MedidaInvalidaException();
+        }
+        return new Medida(valor);
+}
 }

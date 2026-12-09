@@ -1,6 +1,7 @@
 import { Column, Entity, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
 
 import { DecimalColumn } from '../../../../../shared/infrastructure/persistence/decorators';
+import { CategoriaPeso } from '../../../../../shared/domain/enums';
 
 import { BoxeadorOrmEntity } from '../../../../usuarios/infrastructure/persistence/entities';
 
@@ -48,4 +49,7 @@ export class MedicionFisicaOrmEntity {
 
   @DecimalColumn({ precision: 5, scale: 2, nullable: true })
   envergadura!: number | null;
+
+  @Column({ type: 'enum', enum: CategoriaPeso })
+  categoriaPeso!: CategoriaPeso;
 }
