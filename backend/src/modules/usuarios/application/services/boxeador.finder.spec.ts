@@ -39,7 +39,8 @@ describe('BoxeadorFinder', () => {
             save: jest.fn(),
             findByEmail,
             findById,
-            findBoxeadoresByEntrenador: jest.fn()
+            findBoxeadoresByEntrenador: jest.fn(),
+            vincularEntrenadorSiNoTiene: jest.fn()
         };
         finder = new BoxeadorFinder(repo);
     });

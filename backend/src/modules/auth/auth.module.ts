@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { ThrottlerModule } from '@nestjs/throttler';
 
 import { UsuariosPersistenceModule } from '../usuarios/infrastructure/persistence/usuarios-persistence.module';
 
@@ -8,9 +9,11 @@ import { AutenticarUsuarioUseCase, RegistrarUsuarioUseCase } from './application
 
 import { AuthController } from './infrastructure/presentation';
 import { BcryptHasher } from './infrastructure/adapters';
+import { AUTH_THROTTLER_OPTIONS } from './infrastructure/throttling/auth-throttler.config';
 
 @Module({
   imports: [
+    ThrottlerModule.forRoot(AUTH_THROTTLER_OPTIONS),
     UsuariosPersistenceModule
   ],
   controllers: [

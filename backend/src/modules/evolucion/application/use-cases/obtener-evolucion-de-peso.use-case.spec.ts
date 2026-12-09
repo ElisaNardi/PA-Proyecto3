@@ -25,6 +25,7 @@ describe('ObtenerEvolucionDePesoUseCase', () => {
       findByEmail: jest.fn(),
       findById: findUsuarioById,
       findBoxeadoresByEntrenador: jest.fn(),
+      vincularEntrenadorSiNoTiene: jest.fn()
     };
     useCase = new ObtenerEvolucionDePesoUseCase({
       save: jest.fn(),

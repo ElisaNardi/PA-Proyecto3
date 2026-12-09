@@ -10,6 +10,10 @@ import { AutenticarUsuarioDto } from "../dtos";
 import { AutenticarUsuarioResponse } from "../responses";
 import { UsuarioAuthResponseMapper } from "../mappers";
 
+// Hash bcrypt (cost 10) de una contraseña inexistente. Se compara cuando el email no existe
+// para que el tiempo de respuesta no revele qué emails están registrados.
+export const HASH_FICTICIO = '$2b$10$BC4U8fvyRbd00/DT2/LdKOdY3QAxcMxhFSQKqLppZM.o0UjvpfG8e';
+
 @Injectable()
 export class AutenticarUsuarioUseCase {
     constructor(
@@ -23,6 +27,7 @@ export class AutenticarUsuarioUseCase {
     async execute(dto: AutenticarUsuarioDto): Promise<AutenticarUsuarioResponse> {
         const usuario = await this.repo.findByEmail(dto.email);
         if (!usuario) {
+            await this.hasher.compararPassword(dto.password, HASH_FICTICIO);
             throw new UnauthorizedException();
         }
 

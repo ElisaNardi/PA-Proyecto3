@@ -62,7 +62,8 @@ describe('ObtenerEvolucionBoxeadorUseCase', () => {
             save: jest.fn(),
             findByEmail: jest.fn(),
             findById: findUsuarioById,
-            findBoxeadoresByEntrenador: jest.fn()
+            findBoxeadoresByEntrenador: jest.fn(),
+            vincularEntrenadorSiNoTiene: jest.fn()
         };
         const mediciones: IMedicionesLector = { findPesosEntre };
         const consumos: IConsumosLector = { findConsumosEntre, findMetaDiariaVigente };

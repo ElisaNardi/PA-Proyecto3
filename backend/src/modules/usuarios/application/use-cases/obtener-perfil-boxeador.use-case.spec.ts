@@ -52,7 +52,8 @@ describe('ObtenerPerfilBoxeadorUseCase', () => {
             save: jest.fn(),
             findByEmail: jest.fn(),
             findById,
-            findBoxeadoresByEntrenador: jest.fn()
+            findBoxeadoresByEntrenador: jest.fn(),
+            vincularEntrenadorSiNoTiene: jest.fn()
         };
         historial = jest.fn().mockResolvedValue([]);
         useCase = new ObtenerPerfilBoxeadorUseCase(new BoxeadorFinder(repo), {
