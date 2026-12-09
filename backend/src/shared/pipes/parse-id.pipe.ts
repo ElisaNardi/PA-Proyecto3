@@ -1,6 +1,8 @@
 import { BadRequestException, Injectable, PipeTransform } from "@nestjs/common";
 
-const ID_MAXIMO = 2147483647;
+import { ENTERO_MAXIMO } from "../application/validation";
+
+const ID_MAXIMO = ENTERO_MAXIMO;
 
 @Injectable()
 export class ParseIdPipe implements PipeTransform<string, number> {

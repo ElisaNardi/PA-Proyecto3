@@ -134,6 +134,13 @@ export class Ejercicio {
 
     // HU-05: modificar los parámetros planificados del ejercicio.
     public modificarPlanificacion(d: CrearEjercicioInput): void {
+        // Igual que al eliminar: un ejercicio cumplido no se edita, para no alterar el historial.
+        if (this.tieneCumplimiento()) {
+            throw new DomainException(
+                'No se puede editar un ejercicio con cumplimiento registrado',
+                AppErrorCode.CONFLICT
+            );
+        }
         const tieneRepeticiones = d.repeticiones !== null;
         const tieneDuracion = d.duracionSegundos !== null;
         // Debe tener exactamente una forma de ejecución.
@@ -154,17 +161,6 @@ export class Ejercicio {
             throw new DomainException(
                 'Los parámetros del ejercicio son inválidos',
                 AppErrorCode.INVALID_INPUT
-            );
-        }
-        // No cambiar la modalidad de un ejercicio que ya posee
-        // cumplimiento, porque sus datos históricos serían incompatibles.
-        if (
-            this.tieneCumplimiento() &&
-            this.esPorTiempo() !== tieneDuracion
-        ) {
-            throw new DomainException(
-                'No se puede cambiar la modalidad de un ejercicio con cumplimiento',
-                AppErrorCode.CONFLICT
             );
         }
         // Convertir el peso planificado a un Value Object.

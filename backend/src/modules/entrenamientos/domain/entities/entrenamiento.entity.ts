@@ -6,6 +6,7 @@ import { EntrenamientoSinRutinasException } from '../exceptions/entrenamiento-si
 import { FechaPeleaRequeridaException } from '../exceptions/fecha-pelea-requerida.exception';
 import { DomainException } from '../../../../shared/domain/exceptions';
 import { AppErrorCode } from '../../../../shared/exceptions';
+import { ANIOS_MAXIMOS_FECHAS } from '../constants';
 
 export class Entrenamiento {
     constructor(
@@ -79,25 +80,41 @@ export class Entrenamiento {
             : EstadoEntrenamiento.PENDIENTE;
     }
 
-    // HU-05: modificar el tipo y las fechas del entrenamiento.
-    public ajustar(
+    /**
+     * Única definición de las reglas de fechas: se usa al crear (factory) y al ajustar.
+     * No se aplica al reconstruir desde la base, que confía en lo persistido.
+     * `ahora` se inyecta solo para poder probar el límite superior.
+     */
+    public static validarFechas(
         tipo: TipoEntrenamiento,
         fechaInicio: Date,
         fechaFin: Date | null,
-        fechaPelea: Date | null
+        fechaPelea: Date | null,
+        ahora: Date = new Date()
     ): void {
-        // Validar las fechas antes de modificar el objeto.
         if (
             !Number.isFinite(fechaInicio.getTime()) ||
-            (fechaFin !== null &&
-                !Number.isFinite(fechaFin.getTime())) ||
-            (fechaPelea !== null &&
-                !Number.isFinite(fechaPelea.getTime()))
+            (fechaFin !== null && !Number.isFinite(fechaFin.getTime())) ||
+            (fechaPelea !== null && !Number.isFinite(fechaPelea.getTime()))
         ) {
             throw new DomainException(
                 'Las fechas del entrenamiento son inválidas',
                 AppErrorCode.INVALID_INPUT
             );
+        }
+        // Ninguna fecha puede estar más allá del margen máximo desde hoy.
+        const limite = new Date(ahora.getTime());
+        limite.setUTCFullYear(limite.getUTCFullYear() + ANIOS_MAXIMOS_FECHAS);
+        const fechas: [string, Date | null][] = [
+            ['inicio', fechaInicio], ['fin', fechaFin], ['pelea', fechaPelea]
+        ];
+        for (const [nombre, fecha] of fechas) {
+            if (fecha !== null && fecha > limite) {
+                throw new DomainException(
+                    `La fecha de ${nombre} no puede superar los ${ANIOS_MAXIMOS_FECHAS} años desde hoy`,
+                    AppErrorCode.INVALID_INPUT
+                );
+            }
         }
         // La fecha de finalización no puede ser anterior al inicio.
         if (fechaFin !== null && fechaFin < fechaInicio) {
@@ -107,13 +124,11 @@ export class Entrenamiento {
             );
         }
         // Un entrenamiento pre-pelea siempre debe tener fecha de pelea.
-        if (
-            tipo === TipoEntrenamiento.PRE_PELEA &&
-            fechaPelea === null
-        ) {
+        if (tipo === TipoEntrenamiento.PRE_PELEA && fechaPelea === null) {
             throw new FechaPeleaRequeridaException();
         }
-        // La preparación pre-pelea no puede finalizar después de la pelea.
+        // La preparación pre-pelea no puede finalizar después de la pelea
+        // (incluye que la pelea no sea anterior al inicio).
         if (
             tipo === TipoEntrenamiento.PRE_PELEA &&
             fechaPelea !== null &&
@@ -124,6 +139,17 @@ export class Entrenamiento {
                 AppErrorCode.INVALID_INPUT
             );
         }
+    }
+
+    // HU-05: modificar el tipo y las fechas del entrenamiento.
+    public ajustar(
+        tipo: TipoEntrenamiento,
+        fechaInicio: Date,
+        fechaFin: Date | null,
+        fechaPelea: Date | null
+    ): void {
+        // Validar las fechas antes de modificar el objeto (mismas reglas que al crear).
+        Entrenamiento.validarFechas(tipo, fechaInicio, fechaFin, fechaPelea);
         // Modificar los atributos únicamente después de validar todo.
         this.tipo = tipo;
         this.fechaInicio = fechaInicio;
