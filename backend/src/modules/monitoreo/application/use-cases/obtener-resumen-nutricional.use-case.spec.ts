@@ -14,11 +14,14 @@ describe('ObtenerResumenNutricionalUseCase', () => {
         findVigentesByBoxeadorId: jest.fn(),
         findPendientesByBoxeadorId: jest.fn(),
         findAprobadasEnPeriodo: jest.fn(),
+        bloquearBoxeador: jest.fn(),
+        aprobarSiPendiente: jest.fn(),
+        cerrarSiPendiente: jest.fn(),
         findByIdWithBoxeador: jest.fn(),
         save: jest.fn()
     };
     const accesoBoxeador = { estaVinculadoAEntrenador: jest.fn() };
-    const useCase = new ObtenerResumenNutricionalUseCase(registrosRepository, referenciasRepository, accesoBoxeador);
+    const useCase = new ObtenerResumenNutricionalUseCase(registrosRepository, referenciasRepository, accesoBoxeador, 'America/Argentina/Buenos_Aires');
     const fecha = '2026-11-09';
 
     beforeEach(() => {
@@ -57,6 +60,28 @@ describe('ObtenerResumenNutricionalUseCase', () => {
             })
         ]);
         referenciasRepository.findPendientesByBoxeadorId.mockResolvedValue([]);
+    });
+
+    describe('fecha por defecto: "hoy" en la zona horaria configurada', () => {
+        afterEach(() => {
+            jest.useRealTimers();
+        });
+
+        it('a las 22:00 en Argentina (01:00 UTC del día siguiente) consulta el día argentino', async () => {
+            jest.useFakeTimers({ now: new Date('2026-12-10T01:00:00Z') });
+
+            await useCase.execute(7, 7, Rol.BOXEADOR, {});
+
+            expect(registrosRepository.findByBoxeadorIdAndFecha).toHaveBeenCalledWith(7, '2026-12-09');
+        });
+
+        it('una fecha explícita tiene prioridad', async () => {
+            jest.useFakeTimers({ now: new Date('2026-12-10T01:00:00Z') });
+
+            await useCase.execute(7, 7, Rol.BOXEADOR, { fecha: '2026-12-01' });
+
+            expect(registrosRepository.findByBoxeadorIdAndFecha).toHaveBeenCalledWith(7, '2026-12-01');
+        });
     });
 
     it('suma las entradas del día y compara calorías y macros con la referencia', async () => {

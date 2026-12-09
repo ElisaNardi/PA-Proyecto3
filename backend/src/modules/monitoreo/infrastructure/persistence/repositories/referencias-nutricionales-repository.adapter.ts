@@ -1,8 +1,10 @@
 import { Injectable } from '@nestjs/common';
+import { IsNull } from 'typeorm';
 
 import { GestorEntityManager } from '../../../../../shared/infrastructure/unit-of-work';
 import { IReferenciasNutricionalesRepository } from '../../../domain/ports';
 import { ReferenciaNutricional } from '../../../domain/entities';
+import { BoxeadorOrmEntity } from '../../../../usuarios/infrastructure/persistence/entities';
 import { ReferenciaNutricionalOrmEntity } from '../entities';
 import { ReferenciaNutricionalOrmMapper } from '../mappers';
 
@@ -53,6 +55,30 @@ export class ReferenciasNutricionalesRepository implements IReferenciasNutricion
             idBoxeador: referencia.objetivo.entrenamiento.boxeadorId,
             idEntrenador: referencia.objetivo.entrenamiento.boxeador.entrenadorId
         };
+    }
+
+    async bloquearBoxeador(idBoxeador: number): Promise<void> {
+        await this.gestor.actual
+            .createQueryBuilder(BoxeadorOrmEntity, 'boxeador')
+            .setLock('pessimistic_write')
+            .where('boxeador.id = :idBoxeador', { idBoxeador })
+            .getOne();
+    }
+
+    async aprobarSiPendiente(idReferencia: number): Promise<boolean> {
+        const resultado = await this.gestor.actual.update(ReferenciaNutricionalOrmEntity,
+            { id: idReferencia, aprobada: false, fechaFin: IsNull() },
+            { aprobada: true }
+        );
+        return resultado.affected === 1;
+    }
+
+    async cerrarSiPendiente(idReferencia: number, fechaFin: Date): Promise<boolean> {
+        const resultado = await this.gestor.actual.update(ReferenciaNutricionalOrmEntity,
+            { id: idReferencia, aprobada: false, fechaFin: IsNull() },
+            { fechaFin }
+        );
+        return resultado.affected === 1;
     }
 
     async save(referencia: ReferenciaNutricional): Promise<ReferenciaNutricional> {

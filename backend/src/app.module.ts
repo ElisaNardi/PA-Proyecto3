@@ -7,6 +7,7 @@ import jwtConfig from './config/jwt.config';
 import { validateEnv } from './config/env.validation';
 
 import { JwtConfigModule } from './shared/infrastructure/security/jwt-config.module';
+import { ZonaHorariaModule } from './shared/infrastructure/config/zona-horaria.module';
 import { UnitOfWorkModule } from './shared/infrastructure/unit-of-work/unit-of-work.module';
 
 import { AuthModule } from './modules/auth/auth.module';
@@ -46,6 +47,7 @@ import { EvolucionModule } from './modules/evolucion/evolucion.module';
     }),
 
     JwtConfigModule,
+    ZonaHorariaModule,
     UnitOfWorkModule,
     AuthModule,
     UsuariosModule,

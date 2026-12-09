@@ -3,6 +3,15 @@ import { ReferenciasNutricionalesFactory } from "./referencias-nutricionales.fac
 
 describe('ReferenciasNutricionalesFactory', () => {
     const fecha = new Date('2026-11-09T00:00:00.000Z');
+    const hoy = new Date('2026-11-01T12:00:00Z');
+
+    beforeEach(() => {
+        jest.useFakeTimers({ now: hoy });
+    });
+
+    afterEach(() => {
+        jest.useRealTimers();
+    });
 
     it('calcula déficit y macros cuando el objetivo es bajar de peso', () => {
         const referencia = ReferenciasNutricionalesFactory.calcular({
