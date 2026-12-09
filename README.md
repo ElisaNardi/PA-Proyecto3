@@ -96,12 +96,36 @@ Migraciones de TypeORM: pendientes de configurar; no asumir que las tablas exist
 Desde `backend/`:
 
 ```bash
-npm run test       # unitario
-npm run test:cov   # cobertura
-npm run test:e2e   # end-to-end
+npm test               # unitarios (mocks, sin base de datos ni Docker)
+npm run test:cov       # unitarios con cobertura
+npm run test:e2e       # integración (e2e) con base de datos real: requiere Docker corriendo
 npm run build
 npm run lint
 ```
+
+### Unitarios (`src/**/*.spec.ts`)
+Prueban cada pieza aislada (use cases, DTOs, pipes, dominio) con mocks. Son rápidos y no necesitan Docker.
+`npm test` **no** ejecuta los e2e.
+
+### Integración / e2e (`backend/test/*.e2e-spec.ts`)
+Levantan el `AppModule` real con `configurarApp(app)` (la misma configuración HTTP que `main.ts`) y hacen pedidos HTTP reales
+con supertest contra un **Postgres 18 desechable** (`@testcontainers/postgresql`). Cubren lo que los mocks no detectan:
+columnas y tipos reales, restricciones de la base, transacciones, bloqueos y condiciones de carrera.
+
+- **Requisito: Docker corriendo.** El contenedor se crea en un `globalSetup` y se destruye en un `globalTeardown`, en un puerto
+  aleatorio: nunca usa `evobox-db` ni el puerto 5434. Si Docker no está disponible, la suite falla con un mensaje explicativo.
+- El entorno de test (`test/setup/entorno-test.ts`) usa un `JWT_SECRET` propio, `DB_SYNCHRONIZE=true` (solo se respeta con `NODE_ENV=test`)
+  y sube `AUTH_THROTTLE_LIMIT` (el rate limiting sigue activo; el límite se configura por `.env`, por defecto 10 por minuto).
+- Las suites corren en serie y cada una limpia las tablas (`TRUNCATE ... RESTART IDENTITY CASCADE`) antes de cada test.
+- Helpers reutilizables en `test/helpers/` (`crearEntrenador`, `crearBoxeador`, `vincular`, `asignarPlan`, `calcularMeta`, etc.).
+
+Suites:
+
+| Archivo | Qué cubre |
+|---|---|
+| `flujo-principal.e2e-spec.ts` | Smoke: registro → login → vincular → plan → cumplimiento → medición → consumo → meta → aprobar → evolución |
+| `validaciones.e2e-spec.ts` | C-01 (valor límite 249.99), A-05 (máximo + 0.01 / INT_MAX + 1 → 400), A-06 (fechas con hora), ids inválidos |
+| `concurrencia.e2e-spec.ts` | A-01, A-02, A-03, cálculo de meta, lesiones y sugerencias con pedidos simultáneos (`Promise.all`) |
 
 Priorizar tests de reglas de negocio, no solo de endpoints (ver `Análisis orientado a DDD`).
 
