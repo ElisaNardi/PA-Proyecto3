@@ -1,5 +1,7 @@
 import { ForbiddenException, Inject, Injectable } from '@nestjs/common';
 
+import { ZONA_HORARIA_TOKEN } from '../../../../shared/application/config';
+import { hoyEnZona } from '../../../../shared/domain/services/dia-calendario';
 import { Rol } from '../../../../shared/domain/enums';
 import {
     BOXEADOR_ACCESS_QUERY_TOKEN,
@@ -23,7 +25,9 @@ export class ObtenerResumenNutricionalUseCase {
         @Inject(REFERENCIAS_NUTRICIONALES_REPOSITORY_TOKEN)
         private readonly referenciasRepository: IReferenciasNutricionalesRepository,
         @Inject(BOXEADOR_ACCESS_QUERY_TOKEN)
-        private readonly accesoBoxeador: IBoxeadorAccessQuery
+        private readonly accesoBoxeador: IBoxeadorAccessQuery,
+        @Inject(ZONA_HORARIA_TOKEN)
+        private readonly zona: string
     ) {}
 
     async execute(
@@ -34,7 +38,7 @@ export class ObtenerResumenNutricionalUseCase {
     ): Promise<ResumenNutricionalResponse> {
         await this.validarAcceso(idBoxeadorRuta, idBoxeadorAutenticado, rolAutenticado);
 
-        const fecha = dto.fecha ?? new Date().toISOString().slice(0, 10);
+        const fecha = dto.fecha ?? hoyEnZona(new Date(), this.zona);
         const [registros, referenciasVigentes, referenciasPendientes] = await Promise.all([
             this.registrosRepository.findByBoxeadorIdAndFecha(idBoxeadorRuta, fecha),
             this.referenciasRepository.findVigentesByBoxeadorId(idBoxeadorRuta),

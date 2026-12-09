@@ -5,13 +5,11 @@ import type { CrearRutinaInput } from '../inputs/crear-rutina.input';
 import type { CrearEntrenamientoInput } from '../inputs/crear-entrenamiento.input';
 
 import { Ejercicio, Rutina, Entrenamiento } from '../entities';
-import { TipoEntrenamiento } from '../enums';
 import { Medida } from '../../../../shared/domain/value-objects';
 
 import { RutinaSinEjerciciosException } from '../exceptions/rutina-sin-ejercicios.exception';
 import { EjercicioSinMedidaValidaException } from '../exceptions/ejercicio-sin-medida-valida.exception';
 import { EntrenamientoSinRutinasException } from '../exceptions/entrenamiento-sin-rutinas.exception';
-import { FechaPeleaRequeridaException } from '../exceptions/fecha-pelea-requerida.exception';
 import { Objetivo } from '../entities/objetivo.entity';
 import type { CrearObjetivoInput } from '../inputs/crear-objetivo.input';
 
@@ -59,9 +57,8 @@ export class EntrenamientosFactory {
     if (d.rutinas.length === 0) {//que exista al menos una rutina
         throw new EntrenamientoSinRutinasException();
     }
-    if (d.tipoEntrenamiento === TipoEntrenamiento.PRE_PELEA && d.fechaPelea === null) {
-        throw new FechaPeleaRequeridaException(); //que exista una fecha de pelea.
-    }
+    // Mismas reglas de fechas que al ajustar (orden, pelea requerida en PRE_PELEA y límite superior).
+    Entrenamiento.validarFechas(d.tipoEntrenamiento, d.fechaInicio, d.fechaFin, d.fechaPelea);
 
     const rutinas = d.rutinas.map(r => this.crearRutina(r));
     const objetivos = (d.objetivos ?? []).map(objetivo => this.crearObjetivo(objetivo));

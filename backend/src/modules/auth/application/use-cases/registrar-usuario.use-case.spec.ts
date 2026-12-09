@@ -9,7 +9,7 @@ import { Sexo } from "../../../usuarios/domain/enums";
 
 import { type IHasher } from "../ports";
 import { RegistrarUsuarioDto } from "../dtos";
-import { EmailYaRegistradoException } from "../exceptions";
+import { EmailYaRegistradoException } from "../../../usuarios/application/exceptions";
 
 import { RegistrarUsuarioUseCase } from "./registrar-usuario.use-case";
 
@@ -70,7 +70,8 @@ describe('RegistrarUsuarioUseCase', () => {
             save,
             findByEmail,
             findById: jest.fn(),
-            findBoxeadoresByEntrenador: jest.fn()
+            findBoxeadoresByEntrenador: jest.fn(),
+            vincularEntrenadorSiNoTiene: jest.fn()
         };
         const hasher: IHasher = {
             hashearPassword,

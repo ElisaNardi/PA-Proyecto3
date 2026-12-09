@@ -1,4 +1,5 @@
-import { Body, Controller, Get, Param, ParseIntPipe, Patch, Post, Query, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, Param, Patch, Post, Query, UseGuards } from '@nestjs/common';
+import { ParseIdPipe } from '../../../../../shared/pipes';
 
 import { Rol } from '../../../../../shared/domain/enums';
 import type { JwtPayload } from '../../../../../shared/infrastructure/security/interfaces';
@@ -21,7 +22,7 @@ export class MonitoreoController {
     @UseGuards(JwtAuthGuard, RolesGuard)
     @Roles(Rol.BOXEADOR)
     calcularReferencia(
-        @Param('idBoxeador', ParseIntPipe) idBoxeador: number,
+        @Param('idBoxeador', ParseIdPipe) idBoxeador: number,
         @UsuarioAutenticado() usuario: JwtPayload,
         @Body() dto: CalcularReferenciaNutricionalDto
     ): Promise<ReferenciaNutricionalResponse> {
@@ -32,7 +33,7 @@ export class MonitoreoController {
     @UseGuards(JwtAuthGuard, RolesGuard)
     @Roles(Rol.BOXEADOR)
     registrarConsumo(
-        @Param('idBoxeador', ParseIntPipe) idBoxeador: number,
+        @Param('idBoxeador', ParseIdPipe) idBoxeador: number,
         @UsuarioAutenticado() usuario: JwtPayload,
         @Body() dto: RegistrarConsumoDto
     ): Promise<RegistroConsumoResponse> {
@@ -42,7 +43,7 @@ export class MonitoreoController {
     @Get('boxeadores/:idBoxeador/nutricion')
     @UseGuards(JwtAuthGuard)
     obtenerResumenNutricional(
-        @Param('idBoxeador', ParseIntPipe) idBoxeador: number,
+        @Param('idBoxeador', ParseIdPipe) idBoxeador: number,
         @UsuarioAutenticado() usuario: JwtPayload,
         @Query() query: ObtenerResumenNutricionalDto
     ): Promise<ResumenNutricionalResponse> {
@@ -53,7 +54,7 @@ export class MonitoreoController {
     @UseGuards(JwtAuthGuard, RolesGuard)
     @Roles(Rol.ENTRENADOR)
     resolverReferencia(
-        @Param('idReferenciaNutricional', ParseIntPipe) idReferenciaNutricional: number,
+        @Param('idReferenciaNutricional', ParseIdPipe) idReferenciaNutricional: number,
         @UsuarioAutenticado() usuario: JwtPayload,
         @Body() dto: ResolverReferenciaNutricionalDto
     ): Promise<ReferenciaNutricionalResponse> {

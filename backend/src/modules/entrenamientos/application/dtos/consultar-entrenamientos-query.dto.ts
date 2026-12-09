@@ -1,5 +1,6 @@
-import {IsOptional,IsInt,IsPositive,IsEnum} from 'class-validator';
+import { IsOptional, IsEnum } from 'class-validator';
 import { Type } from 'class-transformer';
+import { ENTERO_MAXIMO, RangoDecimal } from '../../../../shared/application/validation';
 import { EstadoEntrenamiento } from '../../domain/enums';
 
 // Parámetros opcionales que pueden llegar por la URL.
@@ -11,8 +12,7 @@ export class ConsultarEntrenamientosQueryDto {
     // El boxeador puede omitir este parámetro.
     @IsOptional()
     @Type(() => Number)
-    @IsInt()
-    @IsPositive()
+    @RangoDecimal(1, ENTERO_MAXIMO, { nombre: 'El id del boxeador', decimales: 0 })
     boxeadorId?: number;
 
     // Filtro opcional para distinguir entrenamientos realizados

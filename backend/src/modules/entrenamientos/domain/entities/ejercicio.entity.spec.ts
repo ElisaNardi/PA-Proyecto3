@@ -1,3 +1,4 @@
+import { AppErrorCode } from '../../../../shared/exceptions';
 import { Ejercicio } from './ejercicio.entity';
 import { ValorNegativoException, DomainException } from'../../../../shared/domain/exceptions';
 import { CumplimientoInvalidoException } from'../exceptions/cumplimiento-invalido.exception';
@@ -153,33 +154,48 @@ describe('Ejercicio - Entidad de dominio', () => {
     });
 
 
-    // Modificar la planificación sin perder los datos reales.
-    it('debe conservar el cumplimiento cuando cambia la planificación', () => {
+    // Un ejercicio cumplido no se edita (misma regla que al eliminarlo): se conserva el historial.
+    it('debe rechazar con 409 editar un ejercicio con cumplimiento y no modificarlo', () => {
         ejercicioRepeticiones.completar({
             pesoRealizado: 20,
             repeticionesRealizadas: 8
         });
 
+        const edicion = () => ejercicioRepeticiones.modificarPlanificacion({
+            ...crearEjercicioInput(),
+            peso: 50,
+            repeticiones: 15
+        });
+
+        expect(edicion).toThrow(DomainException);
+        expect(edicion).toThrow(expect.objectContaining({
+            code: AppErrorCode.CONFLICT,
+            message: 'No se puede editar un ejercicio con cumplimiento registrado'
+        }));
+        expect(ejercicioRepeticiones.getPeso()).not.toBe(50);
+        expect(ejercicioRepeticiones.getPesoRealizado()).toBe(20);
+        expect(ejercicioRepeticiones.getRepeticionesRealizadas()).toBe(8);
+    });
+
+    it('debe rechazar con 409 editar un ejercicio marcado completado sin valores realizados', () => {
+        ejercicioRepeticiones.marcarCompletado();
+
+        expect(() => ejercicioRepeticiones.modificarPlanificacion(crearEjercicioInput()))
+            .toThrow(expect.objectContaining({ code: AppErrorCode.CONFLICT }));
+    });
+
+    it('debe permitir editar un ejercicio sin cumplimiento', () => {
         ejercicioRepeticiones.modificarPlanificacion({
             ...crearEjercicioInput(),
             peso: 50,
             repeticiones: 15
         });
 
-        // Valores nuevos de la planificación.
         expect(ejercicioRepeticiones.getPeso()).toBe(50);
         expect(ejercicioRepeticiones.getRepeticiones()).toBe(15);
-
-        // Valores anteriores de cumplimiento.
-        expect(ejercicioRepeticiones.getPesoRealizado()).toBe(20);
-        expect(
-            ejercicioRepeticiones.getRepeticionesRealizadas()
-        ).toBe(8);
-        expect(ejercicioRepeticiones.fueCompletado()).toBe(true);
     });
 
-
-    // Evitar cambiar la modalidad si ya existe cumplimiento.
+    // Con cumplimiento no se puede editar nada, tampoco la modalidad.
     it('debe rechazar el cambio de modalidad de un ejercicio realizado', () => {
         ejercicioTiempo.completar({
             segundosRealizados: 150

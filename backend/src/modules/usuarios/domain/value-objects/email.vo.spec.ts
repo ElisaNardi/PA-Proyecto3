@@ -12,7 +12,7 @@ describe('Email', () => {
         'JUAN_99%x@sub.dominio.org',
         'a-b@c-d.co'
     ])('acepta %s', (direccion) => {
-        expect(Email.crear(direccion).getDireccion()).toBe(direccion);
+        expect(Email.crear(direccion).getDireccion()).toBe(direccion.toLowerCase());
     });
 
     it.each([
@@ -23,8 +23,7 @@ describe('Email', () => {
         'juan@evobox',
         'juan@evobox.c',
         'juan @evobox.com',
-        'juan@@evobox.com',
-        'juan@evobox.com '
+        'juan@@evobox.com'
     ])('rechaza %p con EmailInvalidoException', (direccion) => {
         expect(() => Email.crear(direccion)).toThrow(EmailInvalidoException);
     });

@@ -9,7 +9,7 @@ import { Sexo } from "../../../usuarios/domain/enums";
 
 import { type IHasher } from "../ports";
 
-import { AutenticarUsuarioUseCase } from "./autenticar-usuario.use-case";
+import { AutenticarUsuarioUseCase, HASH_FICTICIO } from "./autenticar-usuario.use-case";
 
 const boxeador = UsuariosFactory.reconstruirBoxeador({
     id: 7,
@@ -45,7 +45,8 @@ describe('AutenticarUsuarioUseCase', () => {
             save: jest.fn(),
             findByEmail,
             findById: jest.fn(),
-            findBoxeadoresByEntrenador: jest.fn()
+            findBoxeadoresByEntrenador: jest.fn(),
+            vincularEntrenadorSiNoTiene: jest.fn()
         };
         const hasher: IHasher = {
             hashearPassword: jest.fn(),
@@ -56,13 +57,18 @@ describe('AutenticarUsuarioUseCase', () => {
         useCase = new AutenticarUsuarioUseCase(repo, hasher, jwtService);
     });
 
-    it('lanza 401 si el email no existe, sin llamar al hasher ni firmar', async () => {
+    it('lanza 401 si el email no existe y compara igual contra el hash ficticio, sin firmar', async () => {
         findByEmail.mockResolvedValue(null);
 
         await expect(useCase.execute({ email: 'nadie@evobox.com', password: 'secreta123' })).rejects.toThrow(UnauthorizedException);
         expect(findByEmail).toHaveBeenCalledWith('nadie@evobox.com');
-        expect(compararPassword).not.toHaveBeenCalled();
+        expect(compararPassword).toHaveBeenCalledTimes(1);
+        expect(compararPassword).toHaveBeenCalledWith('secreta123', HASH_FICTICIO);
         expect(sign).not.toHaveBeenCalled();
+    });
+
+    it('el hash ficticio es un hash bcrypt válido (cost 10) para que la comparación cueste lo mismo', () => {
+        expect(HASH_FICTICIO).toMatch(/^\$2[aby]\$10\$[./A-Za-z0-9]{53}$/);
     });
 
     it('lanza 401 si la password es inválida, sin firmar', async () => {

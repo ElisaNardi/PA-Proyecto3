@@ -47,11 +47,28 @@ export interface ResultadoReal {
   segundosRealizados: number | null;
 }
 
+// Advertencia de lesión que devuelve el backend al asignar o ajustar un entrenamiento:
+// una por zona con lesión activa (la zona se compara sin distinguir mayúsculas ni espacios de más).
+// `mensaje` ya contempla singular y plural ("…una lesión activa en hombro." / "…3 lesiones activas en hombro.").
+export interface AdvertenciaLesion {
+  tipo: 'LESION_ACTIVA';
+  /** Lesión activa más reciente de esa zona. */
+  lesionId: number;
+  zona: string;
+  mensaje: string;
+  /** Cantidad de lesiones activas en esa zona. */
+  cantidadLesiones: number;
+}
+
+export interface RespuestaConAdvertencias {
+  advertencias: AdvertenciaLesion[];
+}
+
 // HU-01. El cliente HTTP compartido ya adjunta el token del entrenador.
 export function asignarPlan(
   boxeadorId: number, plan: Planificacion, rutinas: RutinaNueva[], objetivos: DatosObjetivo[] = [],
 ) {
-  return api.post('/entrenamientos', { boxeadorId, ...plan, rutinas, objetivos });
+  return api.post<RespuestaConAdvertencias>('/entrenamientos', { boxeadorId, ...plan, rutinas, objetivos });
 }
 
 // HU-02. El ID del objetivo distingue la edición de la creación.
@@ -76,7 +93,7 @@ export function completarRutina(rutinaId: number) {
 
 // HU-05. Cada operación usa la ruta del recurso que cambia.
 export function ajustarPlan(planId: number, datos: Planificacion) {
-  return api.patch(`/entrenamientos/${planId}`, datos);
+  return api.patch<RespuestaConAdvertencias>(`/entrenamientos/${planId}`, datos);
 }
 
 export function agregarRutina(planId: number, ejercicios: EjercicioNuevo[]) {

@@ -2,9 +2,9 @@ import { AppErrorCode } from "../../exceptions";
 import { DomainException } from "./domain-exception";
 
 export class MedidaInvalidaException extends DomainException {
-    constructor() {
+    constructor(mensaje: string = 'La medida debe ser un número mayor a 0') {
         super(
-            'Medida de valor negativo no permitida',
+            mensaje,
             AppErrorCode.INVALID_INPUT
         );
     }

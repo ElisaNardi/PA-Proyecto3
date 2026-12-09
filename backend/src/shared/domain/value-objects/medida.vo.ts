@@ -9,15 +9,18 @@ export class Medida {
         return Medida.create(valor, 'medida');
     }
 
-    static create(valor: number, nombre: string): Medida {
+    // `_nombre` identifica la medida en quien llama; el mensaje de error es el mismo para todas.
+    static create(valor: number, _nombre: string): Medida {
         if (!Number.isFinite(valor) || valor <= 0) throw new MedidaInvalidaException();
         return new Medida(valor);
     }
 
-    private static validar(medida: number): void {
-        if (medida <= 0) {
-            throw new MedidaInvalidaException();
-        }
+    /**
+     * Reconstruye una medida ya persistida sin volver a validarla: lo guardado se asume cierto
+     * (una fila vieja con 0 no debe romper la lectura de todo el historial).
+     */
+    static reconstituir(valor: number): Medida {
+        return new Medida(valor);
     }
 
     public getMedida(): number {
@@ -28,7 +31,7 @@ export class Medida {
     // Se utiliza para registrar pesos realizados.
     public static crearNoNegativa(valor: number): Medida {
         if (!Number.isFinite(valor) || valor < 0) {
-            throw new MedidaInvalidaException();
+            throw new MedidaInvalidaException('La medida no puede ser negativa');
         }
         return new Medida(valor);
 }

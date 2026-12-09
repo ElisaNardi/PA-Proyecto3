@@ -5,9 +5,15 @@ export class Email {
         private readonly direccion: string
     ) {}
 
+    /** Única definición de "email normalizado": sin espacios en los extremos y en minúsculas. */
+    public static normalizar(direccion: string): string {
+        return direccion.trim().toLowerCase();
+    }
+
     public static crear(direccion: string): Email {
-        this.validar(direccion);
-        return new Email(direccion);
+        const normalizada = Email.normalizar(direccion);
+        this.validar(normalizada);
+        return new Email(normalizada);
     }
 
     private static validar(direccion: string): void {

@@ -63,7 +63,8 @@ describe('ObtenerLesionUseCase', () => {
             save: jest.fn(),
             findByEmail: jest.fn(),
             findById: findUsuarioById,
-            findBoxeadoresByEntrenador: jest.fn()
+            findBoxeadoresByEntrenador: jest.fn(),
+            vincularEntrenadorSiNoTiene: jest.fn()
         };
 
         const acceso = new AccesoLesionesValidator(new BoxeadorFinder(usuariosRepo));

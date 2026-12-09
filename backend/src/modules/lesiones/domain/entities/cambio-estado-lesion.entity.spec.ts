@@ -40,6 +40,15 @@ describe('CambioEstadoLesion', () => {
         });
     });
 
+    describe('fecha generada (el cambio de estado no recibe fecha del cliente)', () => {
+        it('se genera con el instante actual, que por definición nunca es futuro, también a las 22:00 argentinas', () => {
+            const veintidosArgentina = new Date('2026-11-05T01:00:00Z');
+            jest.setSystemTime(veintidosArgentina);
+
+            expect(CambioEstadoLesion.crear({ estadoNuevo: EstadoLesion.RECUPERADA }).getFecha()).toEqual(veintidosArgentina);
+        });
+    });
+
     describe('reconstruir', () => {
         it('conserva id, estados y fecha persistidos', () => {
             const fecha = new Date('2026-10-25T10:00:00Z');

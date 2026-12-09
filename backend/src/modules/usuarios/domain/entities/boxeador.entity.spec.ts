@@ -22,25 +22,6 @@ describe('Boxeador', () => {
         expect(crearBoxeador(null, null).getRol()).toBe(Rol.BOXEADOR);
     });
 
-    describe('vincularA', () => {
-        it('asigna el entrenador a un boxeador sin vínculo', () => {
-            const boxeador = crearBoxeador(null, null);
-
-            boxeador.vincularA(3);
-
-            expect(boxeador.getEntrenadorId()).toBe(3);
-        });
-
-        it('reemplaza el entrenador si se vuelve a vincular (la regla de 409 vive en el use case)', () => {
-            const boxeador = crearBoxeador(null, null);
-            boxeador.vincularA(3);
-
-            boxeador.vincularA(4);
-
-            expect(boxeador.getEntrenadorId()).toBe(4);
-        });
-    });
-
     describe('medidas iniciales', () => {
         it('devuelve peso y altura como número cuando existen', () => {
             const boxeador = crearBoxeador(72.5, 178);

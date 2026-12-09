@@ -1,3 +1,5 @@
+import { CategoriaPeso } from "../../../../shared/domain/enums";
+
 import { Boxeador } from "../../domain/entities";
 
 import { VincularBoxeadorResponse, BoxeadorVinculadoResponse, PerfilBoxeadorResponse } from "../responses";
@@ -11,11 +13,11 @@ export class UsuariosResponseMapper {
         };
     }
 
-    static toBoxeadorVinculadoResponse(boxeador: Boxeador): BoxeadorVinculadoResponse {
+    static toBoxeadorVinculadoResponse(boxeador: Boxeador, categoriaUltimaMedicion?: CategoriaPeso | null): BoxeadorVinculadoResponse {
         return {
             idBoxeador: boxeador.getId()!,
             nombre: boxeador.getNombre(),
-            categoria: boxeador.getCategoria()
+            categoria: categoriaUltimaMedicion ?? boxeador.getCategoria()
         };
     }
 

@@ -4,16 +4,16 @@ services:
     container_name: evobox-db
     restart: unless-stopped
     environment:
-      POSTGRES_USER: ${DB_USERNAME:-postgres}
-      POSTGRES_PASSWORD: ${DB_PASSWORD:-postgres}
+      POSTGRES_USER: ${DB_USERNAME:?Falta DB_USERNAME en el archivo .env}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Falta DB_PASSWORD en el archivo .env}
       POSTGRES_DB: ${DB_NAME:-EVOBOX}
       PGDATA: /var/lib/postgresql/data/pgdata
     ports:
-      - "${DB_PORT:-5354}:5432"
+      - "${DB_PORT:-5434}:5432"
     volumes:
       - evobox_db_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME:-postgres} -d ${DB_NAME:-EVOBOX}"]
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME:?Falta DB_USERNAME en el archivo .env} -d ${DB_NAME:-EVOBOX}"]
       interval: 5s
       timeout: 5s
       retries: 10

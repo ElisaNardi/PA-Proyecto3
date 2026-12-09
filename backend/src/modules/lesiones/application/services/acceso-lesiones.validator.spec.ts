@@ -36,7 +36,8 @@ describe('AccesoLesionesValidator', () => {
             save: jest.fn(),
             findByEmail: jest.fn(),
             findById,
-            findBoxeadoresByEntrenador: jest.fn()
+            findBoxeadoresByEntrenador: jest.fn(),
+            vincularEntrenadorSiNoTiene: jest.fn()
         };
         validator = new AccesoLesionesValidator(new BoxeadorFinder(repo));
     });

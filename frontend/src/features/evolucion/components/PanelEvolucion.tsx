@@ -72,7 +72,7 @@ export function PanelEvolucion({ idBoxeador, comparar = false }: PanelEvolucionP
     <section aria-label="Evolución">
       <Card>
         <div className="field-row">
-          <Field label="Desde" htmlFor={`evolucion-desde-${idBoxeador}`} hint="Vacío: desde la primera medición">
+          <Field label="Desde" htmlFor={`evolucion-desde-${idBoxeador}`} hint="Vacío: desde el primer registro">
             <input
               id={`evolucion-desde-${idBoxeador}`}
               type="date"

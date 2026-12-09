@@ -12,7 +12,7 @@ import { MEDICIONES_LECTOR_TOKEN, CONSUMOS_LECTOR_TOKEN, ENTRENAMIENTOS_LECTOR_T
 
 import { EvolucionFacade } from './application/facades';
 import { ObtenerEvolucionBoxeadorUseCase } from './application/use-cases';
-import { AccesoEvolucionValidator } from './application/services';
+import { AccesoEvolucionValidator, PeriodoEvolucionResolver } from './application/services';
 
 @Module({
   imports: [
@@ -27,6 +27,7 @@ import { AccesoEvolucionValidator } from './application/services';
     ObtenerEvolucionBoxeadorUseCase,
     ObtenerEvolucionDePesoUseCase,
     AccesoEvolucionValidator,
+    PeriodoEvolucionResolver,
     EvolucionFacade,
     EvolucionLector,
     { provide: MEDICIONES_LECTOR_TOKEN, useExisting: EvolucionLector },

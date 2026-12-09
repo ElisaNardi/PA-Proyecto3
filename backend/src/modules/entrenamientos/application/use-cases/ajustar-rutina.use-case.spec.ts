@@ -1,3 +1,4 @@
+import { AppErrorCode } from '../../../../shared/exceptions';
 import { BadRequestException,ForbiddenException} from '@nestjs/common';
 import { AjustarRutinaUseCase } from './ajustar-rutina.use-case';
 import { EjercicioNoEncontradoException } from'../exceptions/ejercicio-no-encontrado.exception';
@@ -43,15 +44,15 @@ describe('AjustarRutinaUseCase - HU-05', () => {
         expect(mocks.repo.update).toHaveBeenCalledTimes(1);
     });
 
-    // Conservar los valores realizados durante los ajustes.
-    it('debe conservar los datos de cumplimiento', async () => {
+    // Un ejercicio cumplido no se puede editar: 409 y no se guarda nada.
+    it('debe rechazar con 409 editar un ejercicio con cumplimiento', async () => {
         const ejercicio =
             mocks.entrenamiento.getRutinas()[1]!.getEjercicios()[0]!;
         ejercicio.completar({
             pesoRealizado: 20,
             repeticionesRealizadas: 8
         });
-        const resultado = await useCase.execute(
+        const ejecucion = useCase.execute(
             45,
             3,
             {
@@ -67,11 +68,10 @@ describe('AjustarRutinaUseCase - HU-05', () => {
                 ]
             }
         );
-        const actualizado = resultado.ejercicios[0]!;
-        expect(actualizado.repeticiones).toBe(15);
-        expect(actualizado.pesoRealizado).toBe(20);
-        expect(actualizado.repeticionesRealizadas).toBe(8);
-        expect(actualizado.completado).toBe(true);
+        await expect(ejecucion).rejects.toMatchObject({ code: AppErrorCode.CONFLICT });
+        await expect(ejecucion).rejects.toThrow('No se puede editar un ejercicio con cumplimiento registrado');
+        expect(mocks.repo.update).not.toHaveBeenCalled();
+        expect(ejercicio.getPesoRealizado()).toBe(20);
     });
 
 

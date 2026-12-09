@@ -26,7 +26,7 @@ export interface EvolucionResponse {
   };
 }
 
-/** ObtenerEvolucionQueryDto: sin `desde` arranca en la primera medición; sin `hasta` termina hoy. */
+/** ObtenerEvolucionQueryDto: sin `desde` arranca en el primer registro (medición, consumo o rutina); sin `hasta` termina hoy. */
 export interface PeriodoEvolucion {
   /** 'YYYY-MM-DD' */
   desde?: string;

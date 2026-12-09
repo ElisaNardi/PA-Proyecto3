@@ -1,6 +1,5 @@
 import { ForbiddenException } from "@nestjs/common";
 
-import { type IUnitOfWork } from "../../../../shared/application/unit-of-work";
 import { AppErrorCode } from "../../../../shared/exceptions";
 
 import { type IUsuariosRepository } from "../../domain/ports";
@@ -26,55 +25,39 @@ const crearBoxeador = (entrenadorId: number | null): Boxeador => UsuariosFactory
 });
 
 describe('VincularBoxeadorAEntrenadorUseCase', () => {
-    let save: jest.MockedFunction<IUsuariosRepository['save']>;
     let findByEmail: jest.MockedFunction<IUsuariosRepository['findByEmail']>;
-    let uow: IUnitOfWork;
-    let enTransaccion: boolean;
-    let guardadoEnTransaccion: boolean | undefined;
+    let vincularEntrenadorSiNoTiene: jest.MockedFunction<IUsuariosRepository['vincularEntrenadorSiNoTiene']>;
+    let save: jest.MockedFunction<IUsuariosRepository['save']>;
     let useCase: VincularBoxeadorAEntrenadorUseCase;
 
     beforeEach(() => {
         jest.useFakeTimers();
         jest.setSystemTime(new Date('2026-11-04T15:00:00Z'));
-        enTransaccion = false;
-        guardadoEnTransaccion = undefined;
-        save = jest.fn(async (usuario) => {
-            guardadoEnTransaccion = enTransaccion;
-            return usuario;
-        });
         findByEmail = jest.fn();
+        vincularEntrenadorSiNoTiene = jest.fn().mockResolvedValue(true);
+        save = jest.fn();
         const repo: IUsuariosRepository = {
             save,
             findByEmail,
             findById: jest.fn(),
-            findBoxeadoresByEntrenador: jest.fn()
+            findBoxeadoresByEntrenador: jest.fn(),
+            vincularEntrenadorSiNoTiene
         };
-        uow = {
-            runInTransaction: async (work) => {
-                enTransaccion = true;
-                try {
-                    return await work();
-                } finally {
-                    enTransaccion = false;
-                }
-            }
-        };
-        useCase = new VincularBoxeadorAEntrenadorUseCase(uow, repo, new BoxeadorFinder(repo));
+        useCase = new VincularBoxeadorAEntrenadorUseCase(repo, new BoxeadorFinder(repo));
     });
 
     afterEach(() => {
         jest.useRealTimers();
     });
 
-    it('vincula al boxeador encontrado por email', async () => {
-        const boxeador = crearBoxeador(null);
-        findByEmail.mockResolvedValue(boxeador);
+    it('vincula con la operación condicional cuando affected es 1', async () => {
+        findByEmail.mockResolvedValue(crearBoxeador(null));
 
         const respuesta = await useCase.execute(3, 3, { email: 'juan@evobox.com' });
 
         expect(findByEmail).toHaveBeenCalledWith('juan@evobox.com');
-        expect(save).toHaveBeenCalledWith(boxeador);
-        expect(boxeador.getEntrenadorId()).toBe(3);
+        expect(vincularEntrenadorSiNoTiene).toHaveBeenCalledWith(7, 3);
+        expect(save).not.toHaveBeenCalled();
         expect(respuesta).toEqual({
             idEntrenador: 3,
             idBoxeador: 7,
@@ -82,13 +65,15 @@ describe('VincularBoxeadorAEntrenadorUseCase', () => {
         });
     });
 
-    it('guarda el vínculo dentro de la transacción', async () => {
+    it('lanza 409 si la operación condicional no afecta filas (ya tiene entrenador)', async () => {
         findByEmail.mockResolvedValue(crearBoxeador(null));
+        vincularEntrenadorSiNoTiene.mockResolvedValue(false);
 
-        await useCase.execute(3, 3, { email: 'juan@evobox.com' });
+        const ejecucion = useCase.execute(3, 3, { email: 'juan@evobox.com' });
 
-        expect(save).toHaveBeenCalledTimes(1);
-        expect(guardadoEnTransaccion).toBe(true);
+        await expect(ejecucion).rejects.toBeInstanceOf(BoxeadorYaVinculadoException);
+        await expect(ejecucion).rejects.toMatchObject({ code: AppErrorCode.CONFLICT });
+        await expect(ejecucion).rejects.toThrow('El boxeador ya tiene un entrenador asignado');
     });
 
     it('lanza 404 si el email no existe', async () => {
@@ -99,7 +84,7 @@ describe('VincularBoxeadorAEntrenadorUseCase', () => {
         await expect(ejecucion).rejects.toBeInstanceOf(BoxeadorEmailNoEncontradoException);
         await expect(ejecucion).rejects.toMatchObject({ code: AppErrorCode.NOT_FOUND });
         await expect(ejecucion).rejects.toThrow('No existe un boxeador con ese email');
-        expect(save).not.toHaveBeenCalled();
+        expect(vincularEntrenadorSiNoTiene).not.toHaveBeenCalled();
     });
 
     it('lanza 404 si el email es de un entrenador', async () => {
@@ -113,25 +98,12 @@ describe('VincularBoxeadorAEntrenadorUseCase', () => {
         const ejecucion = useCase.execute(3, 3, { email: 'pedro@evobox.com' });
 
         await expect(ejecucion).rejects.toBeInstanceOf(BoxeadorEmailNoEncontradoException);
-        await expect(ejecucion).rejects.toThrow('No existe un boxeador con ese email');
-        expect(save).not.toHaveBeenCalled();
-    });
-
-    it('lanza 409 si el boxeador ya tiene entrenador', async () => {
-        const boxeador = crearBoxeador(5);
-        findByEmail.mockResolvedValue(boxeador);
-
-        const ejecucion = useCase.execute(3, 3, { email: 'juan@evobox.com' });
-
-        await expect(ejecucion).rejects.toBeInstanceOf(BoxeadorYaVinculadoException);
-        await expect(ejecucion).rejects.toMatchObject({ code: AppErrorCode.CONFLICT });
-        expect(boxeador.getEntrenadorId()).toBe(5);
-        expect(save).not.toHaveBeenCalled();
+        expect(vincularEntrenadorSiNoTiene).not.toHaveBeenCalled();
     });
 
     it('lanza 403 si el entrenador de la ruta no es el autenticado', async () => {
         await expect(useCase.execute(3, 9, { email: 'juan@evobox.com' })).rejects.toBeInstanceOf(ForbiddenException);
         expect(findByEmail).not.toHaveBeenCalled();
-        expect(save).not.toHaveBeenCalled();
+        expect(vincularEntrenadorSiNoTiene).not.toHaveBeenCalled();
     });
 });

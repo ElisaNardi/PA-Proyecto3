@@ -1,87 +1,73 @@
 import { NestFactory } from '@nestjs/core';
+import { plainToInstance } from 'class-transformer';
+import { validate } from 'class-validator';
+
 import { AppModule } from '../../app.module';
-import { DataSource } from 'typeorm';
-import * as bcrypt from 'bcrypt';
+import { Rol } from '../../shared/domain/enums';
+import { Sexo } from '../../modules/usuarios/domain/enums';
+import { RegistrarUsuarioDto } from '../../modules/auth/application/dtos';
+import { RegistrarUsuarioUseCase } from '../../modules/auth/application/use-cases';
+import { EmailYaRegistradoException } from '../../modules/usuarios/application/exceptions';
 
 /**
- * Script para popular la base de datos con usuarios de prueba
- * Uso: npm run seed
+ * Crea usuarios de prueba pasando por el mismo flujo que el registro real (DTO validado, email normalizado,
+ * bcrypt, factories del dominio, sexo en `boxeadores`). Es idempotente: si el email ya existe, lo saltea.
+ *
+ * Uso: SEED_PASSWORD=<contraseña de al menos 8 caracteres> npm run seed
+ * (SEED_PASSWORD también puede definirse en el .env). Necesita la base ya creada y con las tablas
+ * (la app las crea al arrancar con synchronize en desarrollo).
  */
-async function bootstrap() {
-  const app = await NestFactory.create(AppModule);
+const USUARIOS_PRUEBA = [
+  { nombre: 'Juan García', email: 'boxeador@example.com', rol: Rol.BOXEADOR, sexo: Sexo.MASCULINO },
+  { nombre: 'Carlos Martínez', email: 'entrenador@example.com', rol: Rol.ENTRENADOR },
+  { nombre: 'María González', email: 'boxeadora@example.com', rol: Rol.BOXEADOR, sexo: Sexo.FEMENINO },
+];
 
+function cargarEnv(): void {
+  try {
+    process.loadEnvFile();
+  } catch {
+    // Sin archivo .env: se usan las variables ya definidas en el entorno.
+  }
+}
+
+async function bootstrap(): Promise<void> {
+  cargarEnv();
+  const password = process.env.SEED_PASSWORD;
+  if (!password) {
+    throw new Error('Falta la variable SEED_PASSWORD (contraseña de los usuarios de prueba). Definila en el .env o en el comando.');
+  }
+
+  const app = await NestFactory.createApplicationContext(AppModule, { logger: ['error', 'warn'] });
   try {
     console.log('🌱 Iniciando seed de usuarios...');
+    const registrar = app.get(RegistrarUsuarioUseCase, { strict: false });
 
-    const dataSource = app.get(DataSource);
+    for (const datos of USUARIOS_PRUEBA) {
+      // Mismas reglas que el endpoint de registro (largos, email, contraseña, sexo obligatorio para boxeadores).
+      const dto = plainToInstance(RegistrarUsuarioDto, { ...datos, password });
+      const errores = await validate(dto);
+      if (errores.length > 0) {
+        const detalle = errores.flatMap((e) => Object.values(e.constraints ?? {})).join('; ');
+        throw new Error(`Datos de seed inválidos para ${datos.email}: ${detalle}`);
+      }
 
-    // Verificar si ya existen usuarios
-    const usuariosExistentes = await dataSource.query('SELECT COUNT(*) as count FROM usuarios');
-    if (usuariosExistentes[0].count > 0) {
-      console.log('⚠️  Ya existen usuarios en la base de datos. Abortando...');
-      await app.close();
-      return;
+      try {
+        await registrar.execute(dto);
+        console.log(`✅ Usuario creado: ${dto.email} (${dto.rol})`);
+      } catch (error) {
+        if (!(error instanceof EmailYaRegistradoException)) throw error;
+        console.log(`⏭️  Ya existe: ${dto.email}`);
+      }
     }
 
-    // Datos de prueba
-    const usuariosPrueba = [
-      {
-        email: 'boxeador@example.com',
-        nombre: 'Juan García',
-        apellido: 'López',
-        rol: 'BOXEADOR',
-        sexo: 'MASCULINO',
-        fechaNacimiento: new Date('1995-05-15'),
-        password: 'password123',
-      },
-      {
-        email: 'entrenador@example.com',
-        nombre: 'Carlos',
-        apellido: 'Martínez',
-        rol: 'ENTRENADOR',
-        sexo: 'MASCULINO',
-        fechaNacimiento: new Date('1985-03-20'),
-        password: 'password123',
-      },
-      {
-        email: 'boxeadora@example.com',
-        nombre: 'María',
-        apellido: 'González',
-        rol: 'BOXEADOR',
-        sexo: 'FEMENINO',
-        fechaNacimiento: new Date('1998-08-10'),
-        password: 'password123',
-      },
-    ];
-
-    // Insertar usuarios
-    for (const usuario of usuariosPrueba) {
-      const hashedPassword = await bcrypt.hash(usuario.password, 10);
-
-      await dataSource.query(
-        `INSERT INTO usuarios (email, nombre, apellido, rol, sexo, fecha_nacimiento, password, fecha_creacion, fecha_actualizacion)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, NOW(), NOW())`,
-        [
-          usuario.email,
-          usuario.nombre,
-          usuario.apellido,
-          usuario.rol,
-          usuario.sexo,
-          usuario.fechaNacimiento,
-          hashedPassword,
-        ]
-      );
-
-      console.log(`✅ Usuario creado: ${usuario.email} (${usuario.rol})`);
-    }
-
-    console.log('✅ Seed completado exitosamente');
-  } catch (error) {
-    console.error('❌ Error durante seed:', error);
-    process.exit(1);
+    console.log('✅ Seed completado');
   } finally {
     await app.close();
   }
 }
 
-bootstrap();
+bootstrap().catch((error: unknown) => {
+  console.error('❌ Error durante seed:', error instanceof Error ? error.message : error);
+  process.exitCode = 1;
+});

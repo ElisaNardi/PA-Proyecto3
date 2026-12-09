@@ -4,6 +4,7 @@ import { ForbiddenException, Inject, Injectable} from '@nestjs/common';
 import {type IUnitOfWork, UNIT_OF_WORK_TOKEN } from '../../../../shared/application/unit-of-work';
 import { Rol } from '../../../../shared/domain/enums';
 import {BoxeadorFinder} from '../../../usuarios/application/services';
+import { AdvertenciasLesionesMapper } from '../mappers/advertencias-lesiones.mapper';
 import { LesionesFacade} from '../../../lesiones/application/facades';
 import { EstadoLesion} from '../../../lesiones/domain/enums';
 import {type IEntrenamientosRepository, ENTRENAMIENTOS_REPOSITORY_TOKEN} from '../../domain/ports/entrenamientos-repository.port';
@@ -78,14 +79,9 @@ export class AsignarEntrenamientoUseCase {
                 EntrenamientosFactory.crear(input);
             const entrenamientoGuardado =
                 await this.repo.save(entrenamiento);
+            // Una advertencia por zona con lesión activa.
             const advertencias: AdvertenciaLesionResponse[] =
-                lesiones.map(lesion => ({
-                    tipo: 'LESION_ACTIVA',
-                    lesionId: lesion.idLesion,
-                    zona: lesion.zona,
-                    mensaje:
-                        `El boxeador tiene una lesión activa en ${lesion.zona.toLowerCase()}.`
-                }));
+                AdvertenciasLesionesMapper.desdeLesionesActivas(lesiones);
             return EntrenamientosResponseMapper.toResponse(
                 entrenamientoGuardado,
                 advertencias

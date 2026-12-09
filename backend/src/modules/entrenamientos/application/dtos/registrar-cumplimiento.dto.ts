@@ -1,4 +1,9 @@
-import {Equals,IsOptional,IsInt, IsNumber, Min, Max} from 'class-validator';
+import { Equals, IsOptional } from 'class-validator';
+
+import { RangoDecimal } from '../../../../shared/application/validation';
+import { RANGOS_EJERCICIO } from '../../domain/constants';
+
+const { pesoRealizado, repeticionesRealizadas, segundosRealizados } = RANGOS_EJERCICIO;
 
 // Datos reales registrados por el boxeador.
 export class RegistrarCumplimientoDto {
@@ -10,21 +15,17 @@ export class RegistrarCumplimientoDto {
 
     // Peso realmente utilizado: admite cero.
     @IsOptional()
-    @IsNumber({ maxDecimalPlaces: 2 })
-    @Min(0)
-    @Max(999.99)
+    @RangoDecimal(pesoRealizado.min, pesoRealizado.max, { nombre: 'El peso realizado', unidad: 'kg' })
     pesoRealizado?: number | null;
 
     // Repeticiones efectivamente realizadas.
     @IsOptional()
-    @IsInt()
-    @Min(0)
+    @RangoDecimal(repeticionesRealizadas.min, repeticionesRealizadas.max, { nombre: 'La cantidad de repeticiones realizadas', decimales: 0 })
     repeticionesRealizadas?: number | null;
 
     // Segundos efectivamente realizados.
     @IsOptional()
-    @IsInt()
-    @Min(0)
+    @RangoDecimal(segundosRealizados.min, segundosRealizados.max, { nombre: 'La cantidad de segundos realizados', unidad: 'segundos', decimales: 0 })
     segundosRealizados?: number | null;
 }
 
