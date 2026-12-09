@@ -1,4 +1,5 @@
-import { IsString, IsNotEmpty, IsOptional, IsEnum, IsDateString, IsArray, ArrayMaxSize, ValidateNested, MaxLength, Matches } from 'class-validator';
+import { IsString, IsNotEmpty, IsOptional, IsEnum, IsArray, ArrayMaxSize, ValidateNested, MaxLength } from 'class-validator';
+import { FechaEstricta } from '../../../../shared/application/validation';
 import { Type } from 'class-transformer';
 import { TipoEntrenamiento } from '../../domain/enums';
 import { CrearObjetivoDto } from './crear-objetivo.dto';
@@ -49,18 +50,15 @@ export class AsignarEntrenamientoDto {
     @IsEnum(TipoEntrenamiento)
     tipoEntrenamiento!: TipoEntrenamiento;
 
-    @IsDateString({ strict: true })
-    @Matches(/^\d{4}-\d{2}-\d{2}$/)
+    @FechaEstricta()
     fechaInicio!: string;
 
     @IsOptional()
-    @IsDateString({ strict: true })
-    @Matches(/^\d{4}-\d{2}-\d{2}$/)
+    @FechaEstricta()
     fechaFin?: string | null;
 
     @IsOptional()
-    @IsDateString({ strict: true })
-    @Matches(/^\d{4}-\d{2}-\d{2}$/)
+    @FechaEstricta()
     fechaPelea?: string | null;
 
     @IsArray()

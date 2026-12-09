@@ -1,4 +1,4 @@
-import { inicioDeHoy, inicioDelDiaSiguiente, ZONA_HORARIA_POR_DEFECTO } from "../../../../shared/domain/sevices/dia-calendario";
+import { inicioDeHoy, inicioDelDiaSiguiente, ZONA_HORARIA_POR_DEFECTO } from "../../../../shared/domain/services/dia-calendario";
 
 import { EstadoLesion } from "../enums";
 import { CrearLesionInput, ReconstruirLesionInput } from "../inputs";

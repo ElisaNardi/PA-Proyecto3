@@ -1,4 +1,4 @@
-import { inicioDelDiaSiguiente, ZONA_HORARIA_POR_DEFECTO } from '../../../../shared/domain/sevices/dia-calendario';
+import { inicioDelDiaSiguiente, ZONA_HORARIA_POR_DEFECTO } from '../../../../shared/domain/services/dia-calendario';
 import { RegistroConsumo } from '../entities';
 import { FechaConsumoFuturaException } from '../exceptions';
 import { CantidadNutricional } from '../value-objects';

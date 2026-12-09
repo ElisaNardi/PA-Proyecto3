@@ -2,7 +2,7 @@ import { Global, Module } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 
 import { ZONA_HORARIA_TOKEN } from '../../application/config';
-import { ZONA_HORARIA_POR_DEFECTO } from '../../domain/sevices/dia-calendario';
+import { ZONA_HORARIA_POR_DEFECTO } from '../../domain/services/dia-calendario';
 
 @Global()
 @Module({

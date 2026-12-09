@@ -1,7 +1,7 @@
 import { ForbiddenException, Inject, Injectable } from '@nestjs/common';
 
 import { ZONA_HORARIA_TOKEN } from '../../../../shared/application/config';
-import { hoyEnZona } from '../../../../shared/domain/sevices/dia-calendario';
+import { hoyEnZona } from '../../../../shared/domain/services/dia-calendario';
 import { Rol } from '../../../../shared/domain/enums';
 import {
     BOXEADOR_ACCESS_QUERY_TOKEN,

@@ -1,10 +1,13 @@
+import { RANGO_PESO_CORPORAL } from '../../../../shared/domain/constants';
+
 // IMPORTANTE: estos rangos deben mantenerse sincronizados con los del frontend:
 //   frontend/src/features/mediciones/utils/rangos-medicion.ts
+// (el del peso corporal vive en shared/domain/constants/rango-peso-corporal.ts)
 // Rangos admitidos por medida física. Todos caben en numeric(5,2) (máximo 999.99).
 export interface RangoMedida { min: number; max: number; unidad: string }
 
 export const RANGOS_MEDICION = {
-  peso: { min: 30, max: 250, unidad: 'kg' },
+  peso: RANGO_PESO_CORPORAL,
   altura: { min: 100, max: 250, unidad: 'cm' },
   porcentajeGrasa: { min: 0, max: 100, unidad: '%' },
   envergadura: { min: 100, max: 250, unidad: 'cm' },

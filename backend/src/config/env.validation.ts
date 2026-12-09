@@ -1,4 +1,4 @@
-import { esZonaHorariaValida, ZONA_HORARIA_POR_DEFECTO } from '../shared/domain/sevices/dia-calendario';
+import { esZonaHorariaValida, ZONA_HORARIA_POR_DEFECTO } from '../shared/domain/services/dia-calendario';
 
 const JWT_SECRET_LARGO_MINIMO = 32;
 

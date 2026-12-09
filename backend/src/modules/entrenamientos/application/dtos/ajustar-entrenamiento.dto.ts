@@ -1,4 +1,5 @@
-import {IsOptional,IsEnum, IsDateString,ValidateIf,Matches} from 'class-validator';
+import {IsOptional,IsEnum, ValidateIf} from 'class-validator';
+import { FechaEstricta } from '../../../../shared/application/validation';
 import { TipoEntrenamiento } from '../../domain/enums';
 
 // Datos modificables de la planificación general.
@@ -13,19 +14,16 @@ export class AjustarEntrenamientoDto {
 
     // La fecha de inicio no puede eliminarse.
     @ValidateIf((_objeto, valor) => valor !== undefined)
-    @IsDateString({ strict: true })
-    @Matches(/^\d{4}-\d{2}-\d{2}$/)
+    @FechaEstricta()
     fechaInicio?: string;
 
     // La fecha de fin puede modificarse o establecerse en null.
     @IsOptional()
-    @IsDateString({ strict: true })
-    @Matches(/^\d{4}-\d{2}-\d{2}$/)
+    @FechaEstricta()
     fechaFin?: string | null;
 
     // El dominio comprobará si esta fecha es obligatoria.
     @IsOptional()
-    @IsDateString({ strict: true })
-    @Matches(/^\d{4}-\d{2}-\d{2}$/)
+    @FechaEstricta()
     fechaPelea?: string | null;
 }

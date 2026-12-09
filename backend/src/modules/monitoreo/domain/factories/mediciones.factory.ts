@@ -2,7 +2,7 @@ import { CreateMedicionFisicaInput } from '../inputs/create-medicion-fisica.inpu
 import { MedicionFisica } from '../entities/medicion-fisica.entity';
 import { Medida } from '../../../../shared/domain/value-objects';
 import { Perimetros } from '../value-objects/perimetros.vo';
-import { categoriaPesoPara } from '../../../../shared/domain/sevices/categoria-peso.calculator';
+import { categoriaPesoPara } from '../../../../shared/domain/services/categoria-peso.calculator';
 import { FechaMedicionFuturaException } from '../exceptions';
 import { CategoriaPeso } from '../../../../shared/domain/enums';
 
