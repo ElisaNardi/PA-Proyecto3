@@ -3,3 +3,4 @@ export { ListaLesiones } from './components/ListaLesiones';
 export { AdvertenciaLesionesActivas } from './components/AdvertenciaLesionesActivas';
 export { useLesionesActivas } from './hooks/useLesiones';
 export type { LesionResponse } from './api/lesiones.api';
+export { agruparLesionesPorZona } from './utils/agrupar-lesiones';

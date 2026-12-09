@@ -2,6 +2,9 @@ import { useState } from 'react';
 
 import { Button } from '../../../shared/ui';
 import type { EjercicioDetalle } from '../types/entrenamiento.types';
+import { LONGITUDES_ENTRENAMIENTO, MAXIMOS_ARREGLOS, RANGOS_EJERCICIO } from '../utils/limites-entrenamiento';
+
+const { series, repeticiones, duracionSegundos, peso } = RANGOS_EJERCICIO;
 
 interface Fila {
   clave: string;
@@ -18,14 +21,14 @@ function CamposEjercicio({ prefijo, anterior }: {
     <>
       <label className="field">Nombre
         <input name={`${prefijo}.nombre`} defaultValue={anterior?.nombre}
-          required maxLength={100} pattern=".*\S.*" />
+          required maxLength={LONGITUDES_ENTRENAMIENTO.nombreEjercicio} pattern=".*\S.*" />
       </label>
       <label className="field">Descripción
         <input name={`${prefijo}.descripcion`} defaultValue={anterior?.descripcion}
-          required maxLength={255} pattern=".*\S.*" />
+          required maxLength={LONGITUDES_ENTRENAMIENTO.descripcionEjercicio} pattern=".*\S.*" />
       </label>
       <label className="field">Series
-        <input name={`${prefijo}.series`} type="number" min="1" step="1"
+        <input name={`${prefijo}.series`} type="number" min={series.min} max={series.max} step="1"
           defaultValue={anterior?.series ?? 1} required />
       </label>
       <label className="field">Cómo se mide
@@ -40,11 +43,12 @@ function CamposEjercicio({ prefijo, anterior }: {
       </label>
       <label className="field">{porTiempo ? 'Segundos por serie' : 'Repeticiones por serie'}
         <input key={String(porTiempo)} name={`${prefijo}.cantidad`} type="number"
-          min="1" step="1" required
+          min={porTiempo ? duracionSegundos.min : repeticiones.min}
+          max={porTiempo ? duracionSegundos.max : repeticiones.max} step="1" required
           defaultValue={(porTiempo ? anterior?.duracionSegundos : anterior?.repeticiones) ?? ''} />
       </label>
       <label className="field">Peso planificado en kg (opcional)
-        <input name={`${prefijo}.peso`} type="number" min="0.01" max="999.99"
+        <input name={`${prefijo}.peso`} type="number" min={peso.min} max={peso.max}
           step="0.01" defaultValue={anterior?.peso ?? ''} />
       </label>
     </>
@@ -79,7 +83,7 @@ export function EditorRutina({ grupo, iniciales = [] }: {
           </fieldset>
         );
       })}
-      <Button variant="secondary" size="sm"
+      <Button variant="secondary" size="sm" disabled={filas.length >= MAXIMOS_ARREGLOS.ejerciciosPorRutina}
         onClick={() => setFilas(actuales => [...actuales, { clave: crypto.randomUUID() }])}>
         Agregar ejercicio
       </Button>
@@ -104,7 +108,7 @@ export function EditorVariasRutinas() {
           </Button>
         </fieldset>
       ))}
-      <Button variant="secondary"
+      <Button variant="secondary" disabled={grupos.length >= MAXIMOS_ARREGLOS.rutinas}
         onClick={() => setGrupos(actuales => [...actuales, crypto.randomUUID()])}>
         Agregar otra rutina
       </Button>

@@ -5,27 +5,31 @@ import {
   modificarRutina, registrarResultado,
 } from '../api/entrenamientos.api';
 import { FormularioAccion } from './FormularioAccion';
-import { numeroOpcional } from './FormularioAccion.utils';
+import { exigirValido, numeroOpcional } from './FormularioAccion.utils';
 import { EditorRutina } from './EditorRutinas';
 import { leerEjercicios } from './EditorRutinas.utils';
 import { useAvisoLesiones } from './PlanificacionForm.utils';
+import { LONGITUDES_ENTRENAMIENTO, RANGO_PESO_OBJETIVO, RANGOS_EJERCICIO } from '../utils/limites-entrenamiento';
+import { validarEjercicios, validarObjetivo, validarResultado } from '../utils/validaciones-entrenamiento';
 
 // HU-02. El mismo formulario sirve para crear o editar un objetivo.
 export function ObjetivoForm({ planId, objetivo }: { planId: number; objetivo?: Objetivo }) {
   return (
     <FormularioAccion
       titulo={objetivo ? 'Editar objetivo' : 'Agregar objetivo'}
-      enviar={datos => guardarObjetivo(planId, {
-        descripcion: String(datos.get('descripcion')).trim(),
-        pesoObjetivo: numeroOpcional(datos, 'peso'),
-      }, objetivo?.idObjetivo)}
+      enviar={datos => {
+        const descripcion = String(datos.get('descripcion')).trim();
+        const pesoObjetivo = numeroOpcional(datos, 'peso');
+        exigirValido(validarObjetivo(descripcion, pesoObjetivo));
+        return guardarObjetivo(planId, { descripcion, pesoObjetivo }, objetivo?.idObjetivo);
+      }}
     >
       <label className="field">Descripción de la meta
         <input name="descripcion" defaultValue={objetivo?.descripcion}
-          maxLength={255} required pattern=".*\S.*" />
+          maxLength={LONGITUDES_ENTRENAMIENTO.descripcionObjetivo} required pattern=".*\S.*" />
       </label>
       <label className="field">Peso objetivo en kg (opcional)
-        <input name="peso" type="number" min="0.01" max="999.99" step="0.01"
+        <input name="peso" type="number" min={RANGO_PESO_OBJETIVO.min} max={RANGO_PESO_OBJETIVO.max} step="0.01"
           defaultValue={objetivo?.pesoObjetivo ?? ''} />
       </label>
     </FormularioAccion>
@@ -42,19 +46,24 @@ export function ResultadoForm({ rutinaId, ejercicio }: {
   return (
     <FormularioAccion
       titulo="Registrar resultado"
-      enviar={datos => registrarResultado(rutinaId, ejercicio.idEjercicio, {
-        pesoRealizado: numeroOpcional(datos, 'peso'),
-        segundosRealizados: porTiempo ? numeroOpcional(datos, 'cantidad') : null,
-        repeticionesRealizadas: porTiempo ? null : numeroOpcional(datos, 'cantidad'),
-      })}
+      enviar={datos => {
+        const resultado = {
+          pesoRealizado: numeroOpcional(datos, 'peso'),
+          segundosRealizados: porTiempo ? numeroOpcional(datos, 'cantidad') : null,
+          repeticionesRealizadas: porTiempo ? null : numeroOpcional(datos, 'cantidad'),
+        };
+        exigirValido(validarResultado(resultado));
+        return registrarResultado(rutinaId, ejercicio.idEjercicio, resultado);
+      }}
     >
       <label className="field">
         {porTiempo ? 'Segundos realizados' : 'Repeticiones realizadas'}
-        <input name="cantidad" type="number" min="0" step="1"
+        <input name="cantidad" type="number" min="0"
+          max={porTiempo ? RANGOS_EJERCICIO.segundosRealizados.max : RANGOS_EJERCICIO.repeticionesRealizadas.max} step="1"
           defaultValue={(porTiempo ? ejercicio.segundosRealizados : ejercicio.repeticionesRealizadas) ?? ''} />
       </label>
       <label className="field">Peso realizado en kg (opcional)
-        <input name="peso" type="number" min="0" max="999.99" step="0.01"
+        <input name="peso" type="number" min={RANGOS_EJERCICIO.pesoRealizado.min} max={RANGOS_EJERCICIO.pesoRealizado.max} step="0.01"
           defaultValue={ejercicio.pesoRealizado ?? ''} />
       </label>
     </FormularioAccion>
@@ -76,7 +85,11 @@ export function AgregarRutinaForm({ planId, boxeadorId }: { planId: number; boxe
   return (
     <Card>
       <FormularioAccion titulo="Agregar rutina" {...advertencia}
-        enviar={datos => agregarRutina(planId, leerEjercicios(datos, 'nueva').map(f => f.ejercicio))}>
+        enviar={datos => {
+          const ejercicios = leerEjercicios(datos, 'nueva').map(f => f.ejercicio);
+          exigirValido(validarEjercicios(ejercicios));
+          return agregarRutina(planId, ejercicios);
+        }}>
         <EditorRutina grupo="nueva" />
       </FormularioAccion>
     </Card>
@@ -105,6 +118,8 @@ export function EditarRutinaForm({ rutina, boxeadorId, ultima }: {
         ? [{ idEjercicio: id, ...ejercicio }]
         : [];
     });
+
+    exigirValido(validarEjercicios(filas.map(f => f.ejercicio)));
 
     const nuevos = filas.filter(f => f.id === null).map(f => f.ejercicio);
     const bajas = rutina.ejercicios

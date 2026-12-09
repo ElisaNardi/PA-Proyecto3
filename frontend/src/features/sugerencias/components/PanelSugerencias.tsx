@@ -2,17 +2,18 @@ import { useId, useState, type FormEvent } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { getApiErrorMessage } from '../../../core/api';
 import { EstadoSugerencia } from '../../../core/types';
-import { Button, Card, Cargando, Empty, ErrorFormulario, Field, Tag } from '../../../shared/ui';
-import { formatearFecha } from '../../../shared/utils';
+import { Button, Card, Cargando, Empty, ErrorFormulario, Field, Tag, useErrorFormulario } from '../../../shared/ui';
+import { formatearFecha, validarTexto } from '../../../shared/utils';
 import { enviarSugerencia, listarSugerencias, resolverSugerencia } from '../api/sugerencias.api';
 import type { Resolucion } from '../api/sugerencias.api';
+import { LIMITES_SUGERENCIA } from '../utils/limites-sugerencia';
 
 const etiquetas = {
   [EstadoSugerencia.PENDIENTE]: 'Pendiente',
   [EstadoSugerencia.TOMADA_EN_CUENTA]: 'Tomada en cuenta',
   [EstadoSugerencia.NO_TOMADA_EN_CUENTA]: 'No tomada en cuenta',
 };
-const maximo = 255;
+const maximo = LIMITES_SUGERENCIA.textoMaxLength;
 const decisiones: readonly Resolucion[] = [
   EstadoSugerencia.TOMADA_EN_CUENTA,
   EstadoSugerencia.NO_TOMADA_EN_CUENTA,
@@ -21,6 +22,7 @@ const decisiones: readonly Resolucion[] = [
 export function PanelSugerencias({ usuarioId, entrenador }: { usuarioId: number; entrenador: boolean }) {
   const [texto, setTexto] = useState('');
   const [mensaje, setMensaje] = useState('');
+  const { errorLocal, disparador, fijarError } = useErrorFormulario();
   const [filtro, setFiltro] = useState<EstadoSugerencia | ''>('');
   const textoId = useId();
   const filtroId = useId();
@@ -46,7 +48,13 @@ export function PanelSugerencias({ usuarioId, entrenador }: { usuarioId: number;
   function enviar(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault();
     const mensaje = texto.trim();
-    if (mensaje && !envio.isPending) {
+    const invalido = validarTexto(mensaje, 'La sugerencia', maximo);
+    fijarError(invalido);
+    if (invalido) {
+      setMensaje('');
+      return;
+    }
+    if (!envio.isPending) {
       setMensaje('');
       envio.mutate(mensaje);
     }
@@ -62,7 +70,7 @@ export function PanelSugerencias({ usuarioId, entrenador }: { usuarioId: number;
     <>
       {!entrenador && (
         <Card>
-          <form onSubmit={enviar}>
+          <form noValidate onSubmit={enviar}>
             <Field label="¿Qué te gustaría trabajar o cómo te sentís?" htmlFor={textoId}>
               <textarea id={textoId} rows={3} required maxLength={maximo}
                 value={texto} onChange={e => setTexto(e.target.value)} />
@@ -73,7 +81,7 @@ export function PanelSugerencias({ usuarioId, entrenador }: { usuarioId: number;
                 {envio.isPending ? 'Enviando…' : 'Enviar sugerencia'}
               </Button>
             </div>
-            {envio.isError && <ErrorFormulario mensaje={getApiErrorMessage(envio.error)} />}
+            <ErrorFormulario disparador={disparador} mensaje={errorLocal ?? (envio.isError ? getApiErrorMessage(envio.error) : null)} />
           </form>
         </Card>
       )}

@@ -36,3 +36,10 @@ export function mananaISO(): string {
   // Se construye con año/mes/día locales (+1): suma de calendario, robusta ante cambios de horario de verano.
   return aISOLocal(new Date(ahora.getFullYear(), ahora.getMonth(), ahora.getDate() + 1));
 }
+
+/** Suma años de calendario a una fecha 'YYYY-MM-DD' (sin pasar por UTC). */
+export function sumarAniosISO(iso: string, anios: number): string {
+  const [anio, mes, dia] = iso.split('-').map(Number);
+  const resultado = new Date(anio + anios, mes - 1, dia);
+  return `${resultado.getFullYear()}-${String(resultado.getMonth() + 1).padStart(2, '0')}-${String(resultado.getDate()).padStart(2, '0')}`;
+}

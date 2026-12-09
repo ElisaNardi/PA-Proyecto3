@@ -1,17 +1,20 @@
 import { useState } from 'react';
-import { Field, Button, Card, ErrorFormulario } from '../../../shared/ui';
+import { Field, Button, Card, ErrorFormulario, useErrorFormulario } from '../../../shared/ui';
 import type { CrearMedicionDTO, MedicionFisica } from '../types';
 import { RANGOS_MEDICION } from '../utils/rangos-medicion';
+import { primerError, validarRango, validarRangoOpcional, type Rango } from '../../../shared/utils/validacion';
 import { useCrearMedicion } from '../hooks/useMediciones';
 import { getApiErrorMessage } from '../../../core/api/errores';
 
 interface MedicionFormProps {
   onSuccess?: () => void;
+  /** Botón "Cancelar" bajo el formulario; no se muestra una vez guardada la medición. */
+  onCancelar?: () => void;
 }
 
-export function MedicionForm({ onSuccess }: MedicionFormProps) {
+export function MedicionForm({ onSuccess, onCancelar }: MedicionFormProps) {
   const crearMedicion = useCrearMedicion();
-  const [error, setError] = useState<string | null>(null);
+  const { errorLocal: error, disparador, fijarError: setError } = useErrorFormulario();
   const [guardada, setGuardada] = useState<MedicionFisica | null>(null);
   const [form, setForm] = useState({
     peso: '',
@@ -55,6 +58,20 @@ export function MedicionForm({ onSuccess }: MedicionFormProps) {
     // Validaciones básicas
     if (!form.peso || !form.altura) {
       setError('El peso y la altura son obligatorios');
+      return;
+    }
+
+    // Mismos rangos y mensajes que el backend (el usuario puede escribir a mano fuera de los límites del input).
+    const opcional = (texto: string, rango: Rango, nombre: string) => validarRangoOpcional(texto, rango, nombre);
+    const invalido = primerError(
+      validarRango(parseFloat(form.peso), RANGOS_MEDICION.peso, 'El peso'),
+      validarRango(parseFloat(form.altura), RANGOS_MEDICION.altura, 'La altura'),
+      opcional(form.porcentajeGrasa, RANGOS_MEDICION.porcentajeGrasa, 'El porcentaje de grasa'),
+      opcional(form.envergadura, RANGOS_MEDICION.envergadura, 'La envergadura'),
+      ...Object.entries(form.perimetros).map(([parte, valor]) => opcional(valor, RANGOS_MEDICION.perimetro, `El perímetro de ${parte}`)),
+    );
+    if (invalido) {
+      setError(invalido);
       return;
     }
 
@@ -112,11 +129,12 @@ export function MedicionForm({ onSuccess }: MedicionFormProps) {
   }
 
   return (
+    <>
     <Card>
-      <form onSubmit={handleSubmit} className="form">
+      <form noValidate onSubmit={handleSubmit} className="form">
         <h3>Registrar nueva medición</h3>
 
-        <ErrorFormulario mensaje={error} />
+        <ErrorFormulario mensaje={error} disparador={disparador} />
 
         <Field label="Peso (kg)" htmlFor="peso" error={!form.peso ? 'Requerido' : undefined}>
           <input
@@ -267,5 +285,13 @@ export function MedicionForm({ onSuccess }: MedicionFormProps) {
         </Button>
       </form>
     </Card>
+    {onCancelar && (
+      <div className="actions">
+        <Button variant="secondary" onClick={onCancelar}>
+          Cancelar
+        </Button>
+      </div>
+    )}
+    </>
   );
 }

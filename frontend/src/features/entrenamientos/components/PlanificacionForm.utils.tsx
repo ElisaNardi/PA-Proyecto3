@@ -1,6 +1,6 @@
 import { Button } from '../../../shared/ui';
 import { etiquetaEnum } from '../../../shared/utils';
-import { useLesionesActivas } from '../../lesiones/hooks/useLesiones';
+import { agruparLesionesPorZona, useLesionesActivas } from '../../lesiones';
 
 // Se comparte entre la asignación y todos los ajustes del entrenador.
 export function useAvisoLesiones(boxeadorId: number) {
@@ -21,8 +21,10 @@ export function useAvisoLesiones(boxeadorId: number) {
       <div className="warn-box" role="status">
         <div>
           <b>Lesiones activas</b>
-          <ul>{consulta.data.map(l => (
-            <li key={l.idLesion}>{l.zona} · {etiquetaEnum(l.gravedad)}</li>
+          <ul>{agruparLesionesPorZona(consulta.data).map(g => (
+            <li key={g.zona.toLowerCase()}>
+              {g.zona} · {g.cantidad === 1 ? etiquetaEnum(g.gravedad) : `${g.cantidad} lesiones activas`}
+            </li>
           ))}</ul>
           Podés confirmar la planificación teniendo en cuenta estas lesiones.
         </div>

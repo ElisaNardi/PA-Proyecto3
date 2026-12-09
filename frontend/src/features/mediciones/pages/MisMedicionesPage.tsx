@@ -1,11 +1,12 @@
 import { useState } from 'react';
-import { Button, IconPlus, ViewHeader } from '../../../shared/ui';
+import { getApiErrorMessage } from '../../../core/api';
+import { Button, ErrorCarga, IconPlus, ViewHeader } from '../../../shared/ui';
 import { MedicionForm, MedicionesHistorial, IndicadorProgreso } from '../components';
 import { useMediciones } from '../hooks/useMediciones';
 import { obtenerUltimas } from '../utils/medicion.utils';
 
 export default function MisMedicionesPage() {
-  const { data: mediciones, isLoading, error } = useMediciones();
+  const { data: mediciones, isLoading, isError, error, refetch, isFetching } = useMediciones();
   const [mostrarFormulario, setMostrarFormulario] = useState(false);
 
   const ultimas = mediciones ? obtenerUltimas(mediciones, 2) : [];
@@ -19,11 +20,13 @@ export default function MisMedicionesPage() {
         subtitulo="Peso y altura son obligatorios, el resto es opcional." 
       />
 
-      {/* Indicador de progreso */}
-      <IndicadorProgreso 
-        medicionActual={medicionActual}
-        medicionAnterior={medicionAnterior}
-      />
+      {/* Indicador de progreso: solo con datos. Sin mediciones, carga o error se muestra un único estado (el del histórico). */}
+      {!isError && !isLoading && medicionActual && (
+        <IndicadorProgreso
+          medicionActual={medicionActual}
+          medicionAnterior={medicionAnterior}
+        />
+      )}
 
       {/* Sección de formulario */}
       <div className="mediciones-section">
@@ -37,14 +40,10 @@ export default function MisMedicionesPage() {
         
         {mostrarFormulario && (
           <>
-            <MedicionForm 
+            <MedicionForm
               onSuccess={() => setMostrarFormulario(false)}
+              onCancelar={() => setMostrarFormulario(false)}
             />
-            <div className="actions">
-              <Button variant="secondary" onClick={() => setMostrarFormulario(false)}>
-                Cancelar
-              </Button>
-            </div>
           </>
         )}
       </div>
@@ -52,14 +51,18 @@ export default function MisMedicionesPage() {
       {/* Histórico de mediciones */}
       <div className="mediciones-section">
         <h2>Histórico de Mediciones</h2>
-        <MedicionesHistorial 
-          mediciones={mediciones}
-          isLoading={isLoading}
-        />
-        {error && (
-          <div className="error-message">
-            Error al cargar mediciones: {error instanceof Error ? error.message : 'Desconocido'}
-          </div>
+        {isError ? (
+          <ErrorCarga
+            titulo="No se pudieron cargar las mediciones"
+            mensaje={getApiErrorMessage(error)}
+            onReintentar={() => void refetch()}
+            reintentando={isFetching}
+          />
+        ) : (
+          <MedicionesHistorial
+            mediciones={mediciones}
+            isLoading={isLoading}
+          />
         )}
       </div>
     </>

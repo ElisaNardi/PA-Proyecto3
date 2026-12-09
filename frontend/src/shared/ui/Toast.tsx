@@ -31,7 +31,8 @@ export function ToastProvider({ children }: { children: ReactNode }) {
 
   const mostrar = useCallback((mensaje: string, tipo: ToastTipo = 'info') => {
     const id = ++siguienteId.current;
-    setToasts((actuales) => [...actuales, { id, mensaje, tipo }]);
+    // Un mismo mensaje no se apila mientras siga visible (el nuevo reemplaza al anterior).
+    setToasts((actuales) => [...actuales.filter((t) => !(t.mensaje === mensaje && t.tipo === tipo)), { id, mensaje, tipo }]);
     const timer = setTimeout(() => {
       timers.current.delete(timer);
       setToasts((actuales) => actuales.filter((t) => t.id !== id));
@@ -44,7 +45,8 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   return (
     <ToastContext.Provider value={valor}>
       {children}
-      <div className="toast-wrap" role="status" aria-live="polite">
+      {/* La región viva anuncia cada aviso una sola vez; los toasts no repiten el rol. */}
+      <div className="toast-wrap" aria-live="polite">
         {toasts.map((t) => (
           <Toast key={t.id} mensaje={t.mensaje} tipo={t.tipo} />
         ))}
