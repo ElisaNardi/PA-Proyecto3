@@ -5,8 +5,10 @@ import { Sexo } from "../enums";
 import { Email } from "../value-objects";
 
 import { Usuario } from "./usuario.entity";
+import { Not } from "typeorm/browser/find-options/operator/Not.js";
 
 export class Boxeador extends Usuario {
+    repo: any;
     constructor(
         id: number | null,
         nombre: string,
@@ -15,7 +17,7 @@ export class Boxeador extends Usuario {
         private readonly entrenadorId: number | null,
         private readonly pesoInicial: Medida | null,
         private readonly alturaInicial: Medida | null,
-        private readonly sexo: Sexo,
+        private sexo: Sexo,
         private categoria: CategoriaPeso | null
     ) {
         super(id, nombre, email, passwordHash, Rol.BOXEADOR);
@@ -37,7 +39,17 @@ export class Boxeador extends Usuario {
         return this.sexo;
     }
 
+    public actualizarSexo(sexo: Sexo): void {
+        this.sexo = sexo;
+    }
+
     public getCategoria(): CategoriaPeso | null {
         return this.categoria;
+    }
+    async existeEmailEnOtraCuenta(email: string, idActual: string): Promise<boolean> {
+        const count = await this.repo.count({
+            where: { email, id: Not(idActual) },
+        });
+        return count > 0;
     }
 }

@@ -34,6 +34,7 @@ export const router = createBrowserRouter([
             element: <AppShell />,
             children: [
               { index: true, element: <Navigate to="entrenamiento" replace /> },
+              { path: 'perfil', lazy: pagina(() => import('../features/vinculos/pages/MiPerfilPage')) },
               { path: 'entrenamiento', lazy: pagina(() => import('../features/entrenamientos/pages/MiEntrenamientoPage')) },
               { path: 'lesiones', lazy: pagina(() => import('../features/lesiones/pages/MisLesionesPage')) },
               { path: 'mediciones', lazy: pagina(() => import('../features/mediciones/pages/MisMedicionesPage')) },
@@ -52,6 +53,7 @@ export const router = createBrowserRouter([
             element: <AppShell />,
             children: [
               { index: true, element: <Navigate to="boxeadores" replace /> },
+              { path: 'perfil', lazy: pagina(() => import('../features/vinculos/pages/MiPerfilPage')) },
               { path: 'boxeadores', lazy: pagina(() => import('../features/vinculos/pages/MisBoxeadoresPage')) },
               { path: 'boxeadores/:idBoxeador', lazy: pagina(() => import('../features/vinculos/pages/PerfilBoxeadorPage')) },
               { path: 'sugerencias', lazy: pagina(() => import('../features/sugerencias/pages/SugerenciasRecibidasPage')) },
