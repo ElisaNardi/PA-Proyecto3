@@ -1,5 +1,5 @@
 import { api } from '../../../core/api';
-import type { CategoriaPeso, Sexo } from '../../../core/types';
+import type { CategoriaPeso, Rol, Sexo } from '../../../core/types';
 
 // Tipos de backend/src/modules/usuarios/application/{dtos,responses}.
 
@@ -35,6 +35,20 @@ export interface PerfilBoxeadorResponse {
   entrenadorId: number | null;
 }
 
+export interface PerfilUsuarioResponse {
+  idUsuario: number;
+  nombre: string;
+  email: string;
+  rol: Rol;
+  sexo: Sexo | null;
+  categoria: CategoriaPeso | null;
+  pesoInicial: number | null;
+  pesoActual: number | null;
+  envergadura: number | null;
+  alturaInicial: number | null;
+  entrenadorId: number | null;
+}
+
 export async function listarBoxeadores(idEntrenador: number): Promise<BoxeadorVinculadoResponse[]> {
   const { data } = await api.get<BoxeadorVinculadoResponse[]>(`/entrenadores/${idEntrenador}/boxeadores`);
   return data;
@@ -52,3 +66,19 @@ export async function obtenerPerfilBoxeador(idBoxeador: number): Promise<PerfilB
   const { data } = await api.get<PerfilBoxeadorResponse>(`/boxeadores/${idBoxeador}`);
   return data;
 }
+
+export async function obtenerPerfilUsuario(): Promise<PerfilUsuarioResponse> {
+  const { data } = await api.get<PerfilUsuarioResponse>('/usuarios/me');
+  return data;
+}
+
+export type ActualizarPerfilPayload = {
+  nombre?: string;
+  email?: string;
+  sexo?: 'MASCULINO' | 'FEMENINO';
+};
+
+export const actualizarMiPerfil = async (payload: ActualizarPerfilPayload) => {
+  const { data } = await api.patch('/usuarios/me', payload);
+  return data;
+};
