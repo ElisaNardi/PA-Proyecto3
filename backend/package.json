@@ -23,7 +23,8 @@
     "test:debug": "node --inspect-brk --experimental-vm-modules -r tsconfig-paths/register -r ts-node/register node_modules/.bin/jest --runInBand",
     "test:e2e": "node --experimental-vm-modules ./node_modules/jest/bin/jest.js --config ./test/jest-e2e.json",
     "seed": "ts-node -r tsconfig-paths/register src/database/seeds/usuarios.seed.ts",
-    "db:setup": "ts-node -r tsconfig-paths/register src/database/setup.ts"
+    "db:setup": "ts-node -r tsconfig-paths/register src/database/setup.ts",
+    "db:init-schema": "node dist/src/database/init-schema.js"
   },
   "dependencies": {
     "@nestjs/common": "^12.0.1",
