@@ -30,6 +30,22 @@ export function validateEnv(config: Record<string, unknown>): Record<string, unk
     variableObligatoria(config, 'DB_USERNAME');
     variableObligatoria(config, 'DB_PASSWORD');
 
+    // Validar la configuración SSL cuando se encuentre definida.
+    const ssl = config.DB_SSL;
+    if (
+        ssl !== undefined &&
+        ssl !== 'true' &&
+        ssl !== 'false'
+    ) {
+        throw new Error(
+            'Configuración inválida: DB_SSL debe ser true o false.'
+        );
+    }
+    // Si la conexión utiliza SSL, el certificado es obligatorio.
+    if (ssl === 'true') {
+        variableObligatoria(config, 'DB_SSL_CA');
+    }
+
     // APP_TIMEZONE es opcional: si falta o está vacía se usa la zona por defecto.
     const zona = typeof config.APP_TIMEZONE === 'string' && config.APP_TIMEZONE.trim() !== ''
         ? config.APP_TIMEZONE.trim()
