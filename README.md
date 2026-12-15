@@ -76,7 +76,7 @@ Por definición del enunciado del trabajo, el MVP **no** incluye gestión de cuo
 | Validación | class-validator / class-transformer |
 | Seguridad HTTP | helmet, CORS acotado, rate limiting en `/auth` (`@nestjs/throttler`) |
 | API | REST / JSON, prefijo `/api` |
-| Testing | Jest (unitarios), supertest + Testcontainers (integración), oxlint |
+| Testing | Jest (unitarios), supertest + Testcontainers (integración) |
 
 ---
 
@@ -476,24 +476,32 @@ Cada regla del análisis tiene un lugar concreto del código que la hace cumplir
 | N° | Regla | Dónde se aplica |
 |---|---|---|
 | 1 | Toda medición pertenece a un boxeador existente. | El `boxeadorId` sale del token JWT en `MedicionesController`. |
-| 2 | Una medición registra fecha y peso válido (> 0). | `MedicionesFactory.create`, `Medida.create` y el DTO (peso entre 30 y 250 kg). |
+| 2 | Una medición registra fecha, peso y altura válidos, ambos mayores que cero. | `MedicionesFactory.create`, `Medida.create` y `CrearMedicionDto`. |
 | 3, 12 | El historial se conserva y una medición no se edita: la corrección es una medición nueva. | No existe caso de uso de edición ni de baja; el repositorio solo ofrece `save` y consultas. |
 | 4 | El peso actual es el de la última medición. | `ObtenerPerfilBoxeadorUseCase` toma la última del historial. |
-| 5, 11 | Peso inicial y altura inicial no cambian. | Atributos `readonly` de `Boxeador`. |
+| 5, 11 | Cuando no existen valores iniciales establecidos, el peso y la altura inicial se obtienen de la primera medición física del boxeador. | `ObtenerPerfilBoxeadorUseCase` y atributos `readonly` de `Boxeador`. |
 | 6 | Toda referencia nutricional se vincula a un objetivo existente. | `CalcularReferenciaNutricionalUseCase` consulta `IObjetivosQuery` y lanza `ObjetivoNoEncontradoException`. |
 | 7 | Calorías y macronutrientes no pueden ser negativos. | `CantidadNutricional.crear` (`ValoresNutricionalesNegativosException`). |
 | 8 | Todo registro de consumo tiene boxeador y fecha. | `RegistrosConsumoFactory.crear`. |
-| 9 | Modificar una referencia no altera los consumos históricos. | Resolver una referencia cierra la vigencia (`cerrarVigencia`) y crea otra; los consumos son otro agregado. |
+| 9 | Modificar una referencia no altera los consumos históricos. | `ResolverReferenciaNutricionalUseCase` gestiona la vigencia de las referencias sin modificar los registros de consumo. |
 | 10 | La altura es obligatoria; grasa, perímetros y envergadura son opcionales. | `CrearMedicionDto` y `MedicionesFactory.create`. |
-| 13 | La referencia se calcula del objetivo y la última medición; el entrenador aprueba o ajusta. | `ReferenciasNutricionalesFactory.calcular` y `ResolverReferenciaNutricionalUseCase` (`APROBAR` o `AJUSTAR`). |
-| 14 | Un entrenamiento tiene al menos una rutina; una rutina, al menos un ejercicio; un ejercicio se mide por repeticiones **o** duración. | `EntrenamientosFactory` (`EntrenamientoSinRutinasException`, `RutinaSinEjerciciosException`, `EjercicioSinMedidaValidaException`). |
+| 13 | La referencia se calcula a partir del objetivo y la última medición; el entrenador puede aprobarla o ajustarla. | `ReferenciasNutricionalesFactory.calcular` y `ResolverReferenciaNutricionalUseCase` (`APROBAR` o `AJUSTAR`). |
+| 14 | Un entrenamiento tiene al menos una rutina; una rutina, al menos un ejercicio; un ejercicio se mide por repeticiones **o** duración, pero no ambas. | `EntrenamientosFactory`, `Entrenamiento`, `Rutina` y `Ejercicio` (`EntrenamientoSinRutinasException`, `RutinaSinEjerciciosException`, `EjercicioSinMedidaValidaException`). |
 | 15 | El entrenador solo opera sobre boxeadores vinculados a él. | `AccesoEntrenamientoValidator` y la validación del vínculo en los casos de uso. |
 | 16 | El cumplimiento es no negativo y coherente con cómo se mide el ejercicio. | `Ejercicio.completar` (`CumplimientoInvalidoException`, `ValorNegativoException`). |
-| 17 | Todo objetivo pertenece a un entrenamiento; el peso objetivo, si existe, es > 0. | `Objetivo.construirPeso` (`PesoObjetivoInvalidoException`). |
-| 18 | Solo el entrenador crea o modifica objetivos; el boxeador los consulta. | `@Roles(Rol.ENTRENADOR)` en las rutas de escritura. |
-| 19 | Toda lesión tiene boxeador, zona, descripción y fecha. | `RegistrarLesionDto` y `LesionesFactory.crear`. |
+| 17 | Todo objetivo pertenece a un entrenamiento; el peso objetivo, si existe, es mayor que cero. | `Entrenamiento` y `Objetivo.construirPeso` (`PesoObjetivoInvalidoException`). |
+| 18 | Solo el entrenador crea o modifica objetivos; el boxeador únicamente puede consultarlos. | `@Roles(Rol.ENTRENADOR)` en las rutas de escritura y validaciones de acceso en los casos de uso. |
+| 19 | Toda lesión tiene boxeador, zona, descripción, gravedad y fecha. | `RegistrarLesionDto` y `LesionesFactory.crear`. |
 | 20 | El email es único y válido. | VO `Email` y `EmailYaRegistradoException`. |
 | 21 | Un usuario solo accede a las funciones de su rol. | `JwtAuthGuard` + `RolesGuard` + `@Roles(...)`. |
+| 22 | Un entrenamiento no puede quedar sin rutinas como consecuencia de una modificación. | Entidad `Entrenamiento` y `EliminarRutinaUseCase` (`EntrenamientoSinRutinasException`). |
+| 23 | Una rutina no puede quedar sin ejercicios como consecuencia de una modificación. | Entidad `Rutina` y `AjustarRutinaUseCase` (`RutinaSinEjerciciosException`). |
+| 24 | Los ejercicios y rutinas que poseen cumplimiento registrado tienen restricciones de modificación y eliminación, para preservar la actividad realizada. | Entidades `Entrenamiento` y `Rutina`, `AjustarRutinaUseCase` y `EliminarRutinaUseCase`. |
+| 25 | Todo entrenamiento de tipo pre-pelea debe contar con una fecha de pelea válida. | Entidad `Entrenamiento`, `EntrenamientosFactory` y `AjustarEntrenamientoUseCase` (`FechaPeleaRequeridaException`). |
+| 26 | Toda sugerencia se crea en estado `PENDIENTE` y únicamente puede ser resuelta por el entrenador destinatario. | `SugerenciasRepository.crear`, `SugerenciasService.resolver` y validaciones de rol y pertenencia. |
+| 27 | Una sugerencia ya resuelta no puede volver a resolverse. | `SugerenciasService.resolver` y actualización condicional del estado `PENDIENTE` en `SugerenciasRepository` (`409 Conflict`). |
+| 28 | Las lesiones activas generan advertencias informativas al entrenador, pero no impiden la asignación o el ajuste del entrenamiento. | `ConsultarAdvertenciasUseCase`, `AsignarEntrenamientoUseCase` y `AjustarEntrenamientoUseCase`. |
+| 29 | Las referencias nutricionales pendientes deben ser aprobadas o ajustadas por el entrenador responsable. Una referencia ya resuelta no puede resolverse nuevamente. | `ResolverReferenciaNutricionalUseCase`, validaciones de pertenencia y actualización condicional del repositorio (`ReferenciaNutricionalYaResueltaException`). |
 
 ### 5.10 Invariantes
 
@@ -750,64 +758,82 @@ Solo lo que usa más de un módulo: `Medida`, `CategoriaPeso`, `Rol`, el calcula
 
 ## 8. Casos de uso
 
-Cada acción del negocio es **una clase** con un único método `execute()`. Los nombres son los del documento *Casos de Uso* del equipo.
+Los casos de uso pertenecen a la capa de aplicación y coordinan las acciones del negocio. Cada caso de uso se implementa mediante una clase que expone un método `execute()`, encargado de coordinar las validaciones, las entidades de dominio y los repositorios necesarios para realizar la operación.
+
+Algunas operaciones, como la gestión de sugerencias y la modificación del perfil propio, se implementan directamente mediante servicios o fachadas de aplicación.
 
 ### Auth
+
 | Caso de uso | Qué hace |
 |---|---|
-| `RegistrarUsuarioUseCase` | Crea un usuario con rol fijo (entrenador o boxeador), validando que el email sea único. |
-| `AutenticarUsuarioUseCase` | Valida las credenciales y emite el token de acceso. |
+| `RegistrarUsuarioUseCase` | Crea un usuario con rol fijo (entrenador o boxeador), validando que el email sea único y que los datos de registro sean válidos. |
+| `AutenticarUsuarioUseCase` | Valida las credenciales del usuario y emite el token JWT de acceso. |
 
 ### Usuarios
+
 | Caso de uso | Qué hace |
 |---|---|
-| `VincularBoxeadorAEntrenadorUseCase` | Asocia un boxeador existente a un entrenador. |
+| `VincularBoxeadorAEntrenadorUseCase` | Asocia un boxeador existente a un entrenador, validando las restricciones del vínculo. |
 | `ObtenerBoxeadoresDeEntrenadorUseCase` | Lista los boxeadores vinculados a un entrenador. |
-| `ObtenerPerfilBoxeadorUseCase` | Devuelve el perfil de un boxeador (datos, categoría, pesos y entrenador). |
+| `ObtenerPerfilBoxeadorUseCase` | Devuelve el perfil de un boxeador, incluyendo sus datos personales, categoría de peso, peso inicial, peso actual, altura inicial, envergadura y entrenador vinculado. |
 | `ObtenerPerfilUsuarioUseCase` | Devuelve el perfil del usuario autenticado, sea entrenador o boxeador. |
 
+La modificación del perfil propio se implementa mediante el método `actualizarPerfil` de la fachada del módulo Usuarios, sin un caso de uso independiente.
+
 ### Entrenamientos
+
 | Caso de uso | Qué hace |
 |---|---|
-| `AsignarEntrenamientoUseCase` | Asigna un entrenamiento con rutinas y ejercicios a un boxeador vinculado. |
-| `AjustarEntrenamientoUseCase` | Modifica el tipo y las fechas de un entrenamiento. |
-| `AgregarRutinaUseCase` | Agrega una rutina a un entrenamiento. |
-| `AjustarRutinaUseCase` | Modifica los ejercicios de una rutina (agregar, editar, eliminar). |
-| `EliminarRutinaUseCase` | Elimina una rutina que no tenga cumplimiento registrado. |
-| `DefinirObjetivoUseCase` | Establece un objetivo asociado a un entrenamiento. |
-| `ModificarObjetivoUseCase` | Modifica la descripción o el peso de un objetivo existente. |
-| `ConsultarObjetivosUseCase` | Consulta los objetivos de un entrenamiento. |
-| `ConsultarEntrenamientosUseCase` | Lista los entrenamientos de un boxeador (el propio, o uno vinculado si quien consulta es su entrenador), con filtro opcional por estado. |
-| `ObtenerEntrenamientoUseCase` | Devuelve el detalle de un entrenamiento con sus rutinas, ejercicios y objetivos. |
-| `RegistrarCumplimientoUseCase` | Registra lo realizado en un ejercicio (peso, repeticiones o segundos). |
-| `CompletarRutinaUseCase` | Marca como completada una rutina entera. |
-| `ConsultarAdvertenciasUseCase` | Devuelve las lesiones activas del boxeador como advertencia. |
+| `AsignarEntrenamientoUseCase` | Asigna un entrenamiento con rutinas, ejercicios y objetivos opcionales a un boxeador vinculado. Valida las reglas de negocio y devuelve advertencias si existen lesiones activas. |
+| `AjustarEntrenamientoUseCase` | Modifica el tipo y las fechas de un entrenamiento existente, respetando sus invariantes y verificando los permisos del entrenador responsable. |
+| `AgregarRutinaUseCase` | Incorpora una nueva rutina con sus ejercicios a un entrenamiento existente. |
+| `AjustarRutinaUseCase` | Permite agregar, editar o eliminar ejercicios de una rutina, respetando las restricciones de cumplimiento y composición mínima. |
+| `EliminarRutinaUseCase` | Elimina una rutina siempre que no tenga cumplimiento registrado y que el entrenamiento conserve al menos una rutina. |
+| `DefinirObjetivoUseCase` | Establece un objetivo asociado a un entrenamiento, con una descripción obligatoria y un peso objetivo opcional. |
+| `ModificarObjetivoUseCase` | Modifica la descripción o el peso de un objetivo existente, validando los permisos del entrenador. |
+| `ConsultarObjetivosUseCase` | Consulta los objetivos asociados a un entrenamiento. |
+| `ConsultarEntrenamientosUseCase` | Lista los entrenamientos del propio boxeador o de un boxeador vinculado al entrenador autenticado, con filtro opcional por estado. |
+| `ObtenerEntrenamientoUseCase` | Devuelve el detalle de un entrenamiento, incluyendo fechas, tipo, estado, rutinas, ejercicios, cumplimiento y objetivos. |
+| `RegistrarCumplimientoUseCase` | Registra el cumplimiento de un ejercicio y los valores efectivamente realizados, como peso, repeticiones o segundos, según corresponda. |
+| `CompletarRutinaUseCase` | Marca como completada una rutina completa asignada al boxeador. |
+| `ConsultarAdvertenciasUseCase` | Consulta las lesiones activas del boxeador y devuelve advertencias informativas antes de ajustar su entrenamiento. |
 
-Las **sugerencias** (enviar, listar y resolver) las resuelve `SugerenciasService` desde el controller de sugerencias.
+Las operaciones correspondientes a las sugerencias se implementan mediante `SugerenciasService`, `SugerenciasRepository` y el controlador de sugerencias, en lugar de casos de uso independientes.
+
+| Operación | Qué hace |
+|---|---|
+| Enviar sugerencia | Permite al boxeador enviar una sugerencia a su entrenador vinculado. La sugerencia se crea en estado `PENDIENTE`. |
+| Consultar sugerencias | Permite al boxeador consultar sus sugerencias enviadas y al entrenador consultar las recibidas. |
+| Resolver sugerencia | Permite al entrenador destinatario marcar una sugerencia como tomada o no tomada en cuenta. |
 
 ### Lesiones
+
 | Caso de uso | Qué hace |
 |---|---|
-| `RegistrarLesionUseCase` | Registra una lesión del boxeador (nace `ACTIVA`). |
-| `ConsultarLesionesUseCase` | Lista las lesiones de un boxeador, con filtro opcional por estado. |
-| `ObtenerLesionUseCase` | Devuelve el detalle de una lesión con su historial de cambios de estado. |
-| `ActualizarEstadoLesionUseCase` | Cambia el estado (activa o recuperada) y registra el cambio. |
+| `RegistrarLesionUseCase` | Registra una lesión del boxeador con su zona, descripción y gravedad. La lesión se crea en estado `ACTIVA`. |
+| `ConsultarLesionesUseCase` | Lista las lesiones de un boxeador, con filtro opcional por estado y validación de los permisos de acceso. |
+| `ObtenerLesionUseCase` | Devuelve el detalle de una lesión junto con su historial de cambios de estado. |
+| `ActualizarEstadoLesionUseCase` | Permite cambiar el estado de una lesión y conservar un registro fechado de la transición. |
 
 ### Monitoreo
+
 | Caso de uso | Qué hace |
 |---|---|
-| `RegistrarMedicionFisicaUseCase` | Registra una medición; la categoría de peso la calcula el dominio. |
-| `ListarUltimasMedicionesDeEntrenadorUseCase` | Lista la última medición de cada boxeador vinculado a un entrenador. |
-| `CalcularReferenciaNutricionalUseCase` | Calcula la referencia nutricional desde un objetivo y la última medición. |
-| `ResolverReferenciaNutricionalUseCase` | El entrenador aprueba o ajusta una referencia pendiente. |
-| `RegistrarConsumoUseCase` | Registra el consumo de un día. |
-| `ObtenerResumenNutricionalUseCase` | Devuelve el resumen del día: consumos, referencia vigente y pendiente. |
+| `RegistrarMedicionFisicaUseCase` | Registra una nueva medición física del boxeador y calcula automáticamente su categoría de peso mediante las reglas del dominio. |
+| `ListarUltimasMedicionesDeEntrenadorUseCase` | Obtiene la última medición física de cada boxeador vinculado al entrenador autenticado. |
+| `CalcularReferenciaNutricionalUseCase` | Calcula una referencia nutricional a partir de un objetivo y la última medición física del boxeador. |
+| `ResolverReferenciaNutricionalUseCase` | Permite al entrenador responsable aprobar o ajustar una referencia nutricional pendiente, conservando el historial. |
+| `RegistrarConsumoUseCase` | Registra las calorías y los macronutrientes consumidos por el boxeador en una fecha determinada. |
+| `ObtenerResumenNutricionalUseCase` | Devuelve el resumen nutricional del día seleccionado, incluyendo los registros de consumo, el consumo acumulado, la referencia vigente, la referencia pendiente y el progreso nutricional. |
+
+La consulta del historial de mediciones físicas del propio boxeador se realiza desde `MedicionesController` mediante `MedicionesRepository`, sin un caso de uso independiente.
 
 ### Evolución
+
 | Caso de uso | Qué hace |
 |---|---|
-| `ObtenerEvolucionBoxeadorUseCase` | Devuelve cumplimiento de rutinas, peso y calorías de un período. |
-| `ObtenerEvolucionDePesoUseCase` | Devuelve los pesos registrados en un período. |
+| `ObtenerEvolucionBoxeadorUseCase` | Obtiene la evolución del boxeador durante un período determinado, incluyendo el cumplimiento de rutinas, la comparación entre peso inicial, actual y objetivo, y el promedio de calorías respecto a la referencia nutricional. |
+| `ObtenerEvolucionDePesoUseCase` | Obtiene el historial de pesos registrados por el boxeador dentro de un período determinado, validando que quien consulta sea el propio boxeador o su entrenador vinculado. |
 
 ---
 
@@ -895,7 +921,7 @@ El filtro global también traduce errores de PostgreSQL (valor fuera de rango, t
 ---
 ## 10. Frontend
 
-SPA en **React 19 + TypeScript + Vite**. Usa `react-router` para las rutas, **TanStack Query** para los datos del servidor y `axios` como cliente HTTP. La referencia visual es la carpeta `prototipo/`. El detalle y las reglas de trabajo están en `frontend/README.md`.
+SPA en **React 19 + TypeScript + Vite**. Usa `react-router` para las rutas, **TanStack Query** para los datos del servidor y `axios` como cliente HTTP.
 
 ### 10.1 Estructura
 
@@ -913,7 +939,7 @@ frontend/src/
 │   ├── ui/       Button, Card, Tag, Bar, Table, Field, Empty, ViewHeader, Toast, íconos…
 │   ├── layout/   AppShell, Sidebar, BottomTabs, navegación por rol, 404
 │   └── utils/    fechas y texto (etiquetaEnum, iniciales)
-├── styles/       tokens.css (variables del prototipo) y global.css
+├── styles/       tokens.css (variables de diseño) y global.css
 └── main.tsx
 ```
 
