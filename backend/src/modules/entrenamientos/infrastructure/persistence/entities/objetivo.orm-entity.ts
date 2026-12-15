@@ -1,9 +1,10 @@
-import { Column, Entity, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
+import { Column, Entity, Index, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
 import { DecimalColumn } from '../../../../../shared/infrastructure/persistence/decorators';
 import { EntrenamientoOrmEntity } from './entrenamiento.orm-entity';
 
 // Representación de la tabla objetivos en PostgreSQL.
 @Entity('objetivos')
+@Index('idx_objetivos_entrenamiento', ['entrenamientoId'])
 export class ObjetivoOrmEntity {
 
     // Identificador autogenerado por la base de datos.

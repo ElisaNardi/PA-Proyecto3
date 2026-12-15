@@ -1,4 +1,4 @@
-import { Column, Entity, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
+import { Column, Entity, Index, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
 
 import { DecimalColumn } from '../../../../../shared/infrastructure/persistence/decorators';
 import { CategoriaPeso } from '../../../../../shared/domain/enums';
@@ -6,6 +6,7 @@ import { CategoriaPeso } from '../../../../../shared/domain/enums';
 import { BoxeadorOrmEntity } from '../../../../usuarios/infrastructure/persistence/entities';
 
 @Entity('mediciones_fisicas')
+@Index('idx_mediciones_boxeador_fecha', ['boxeadorId', 'fecha'])
 export class MedicionFisicaOrmEntity {
   @PrimaryGeneratedColumn()
   id!: number;
