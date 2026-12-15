@@ -1196,17 +1196,17 @@ Son mejoras de diseño identificadas, no fallas de funcionamiento. Se listan par
 
 | Épica | Historias de usuario | Responsable |
 |---|---|---|
-| **1. Entrenamientos y rutinas** | HU-01 Asignar entrenamiento · HU-02 Definir objetivos · HU-03 Consultar mi entrenamiento · HU-04 Registrar cumplimiento de rutinas · HU-05 Ajustar entrenamiento | Eli |
-| **2. Sugerencias** | HU-06 Enviar sugerencia · HU-07 Resolver sugerencia | Santi |
-| **3. Historial de lesiones** | HU-08 Registrar lesión · HU-09 Actualizar estado de lesión · HU-10 Consultar lesiones y advertencia al asignar una rutina | Juan |
-| **4. Medición física** | HU-11 Registrar medición física · HU-12 Consultar mediciones y evolución | Trini |
-| **5. Monitoreo nutricional** | HU-13 Obtener referencia calórica · HU-14 Registrar consumo · HU-15 Supervisar nutrición | Agus |
-| **6. Evolución** | HU-16 Ver mi evolución · HU-17 Seguir la evolución del boxeador | Santi |
-| **7. Transversal** | HU-18 Acceso por rol · HU-19 Vincular entrenador y boxeador | Juan |
+| **1. Entrenamientos y rutinas** | HU-01 Asignar entrenamiento · HU-02 Definir objetivos · HU-03 Consultar mi entrenamiento · HU-04 Registrar cumplimiento de rutinas · HU-05 Ajustar entrenamiento | Elisa |
+| **2. Sugerencias** | HU-06 Enviar sugerencia · HU-07 Resolver sugerencia | Santiago |
+| **3. Historial de lesiones** | HU-08 Registrar lesión · HU-09 Actualizar estado de lesión · HU-10 Consultar lesiones y advertencia al asignar una rutina | Juan Cruz|
+| **4. Medición física** | HU-11 Registrar medición física · HU-12 Consultar mediciones y evolución | Trinidad |
+| **5. Monitoreo nutricional** | HU-13 Obtener referencia calórica · HU-14 Registrar consumo · HU-15 Supervisar nutrición | Agustin |
+| **6. Evolución** | HU-16 Ver mi evolución · HU-17 Seguir la evolución del boxeador | Santiago |
+| **7. Transversal** | HU-18 Acceso por rol · HU-19 Vincular entrenador y boxeador | Juan Cruz |
 
 ### Documentación del equipo
 
-El material de referencia que complementa este README:
+El material de referencia que complementa este README: PA - Proyecto 3 - Albarracin, Magallanes, Mansilla, Nardi, Olguin
 
 - **Análisis orientado a DDD:** negocio, actores, lenguaje ubicuo, bounded contexts, reglas, invariantes, agregados y épicas.
 - **Contrato de API:** rutas, cuerpos de pedido y respuesta, y códigos de error.
