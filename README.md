@@ -1207,7 +1207,7 @@ Son mejoras de diseño identificadas, no fallas de funcionamiento. Se listan par
 ### Documentación del equipo
 
 El material de referencia que complementa este README: PA - Proyecto 3 - Albarracin, Magallanes, Mansilla, Nardi, Olguin
-
+https://docs.google.com/document/d/1fyvbA5tTeo1I6CpBXScXiX3O1nP7WmhG/edit
 
 ---
 
