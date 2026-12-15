@@ -1176,7 +1176,7 @@ Las historias de usuario de todas las épicas están implementadas en backend y 
 
 Se cubre con alrededor de **500 tests unitarios** (`npm test`) y con una suite de **integración e2e** contra una base real (`npm run test:e2e`).
 
-### 17.2 Puntos a mejorar
+### 17.2 Deuda Técnica
 
 Son mejoras de diseño identificadas, no fallas de funcionamiento. Se listan para dejar claro hacia dónde evolucionaría el proyecto:
 
