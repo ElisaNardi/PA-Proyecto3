@@ -102,7 +102,6 @@ PA-Proyecto3/
 │   ├── src/                     app, core, features (una por épica), shared, styles
 │   ├── .env.example
 │   └── package.json
-├── prototipo/                   referencia visual del frontend
 └── README.md
 ```
 
