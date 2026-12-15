@@ -1208,11 +1208,6 @@ Son mejoras de diseño identificadas, no fallas de funcionamiento. Se listan par
 
 El material de referencia que complementa este README: PA - Proyecto 3 - Albarracin, Magallanes, Mansilla, Nardi, Olguin
 
-- **Análisis orientado a DDD:** negocio, actores, lenguaje ubicuo, bounded contexts, reglas, invariantes, agregados y épicas.
-- **Contrato de API:** rutas, cuerpos de pedido y respuesta, y códigos de error.
-- **Casos de Uso:** el catálogo de casos de uso por módulo.
-- **Módulos del backend:** qué elementos del dominio tiene cada contexto.
-- **Arquitectura y convenciones:** capas, nombres, transacciones y checklist para sumar una feature.
 
 ---
 
