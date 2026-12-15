@@ -40,6 +40,16 @@ import { ObjetivoNoEncontradoException } from
 import { EntrenamientoNoEncontradoException } from
     '../../../application/exceptions/entrenamiento-no-encontrado.exception';
 
+// Agrupa filas por la clave de su padre, conservando el orden.
+function agruparPor<T>(filas: T[], clave: (fila: T) => number): Map<number, T[]> {
+    const grupos = new Map<number, T[]>();
+    for (const fila of filas) {
+        const grupo = grupos.get(clave(fila));
+        if (grupo) grupo.push(fila);
+        else grupos.set(clave(fila), [fila]);
+    }
+    return grupos;
+}
 
 @Injectable()
 export class EntrenamientosRepository
@@ -354,26 +364,57 @@ export class EntrenamientosRepository
             }
         );
 
-        // Array donde almacenaremos los entrenamientos reconstruidos.
-        const entrenamientos: Entrenamiento[] = [];
-
-        // 2. Recorrer los registros encontrados.
-        for (const registro of registros) {
-
-            // Reutilizar findById() para reconstruir cada entrenamiento
-            // con sus rutinas, ejercicios y objetivos.
-            const entrenamiento = await this.findById(
-                registro.id
-            );
-
-            // Incorporarlo al resultado si todavía existe.
-            if (entrenamiento !== null) {
-                entrenamientos.push(entrenamiento);
-            }
+        // Si el boxeador no tiene entrenamientos, devuelve [].
+        if (registros.length === 0) {
+            return [];
         }
 
-        // Si el boxeador no tiene entrenamientos, devuelve [].
-        return entrenamientos;
+        // 2. Traer rutinas, ejercicios y objetivos de todos los entrenamientos
+        // juntos: son siempre 4 consultas, sin importar cuántos haya.
+        const entrenamientoId = In(registros.map(registro => registro.id));
+        const rutinasOrm = await manager.find(
+            RutinaOrmEntity,
+            { where: { entrenamientoId }, order: { id: 'ASC' } }
+        );
+        const ejerciciosOrm = rutinasOrm.length === 0
+            ? []
+            : await manager.find(
+                EjercicioOrmEntity,
+                {
+                    where: { rutinaId: In(rutinasOrm.map(rutina => rutina.id)) },
+                    order: { id: 'ASC' }
+                }
+            );
+        const objetivosOrm = await manager.find(
+            ObjetivoOrmEntity,
+            { where: { entrenamientoId }, order: { id: 'ASC' } }
+        );
+
+        // 3. Agrupar los hijos por su padre y reconstruir cada agregado.
+        const ejerciciosPorRutina = agruparPor(
+            ejerciciosOrm, ejercicio => ejercicio.rutinaId
+        );
+        const rutinasPorEntrenamiento = agruparPor(
+            rutinasOrm, rutina => rutina.entrenamientoId
+        );
+        const objetivosPorEntrenamiento = agruparPor(
+            objetivosOrm, objetivo => objetivo.entrenamientoId
+        );
+
+        return registros.map(registro =>
+            EntrenamientosOrmMapper.toDomain(
+                registro,
+                (rutinasPorEntrenamiento.get(registro.id) ?? []).map(rutina =>
+                    EntrenamientosOrmMapper.rutinaToDomain(
+                        rutina,
+                        ejerciciosPorRutina.get(rutina.id) ?? []
+                    )
+                ),
+                (objetivosPorEntrenamiento.get(registro.id) ?? []).map(objetivo =>
+                    EntrenamientosOrmMapper.objetivoToDomain(objetivo)
+                )
+            )
+        );
     }
 
 

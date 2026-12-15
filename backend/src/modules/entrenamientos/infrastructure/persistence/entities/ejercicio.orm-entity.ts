@@ -1,10 +1,11 @@
-import { Column, Entity, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
+import { Column, Entity, Index, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
 
 import { DecimalColumn } from '../../../../../shared/infrastructure/persistence/decorators';
 
 import { RutinaOrmEntity } from './rutina.orm-entity';
 
 @Entity('ejercicios')
+@Index('idx_ejercicios_rutina', ['rutinaId'])
 export class EjercicioOrmEntity {
   @PrimaryGeneratedColumn()
   id!: number;

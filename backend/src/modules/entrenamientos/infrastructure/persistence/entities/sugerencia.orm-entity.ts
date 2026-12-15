@@ -1,10 +1,12 @@
-import { Column, Entity, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
+import { Column, Entity, Index, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
 
 import { EntrenadorOrmEntity, BoxeadorOrmEntity } from '../../../../usuarios/infrastructure/persistence/entities';
 
 import { EstadoSugerencia } from '../../../domain/enums';
 
 @Entity('sugerencias')
+@Index('idx_sugerencias_boxeador', ['boxeadorId'])
+@Index('idx_sugerencias_entrenador', ['entrenadorId'])
 export class SugerenciaOrmEntity {
   @PrimaryGeneratedColumn()
   id!: number;

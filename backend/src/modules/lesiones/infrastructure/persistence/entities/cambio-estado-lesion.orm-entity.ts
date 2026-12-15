@@ -1,10 +1,11 @@
-import { Column, Entity, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
+import { Column, Entity, Index, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
 
 import { EstadoLesion } from '../../../domain/enums';
 
 import { LesionOrmEntity } from './lesion.orm-entity';
 
 @Entity('cambios_estado_lesion')
+@Index('idx_cambios_lesion', ['lesionId'])
 export class CambioEstadoLesionOrmEntity {
   @PrimaryGeneratedColumn()
   id!: number;

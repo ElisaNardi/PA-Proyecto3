@@ -1,10 +1,11 @@
-import { Column, Entity, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
+import { Column, Entity, Index, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
 
 import { DecimalColumn } from '../../../../../shared/infrastructure/persistence/decorators';
 
 import { ObjetivoOrmEntity } from '../../../../entrenamientos/infrastructure/persistence/entities/objetivo.orm-entity';
 
 @Entity('referencias_nutricionales')
+@Index('idx_referencias_objetivo', ['objetivoId'])
 export class ReferenciaNutricionalOrmEntity {
   @PrimaryGeneratedColumn()
   id!: number;

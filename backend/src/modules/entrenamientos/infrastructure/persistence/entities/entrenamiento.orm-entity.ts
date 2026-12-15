@@ -1,9 +1,10 @@
-import { Column, Entity, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
+import { Column, Entity, Index, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
 import { BoxeadorOrmEntity } from '../../../../usuarios/infrastructure/persistence/entities';
 import { EntrenadorOrmEntity } from'../../../../usuarios/infrastructure/persistence/entities';
 import { TipoEntrenamiento } from '../../../domain/enums';
 
 @Entity('entrenamientos')
+@Index('idx_entrenamientos_boxeador', ['boxeadorId', 'fechaInicio'])
 export class EntrenamientoOrmEntity {
   @PrimaryGeneratedColumn()
   id!: number;
