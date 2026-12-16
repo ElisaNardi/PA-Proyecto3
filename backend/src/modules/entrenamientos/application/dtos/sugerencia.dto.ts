@@ -1,5 +1,6 @@
 import { Transform } from 'class-transformer';
 import { IsEnum, IsIn, IsNotEmpty, IsOptional, IsString, MaxLength } from 'class-validator';
+import type { ResolucionSugerencia } from '../../domain/entities';
 import { EstadoSugerencia } from '../../domain/enums';
 
 export class EnviarSugerenciaDto {
@@ -18,5 +19,5 @@ export class ConsultarSugerenciasDto {
 
 export class ResolverSugerenciaDto {
     @IsIn([EstadoSugerencia.TOMADA_EN_CUENTA, EstadoSugerencia.NO_TOMADA_EN_CUENTA])
-    estado!: EstadoSugerencia.TOMADA_EN_CUENTA | EstadoSugerencia.NO_TOMADA_EN_CUENTA;
+    estado!: ResolucionSugerencia;
 }

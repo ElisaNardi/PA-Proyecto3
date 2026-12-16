@@ -1,9 +1,9 @@
 import { Injectable } from '@nestjs/common';
-import { GestorEntityManager } from '../../../shared/infrastructure/unit-of-work/gestor-entity-manager';
-import { MedicionFisica } from '../domain/entities/medicion-fisica.entity';
-import { IMedicionesRepository } from '../domain/ports/mediciones-repository.port';
-import { MedicionFisicaOrmMapper } from './medicion-fisica-orm.mapper';
-import { MedicionFisicaOrmEntity } from './persistence/entities/medicion-fisica.orm-entity';
+import { GestorEntityManager } from '../../../../../shared/infrastructure/unit-of-work/gestor-entity-manager';
+import { MedicionFisica } from '../../../domain/entities/medicion-fisica.entity';
+import { IMedicionesRepository } from '../../../domain/ports/mediciones-repository.port';
+import { MedicionFisicaOrmMapper } from '../mappers/medicion-fisica-orm.mapper';
+import { MedicionFisicaOrmEntity } from '../entities/medicion-fisica.orm-entity';
 
 @Injectable()
 export class MedicionesRepository implements IMedicionesRepository {

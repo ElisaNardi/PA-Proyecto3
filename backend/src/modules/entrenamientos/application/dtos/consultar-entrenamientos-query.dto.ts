@@ -1,6 +1,7 @@
 import { IsOptional, IsEnum } from 'class-validator';
 import { Type } from 'class-transformer';
-import { ENTERO_MAXIMO, RangoDecimal } from '../../../../shared/application/validation';
+import { RangoDecimal } from '../../../../shared/application/validation';
+import { ENTERO_MAXIMO } from '../../../../shared/domain/constants';
 import { EstadoEntrenamiento } from '../../domain/enums';
 
 // Parámetros opcionales que pueden llegar por la URL.

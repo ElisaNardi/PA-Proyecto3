@@ -1,5 +1,5 @@
-import { CategoriaPeso } from '../../../shared/domain/enums';
-import { MedicionesFactory } from '../domain/factories/mediciones.factory';
+import { CategoriaPeso } from '../../../../../shared/domain/enums';
+import { MedicionesFactory } from '../../../domain/factories/mediciones.factory';
 import { MedicionFisicaOrmMapper } from './medicion-fisica-orm.mapper';
 
 describe('MedicionFisicaOrmMapper', () => {

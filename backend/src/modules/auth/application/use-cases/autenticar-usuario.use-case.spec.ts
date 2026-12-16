@@ -1,5 +1,4 @@
 import { UnauthorizedException } from "@nestjs/common";
-import { JwtService } from "@nestjs/jwt";
 
 import { Rol } from "../../../../shared/domain/enums";
 
@@ -7,7 +6,7 @@ import { type IUsuariosRepository } from "../../../usuarios/domain/ports";
 import { UsuariosFactory } from "../../../usuarios/domain/factories";
 import { Sexo } from "../../../usuarios/domain/enums";
 
-import { type IHasher } from "../ports";
+import { type IGeneradorToken, type IHasher } from "../ports";
 
 import { AutenticarUsuarioUseCase, HASH_FICTICIO } from "./autenticar-usuario.use-case";
 
@@ -33,13 +32,13 @@ const entrenador = UsuariosFactory.reconstruirEntrenador({
 describe('AutenticarUsuarioUseCase', () => {
     let findByEmail: jest.MockedFunction<IUsuariosRepository['findByEmail']>;
     let compararPassword: jest.MockedFunction<IHasher['compararPassword']>;
-    let sign: jest.Mock;
+    let generar: jest.MockedFunction<IGeneradorToken['generar']>;
     let useCase: AutenticarUsuarioUseCase;
 
     beforeEach(() => {
         findByEmail = jest.fn().mockResolvedValue(boxeador);
         compararPassword = jest.fn().mockResolvedValue(true);
-        sign = jest.fn().mockReturnValue('jwt.token.firmado');
+        generar = jest.fn().mockReturnValue('jwt.token.firmado');
 
         const repo: IUsuariosRepository = {
             save: jest.fn(),
@@ -52,9 +51,9 @@ describe('AutenticarUsuarioUseCase', () => {
             hashearPassword: jest.fn(),
             compararPassword
         };
-        const jwtService = { sign } as unknown as JwtService;
+        const generadorToken: IGeneradorToken = { generar };
 
-        useCase = new AutenticarUsuarioUseCase(repo, hasher, jwtService);
+        useCase = new AutenticarUsuarioUseCase(repo, hasher, generadorToken);
     });
 
     it('lanza 401 si el email no existe y compara igual contra el hash ficticio, sin firmar', async () => {
@@ -64,7 +63,7 @@ describe('AutenticarUsuarioUseCase', () => {
         expect(findByEmail).toHaveBeenCalledWith('nadie@evobox.com');
         expect(compararPassword).toHaveBeenCalledTimes(1);
         expect(compararPassword).toHaveBeenCalledWith('secreta123', HASH_FICTICIO);
-        expect(sign).not.toHaveBeenCalled();
+        expect(generar).not.toHaveBeenCalled();
     });
 
     it('el hash ficticio es un hash bcrypt válido (cost 10) para que la comparación cueste lo mismo', () => {
@@ -76,7 +75,7 @@ describe('AutenticarUsuarioUseCase', () => {
 
         await expect(useCase.execute({ email: 'juan@evobox.com', password: 'incorrecta' })).rejects.toThrow(UnauthorizedException);
         expect(compararPassword).toHaveBeenCalledWith('incorrecta', 'hash-guardado');
-        expect(sign).not.toHaveBeenCalled();
+        expect(generar).not.toHaveBeenCalled();
     });
 
     it('compara la password recibida contra el hash guardado', async () => {
@@ -85,10 +84,10 @@ describe('AutenticarUsuarioUseCase', () => {
         expect(compararPassword).toHaveBeenCalledWith('secreta123', 'hash-guardado');
     });
 
-    it('firma el token con { sub, rol } y lo devuelve junto al usuario', async () => {
+    it('genera el token con el id y el rol y lo devuelve junto al usuario', async () => {
         const respuesta = await useCase.execute({ email: 'juan@evobox.com', password: 'secreta123' });
 
-        expect(sign).toHaveBeenCalledWith({ sub: 7, rol: Rol.BOXEADOR });
+        expect(generar).toHaveBeenCalledWith({ idUsuario: 7, rol: Rol.BOXEADOR });
         expect(respuesta).toEqual({
             accessToken: 'jwt.token.firmado',
             usuario: {
@@ -99,12 +98,12 @@ describe('AutenticarUsuarioUseCase', () => {
         });
     });
 
-    it('firma el token con el rol ENTRENADOR para un entrenador', async () => {
+    it('genera el token con el rol ENTRENADOR para un entrenador', async () => {
         findByEmail.mockResolvedValue(entrenador);
 
         const respuesta = await useCase.execute({ email: 'pedro@evobox.com', password: 'secreta123' });
 
-        expect(sign).toHaveBeenCalledWith({ sub: 3, rol: Rol.ENTRENADOR });
+        expect(generar).toHaveBeenCalledWith({ idUsuario: 3, rol: Rol.ENTRENADOR });
         expect(respuesta.usuario).toEqual({ idUsuario: 3, nombre: 'Pedro', rol: Rol.ENTRENADOR });
     });
 });

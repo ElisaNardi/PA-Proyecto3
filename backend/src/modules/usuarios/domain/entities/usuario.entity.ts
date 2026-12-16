@@ -1,5 +1,6 @@
 import { Rol } from "../../../../shared/domain/enums";
 
+import { NombreVacioException } from "../exceptions";
 import { Email } from "../value-objects";
 
 export class Usuario {
@@ -31,13 +32,13 @@ export class Usuario {
         return this.rol;
     }
 
-    actualizarDatos(datos: { nombre?: string; email?: string }) {
+    public actualizarDatos(datos: { nombre?: string; email?: string }): void {
         if (datos.nombre !== undefined) {
-            if (!datos.nombre.trim()) throw new Error('El nombre no puede estar vacío');
+            if (!datos.nombre.trim()) throw new NombreVacioException();
             this.nombre = datos.nombre.trim();
         }
         if (datos.email !== undefined) {
-            this.email = Email.crear(datos.email.trim().toLowerCase());
+            this.email = Email.crear(datos.email);
         }
     }
 }

@@ -1,4 +1,4 @@
-import { ENTERO_MAXIMO } from '../../../../shared/application/validation';
+import { ENTERO_MAXIMO } from '../../../../shared/domain/constants';
 
 // Rangos admitidos, dentro del límite de cada columna:
 //   calorías → numeric(6,2) (máx. 9999.99); macronutrientes → numeric(5,2) (máx. 999.99).

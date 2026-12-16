@@ -4,8 +4,8 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import {EjercicioOrmEntity, EntrenamientoOrmEntity, ObjetivoOrmEntity, RutinaOrmEntity, SugerenciaOrmEntity } from './entities';
 import { ENTRENAMIENTOS_REPOSITORY_TOKEN} from '../../domain/ports/entrenamientos-repository.port';
 import { EntrenamientosRepository} from './repositories/entrenamientos-repository.adapter';
-import { OBJETIVOS_QUERY_TOKEN } from '../../domain/ports';
-import { ObjetivosQueryAdapter } from './repositories';
+import { OBJETIVOS_QUERY_TOKEN, SUGERENCIAS_REPOSITORY_TOKEN } from '../../domain/ports';
+import { ObjetivosQueryAdapter, SugerenciasRepository } from './repositories';
 
 @Module({
     imports: [
@@ -19,12 +19,17 @@ import { ObjetivosQueryAdapter } from './repositories';
         {
             provide: OBJETIVOS_QUERY_TOKEN,
             useClass: ObjetivosQueryAdapter
+        },
+        {
+            provide: SUGERENCIAS_REPOSITORY_TOKEN,
+            useClass: SugerenciasRepository
         }
     ],
     exports: [
         TypeOrmModule,
         ENTRENAMIENTOS_REPOSITORY_TOKEN,
-        OBJETIVOS_QUERY_TOKEN
+        OBJETIVOS_QUERY_TOKEN,
+        SUGERENCIAS_REPOSITORY_TOKEN
     ]
 })
 export class EntrenamientosPersistenceModule {}

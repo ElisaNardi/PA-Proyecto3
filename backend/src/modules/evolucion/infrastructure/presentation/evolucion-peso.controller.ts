@@ -6,12 +6,12 @@ import { type JwtPayload } from '../../../../shared/infrastructure/security/inte
 import { JwtAuthGuard, RolesGuard } from '../../../../shared/infrastructure/security/guards';
 import { Roles, UsuarioAutenticado } from '../../../../shared/infrastructure/security/decorators';
 import { ObtenerEvolucionQueryDto } from '../../application/dtos';
-import { ObtenerEvolucionDePesoUseCase } from '../../application/use-cases/obtener-evolucion-de-peso.use-case';
+import { EvolucionFacade } from '../../application/facades';
 
 @Controller('evolucion')
 @UseGuards(JwtAuthGuard, RolesGuard)
 export class EvolucionPesoController {
-  constructor(private readonly obtenerEvolucion: ObtenerEvolucionDePesoUseCase) {}
+  constructor(private readonly evolucionFacade: EvolucionFacade) {}
 
   @Get('boxeadores/:idBoxeador/peso')
   @Roles(Rol.BOXEADOR, Rol.ENTRENADOR)
@@ -20,6 +20,6 @@ export class EvolucionPesoController {
     @UsuarioAutenticado() usuario: JwtPayload,
     @Query() query: ObtenerEvolucionQueryDto,
   ) {
-    return this.obtenerEvolucion.execute(boxeadorId, usuario.sub, usuario.rol, query);
+    return this.evolucionFacade.obtenerEvolucionDePeso(boxeadorId, usuario.sub, usuario.rol, query);
   }
 }

@@ -3,7 +3,8 @@ import { FechaEstricta } from '../../../../shared/application/validation';
 import { Type } from 'class-transformer';
 import { TipoEntrenamiento } from '../../domain/enums';
 import { CrearObjetivoDto } from './crear-objetivo.dto';
-import { ENTERO_MAXIMO, RangoDecimal } from '../../../../shared/application/validation';
+import { RangoDecimal } from '../../../../shared/application/validation';
+import { ENTERO_MAXIMO } from '../../../../shared/domain/constants';
 import { MAXIMOS_ARREGLOS, RANGOS_EJERCICIO } from '../../domain/constants';
 
 const { series, repeticiones, duracionSegundos, peso } = RANGOS_EJERCICIO;

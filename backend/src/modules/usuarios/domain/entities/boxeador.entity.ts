@@ -5,10 +5,8 @@ import { Sexo } from "../enums";
 import { Email } from "../value-objects";
 
 import { Usuario } from "./usuario.entity";
-import { Not } from "typeorm/browser/find-options/operator/Not.js";
 
 export class Boxeador extends Usuario {
-    repo: any;
     constructor(
         id: number | null,
         nombre: string,
@@ -45,11 +43,5 @@ export class Boxeador extends Usuario {
 
     public getCategoria(): CategoriaPeso | null {
         return this.categoria;
-    }
-    async existeEmailEnOtraCuenta(email: string, idActual: string): Promise<boolean> {
-        const count = await this.repo.count({
-            where: { email, id: Not(idActual) },
-        });
-        return count > 0;
     }
 }

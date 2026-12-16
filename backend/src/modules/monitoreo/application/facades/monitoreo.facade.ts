@@ -1,13 +1,17 @@
 import { Injectable } from '@nestjs/common';
 
-import { CalcularReferenciaNutricionalDto } from '../dtos';
+import { CalcularReferenciaNutricionalDto, CrearMedicionDto } from '../dtos';
 import {
     CalcularReferenciaNutricionalUseCase,
     ObtenerResumenNutricionalUseCase,
     ResolverReferenciaNutricionalUseCase,
-    RegistrarConsumoUseCase
+    RegistrarConsumoUseCase,
+    RegistrarMedicionFisicaUseCase,
+    ObtenerMedicionesUseCase,
+    ListarUltimasMedicionesDeEntrenadorUseCase
 } from '../use-cases';
 import {
+    MedicionFisicaResponse,
     ReferenciaNutricionalResponse,
     RegistroConsumoResponse,
     ResumenNutricionalResponse
@@ -25,7 +29,10 @@ export class MonitoreoFacade {
         private readonly calcularReferenciaUseCase: CalcularReferenciaNutricionalUseCase,
         private readonly registrarConsumoUseCase: RegistrarConsumoUseCase,
         private readonly obtenerResumenNutricionalUseCase: ObtenerResumenNutricionalUseCase,
-        private readonly resolverReferenciaUseCase: ResolverReferenciaNutricionalUseCase
+        private readonly resolverReferenciaUseCase: ResolverReferenciaNutricionalUseCase,
+        private readonly registrarMedicionUseCase: RegistrarMedicionFisicaUseCase,
+        private readonly obtenerMedicionesUseCase: ObtenerMedicionesUseCase,
+        private readonly listarUltimasMedicionesUseCase: ListarUltimasMedicionesDeEntrenadorUseCase
     ) {}
 
     calcularReferencia(
@@ -67,4 +74,18 @@ export class MonitoreoFacade {
         );
     }
 
+    registrarMedicion(idBoxeadorAutenticado: number, dto: CrearMedicionDto): Promise<MedicionFisicaResponse> {
+        return this.registrarMedicionUseCase.execute(idBoxeadorAutenticado, dto);
+    }
+
+    obtenerMediciones(idBoxeadorAutenticado: number): Promise<MedicionFisicaResponse[]> {
+        return this.obtenerMedicionesUseCase.execute(idBoxeadorAutenticado);
+    }
+
+    listarUltimasMediciones(
+        idEntrenadorRuta: number,
+        idEntrenadorAutenticado: number
+    ): Promise<MedicionFisicaResponse[]> {
+        return this.listarUltimasMedicionesUseCase.execute(idEntrenadorRuta, idEntrenadorAutenticado);
+    }
 }

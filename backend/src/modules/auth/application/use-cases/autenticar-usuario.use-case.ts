@@ -1,11 +1,8 @@
 import { Inject, Injectable, UnauthorizedException } from "@nestjs/common";
-import { JwtService } from "@nestjs/jwt";
-
-import { JwtPayload } from "../../../../shared/infrastructure/security/interfaces";
 
 import { type IUsuariosRepository, USUARIOS_REPOSITORY_TOKEN } from "../../../usuarios/domain/ports";
 
-import { type IHasher, HASHER_TOKEN } from "../ports";
+import { type IGeneradorToken, type IHasher, GENERADOR_TOKEN_TOKEN, HASHER_TOKEN } from "../ports";
 import { AutenticarUsuarioDto } from "../dtos";
 import { AutenticarUsuarioResponse } from "../responses";
 import { UsuarioAuthResponseMapper } from "../mappers";
@@ -21,7 +18,8 @@ export class AutenticarUsuarioUseCase {
         private readonly repo: IUsuariosRepository,
         @Inject(HASHER_TOKEN)
         private readonly hasher: IHasher,
-        private readonly jwtService: JwtService
+        @Inject(GENERADOR_TOKEN_TOKEN)
+        private readonly generadorToken: IGeneradorToken
     ) {}
 
     async execute(dto: AutenticarUsuarioDto): Promise<AutenticarUsuarioResponse> {
@@ -36,11 +34,10 @@ export class AutenticarUsuarioUseCase {
             throw new UnauthorizedException();
         }
 
-        const payload: JwtPayload = {
-            sub: usuario.getId()!,
+        const accessToken = this.generadorToken.generar({
+            idUsuario: usuario.getId()!,
             rol: usuario.getRol()
-        }
-        const accessToken = this.jwtService.sign(payload);
+        });
 
         return UsuarioAuthResponseMapper.toAutenticarUsuarioResponse(usuario, accessToken);
     }

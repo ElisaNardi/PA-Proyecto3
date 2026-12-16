@@ -5,35 +5,35 @@ import { Roles, UsuarioAutenticado } from '../../../../../shared/infrastructure/
 import { JwtAuthGuard, RolesGuard } from '../../../../../shared/infrastructure/security/guards';
 import type { JwtPayload } from '../../../../../shared/infrastructure/security/interfaces';
 import { ConsultarSugerenciasDto, EnviarSugerenciaDto, ResolverSugerenciaDto } from '../../../application/dtos/sugerencia.dto';
-import { SugerenciasService } from '../../../application/services/sugerencias.service';
+import { EntrenamientosFacade } from '../../../application/facades/entrenamientos.facade';
+import type { SugerenciaEnviadaResponse, SugerenciaResponse, SugerenciaResueltaResponse } from '../../../application/responses/sugerencia.response';
 
 @Controller()
 @UseGuards(JwtAuthGuard, RolesGuard)
 export class SugerenciasController {
-    constructor(private readonly sugerencias: SugerenciasService) {}
+    constructor(private readonly facade: EntrenamientosFacade) {}
 
     @Post('boxeadores/:idBoxeador/sugerencias')
     @Roles(Rol.BOXEADOR)
-    enviar(@Param('idBoxeador', ParseIdPipe) id: number, @UsuarioAutenticado() usuario: JwtPayload, @Body() dto: EnviarSugerenciaDto) {
-        return this.sugerencias.enviar(id, usuario.sub, dto.texto);
+    enviar(@Param('idBoxeador', ParseIdPipe) id: number, @UsuarioAutenticado() usuario: JwtPayload, @Body() dto: EnviarSugerenciaDto): Promise<SugerenciaEnviadaResponse> {
+        return this.facade.enviarSugerencia(id, usuario.sub, dto);
     }
 
     @Get('boxeadores/:idBoxeador/sugerencias')
     @Roles(Rol.BOXEADOR)
-    propias(@Param('idBoxeador', ParseIdPipe) id: number, @UsuarioAutenticado() usuario: JwtPayload) {
-        return this.sugerencias.listarPropias(id, usuario.sub);
+    propias(@Param('idBoxeador', ParseIdPipe) id: number, @UsuarioAutenticado() usuario: JwtPayload): Promise<SugerenciaResponse[]> {
+        return this.facade.consultarSugerenciasEnviadas(id, usuario.sub);
     }
 
     @Get('entrenadores/:idEntrenador/sugerencias')
     @Roles(Rol.ENTRENADOR)
-    recibidas(@Param('idEntrenador', ParseIdPipe) id: number, @UsuarioAutenticado() usuario: JwtPayload, @Query() query: ConsultarSugerenciasDto) {
-        return this.sugerencias.listarRecibidas(id, usuario.sub, query.estado);
+    recibidas(@Param('idEntrenador', ParseIdPipe) id: number, @UsuarioAutenticado() usuario: JwtPayload, @Query() query: ConsultarSugerenciasDto): Promise<SugerenciaResponse[]> {
+        return this.facade.consultarSugerenciasRecibidas(id, usuario.sub, query);
     }
 
     @Patch('sugerencias/:idSugerencia')
     @Roles(Rol.ENTRENADOR)
-    async resolver(@Param('idSugerencia', ParseIdPipe) id: number, @UsuarioAutenticado() usuario: JwtPayload, @Body() dto: ResolverSugerenciaDto) {
-        await this.sugerencias.resolver(id, usuario.sub, dto.estado);
-        return { idSugerencia: id, estado: dto.estado };
+    resolver(@Param('idSugerencia', ParseIdPipe) id: number, @UsuarioAutenticado() usuario: JwtPayload, @Body() dto: ResolverSugerenciaDto): Promise<SugerenciaResueltaResponse> {
+        return this.facade.resolverSugerencia(id, usuario.sub, dto);
     }
 }
