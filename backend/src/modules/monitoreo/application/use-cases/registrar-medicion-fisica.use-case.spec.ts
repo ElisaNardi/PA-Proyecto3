@@ -1,5 +1,6 @@
 import { CategoriaPeso } from '../../../../shared/domain/enums';
 import { type IMedicionesRepository } from '../../domain/ports/mediciones-repository.port';
+import { MedicionFisicaResponseMapper } from '../mappers';
 
 import { RegistrarMedicionFisicaUseCase } from './registrar-medicion-fisica.use-case';
 
@@ -38,7 +39,7 @@ describe('RegistrarMedicionFisicaUseCase', () => {
     expect(medicion.perimetros?.getCintura()).toBeNull();
     expect(medicion.categoriaPeso).toBe(CategoriaPeso.MEDIANO);
     expect(medicion.fecha.getTime()).toBeGreaterThanOrEqual(antesDeEjecutar);
-    expect(guardada).toBe(medicion);
+    expect(guardada).toEqual(MedicionFisicaResponseMapper.toResponse(medicion));
   });
 
   it.each([

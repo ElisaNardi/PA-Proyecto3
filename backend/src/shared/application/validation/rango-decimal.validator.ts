@@ -1,9 +1,6 @@
 import { applyDecorators } from '@nestjs/common';
 import { IsNumber, Max, Min } from 'class-validator';
 
-/** Máximo de una columna int4 de Postgres (también el máximo de un id). */
-export const ENTERO_MAXIMO = 2147483647;
-
 interface RangoDecimalOptions {
     nombre: string;
     unidad?: string;

@@ -6,13 +6,12 @@ import { MonitoreoFacade } from './application/facades';
 import {
   CalcularReferenciaNutricionalUseCase,
   ListarUltimasMedicionesDeEntrenadorUseCase,
+  ObtenerMedicionesUseCase,
   ObtenerResumenNutricionalUseCase,
   RegistrarMedicionFisicaUseCase,
   RegistrarConsumoUseCase,
   ResolverReferenciaNutricionalUseCase,
 } from './application/use-cases';
-import { MEDICIONES_REPOSITORY_TOKEN } from './domain/ports/mediciones-repository.port';
-import { MedicionesRepository } from './infrastructure/mediciones.repository';
 import { MonitoreoPersistenceModule } from './infrastructure/persistence/monitoreo-persistence.module';
 import { MedicionesController } from './infrastructure/presentation/controllers/mediciones.controller';
 import { MonitoreoController } from './infrastructure/presentation/controllers/monitoreo.controller';
@@ -26,14 +25,10 @@ import { MonitoreoController } from './infrastructure/presentation/controllers/m
     ResolverReferenciaNutricionalUseCase,
     RegistrarConsumoUseCase,
     MonitoreoFacade,
-    MedicionesRepository,
-    {
-      provide: MEDICIONES_REPOSITORY_TOKEN,
-      useExisting: MedicionesRepository,
-    },
     RegistrarMedicionFisicaUseCase,
     ListarUltimasMedicionesDeEntrenadorUseCase,
+    ObtenerMedicionesUseCase,
   ],
-  exports: [MEDICIONES_REPOSITORY_TOKEN],
+  exports: [MonitoreoPersistenceModule],
 })
 export class MonitoreoModule {}

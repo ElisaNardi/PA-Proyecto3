@@ -1,8 +1,10 @@
 import { CategoriaPeso } from "../../../../shared/domain/enums";
 
-import { Boxeador } from "../../domain/entities";
+import { MedicionFisica } from "../../../monitoreo/domain/entities";
 
-import { VincularBoxeadorResponse, BoxeadorVinculadoResponse, PerfilBoxeadorResponse } from "../responses";
+import { Boxeador, Usuario } from "../../domain/entities";
+
+import { VincularBoxeadorResponse, BoxeadorVinculadoResponse, PerfilBoxeadorResponse, PerfilUsuarioResponse } from "../responses";
 
 export class UsuariosResponseMapper {
     static toVincularBoxeadorResponse(idEntrenador: number, idBoxeador: number): VincularBoxeadorResponse {
@@ -33,6 +35,27 @@ export class UsuariosResponseMapper {
             envergadura: null,
             alturaInicial: boxeador.getAlturaInicial(),
             entrenadorId: boxeador.getEntrenadorId()
+        };
+    }
+
+    /** `historial` va ordenado por fecha, de la primera medición a la última. Para un entrenador es vacío. */
+    static toPerfilUsuarioResponse(usuario: Usuario, historial: MedicionFisica[]): PerfilUsuarioResponse {
+        const boxeador = usuario instanceof Boxeador ? usuario : null;
+        const primera = historial[0];
+        const ultima = historial[historial.length - 1];
+
+        return {
+            idUsuario: usuario.getId()!,
+            nombre: usuario.getNombre(),
+            email: usuario.getEmail(),
+            rol: usuario.getRol(),
+            sexo: boxeador?.getSexo() ?? null,
+            categoria: ultima?.categoriaPeso ?? boxeador?.getCategoria() ?? null,
+            pesoInicial: boxeador?.getPesoInicial() ?? primera?.getPeso() ?? null,
+            pesoActual: ultima?.getPeso() ?? null,
+            envergadura: ultima?.getEnvergadura() ?? null,
+            alturaInicial: boxeador?.getAlturaInicial() ?? primera?.getAltura() ?? null,
+            entrenadorId: boxeador?.getEntrenadorId() ?? null
         };
     }
 }

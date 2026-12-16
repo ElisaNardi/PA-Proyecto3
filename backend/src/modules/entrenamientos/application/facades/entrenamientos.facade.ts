@@ -31,16 +31,24 @@ import { AjustarRutinaUseCase } from '../use-cases/ajustar-rutina.use-case';
 import { EliminarRutinaUseCase } from'../use-cases/eliminar-rutina.use-case';
 import { ConsultarAdvertenciasUseCase } from'../use-cases/consultar-advertencias.use-case';
 
+// HU-06 y HU-07: sugerencias.
+import { EnviarSugerenciaUseCase } from '../use-cases/enviar-sugerencia.use-case';
+import { ConsultarSugerenciasEnviadasUseCase } from '../use-cases/consultar-sugerencias-enviadas.use-case';
+import { ConsultarSugerenciasRecibidasUseCase } from '../use-cases/consultar-sugerencias-recibidas.use-case';
+import { ResolverSugerenciaUseCase } from '../use-cases/resolver-sugerencia.use-case';
+
 // DTOs.
 import { ConsultarEntrenamientosQueryDto } from'../dtos/consultar-entrenamientos-query.dto';
 import { RegistrarCumplimientoDto } from '../dtos/registrar-cumplimiento.dto';
 import { AjustarEntrenamientoDto } from'../dtos/ajustar-entrenamiento.dto';
 import { AjustarRutinaDto } from'../dtos/ajustar-rutina.dto';
 import { CrearRutinaDto } from '../dtos/asignar-entrenamiento.dto';
+import { ConsultarSugerenciasDto, EnviarSugerenciaDto, ResolverSugerenciaDto } from '../dtos/sugerencia.dto';
 
 // Responses.
 import {EntrenamientoDetalleResponse, EntrenamientoResumenResponse,CumplimientoEjercicioResponse,RutinaDetalleResponse, AjustarEntrenamientoResponse, AgregarRutinaResponse, AjustarRutinaResponse} from '../responses/entrenamiento.response';
 import { AdvertenciaLesionResponse } from '../responses/asignar-entrenamiento.response';
+import { SugerenciaEnviadaResponse, SugerenciaResponse, SugerenciaResueltaResponse } from '../responses/sugerencia.response';
 
 // La Facade centraliza las operaciones que ofrece
 // el módulo Entrenamientos hacia el exterior.
@@ -83,7 +91,17 @@ export class EntrenamientosFacade {
         private readonly eliminarRutinaUseCase:
             EliminarRutinaUseCase,
         private readonly consultarAdvertenciasUseCase:
-            ConsultarAdvertenciasUseCase
+            ConsultarAdvertenciasUseCase,
+
+        // HU-06 y HU-07: sugerencias.
+        private readonly enviarSugerenciaUseCase:
+            EnviarSugerenciaUseCase,
+        private readonly consultarSugerenciasEnviadasUseCase:
+            ConsultarSugerenciasEnviadasUseCase,
+        private readonly consultarSugerenciasRecibidasUseCase:
+            ConsultarSugerenciasRecibidasUseCase,
+        private readonly resolverSugerenciaUseCase:
+            ResolverSugerenciaUseCase
 
     ) {}
 
@@ -253,6 +271,60 @@ export class EntrenamientosFacade {
         return this.consultarAdvertenciasUseCase.execute(
             entrenamientoId,
             entrenadorId
+        );
+    }
+
+    // HU-06: enviar una sugerencia al entrenador vinculado.
+    async enviarSugerencia(
+        boxeadorIdRuta: number,
+        boxeadorIdAutenticado: number,
+        dto: EnviarSugerenciaDto
+    ): Promise<SugerenciaEnviadaResponse> {
+
+        return this.enviarSugerenciaUseCase.execute(
+            boxeadorIdRuta,
+            boxeadorIdAutenticado,
+            dto
+        );
+    }
+
+    // HU-06: consultar las sugerencias que envió el boxeador.
+    async consultarSugerenciasEnviadas(
+        boxeadorIdRuta: number,
+        boxeadorIdAutenticado: number
+    ): Promise<SugerenciaResponse[]> {
+
+        return this.consultarSugerenciasEnviadasUseCase.execute(
+            boxeadorIdRuta,
+            boxeadorIdAutenticado
+        );
+    }
+
+    // HU-07: consultar las sugerencias que recibió el entrenador.
+    async consultarSugerenciasRecibidas(
+        entrenadorIdRuta: number,
+        entrenadorIdAutenticado: number,
+        query: ConsultarSugerenciasDto
+    ): Promise<SugerenciaResponse[]> {
+
+        return this.consultarSugerenciasRecibidasUseCase.execute(
+            entrenadorIdRuta,
+            entrenadorIdAutenticado,
+            query
+        );
+    }
+
+    // HU-07: marcar una sugerencia como tomada o no tomada en cuenta.
+    async resolverSugerencia(
+        idSugerencia: number,
+        entrenadorId: number,
+        dto: ResolverSugerenciaDto
+    ): Promise<SugerenciaResueltaResponse> {
+
+        return this.resolverSugerenciaUseCase.execute(
+            idSugerencia,
+            entrenadorId,
+            dto
         );
     }
 }

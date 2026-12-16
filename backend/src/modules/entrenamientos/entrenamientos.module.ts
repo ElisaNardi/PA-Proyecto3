@@ -1,6 +1,4 @@
 import { Module } from '@nestjs/common';
-import { SugerenciasService } from './application/services/sugerencias.service';
-import { SugerenciasRepository } from './infrastructure/persistence/repositories/sugerencias.repository';
 import { SugerenciasController } from './infrastructure/presentation/controllers/sugerencias.controller';
 
 // Módulos externos.
@@ -45,6 +43,12 @@ import { AjustarRutinaUseCase } from  './application/use-cases/ajustar-rutina.us
 import { EliminarRutinaUseCase } from'./application/use-cases/eliminar-rutina.use-case';
 import { ConsultarAdvertenciasUseCase } from'./application/use-cases/consultar-advertencias.use-case';
 
+// HU-06 y HU-07: sugerencias.
+import { EnviarSugerenciaUseCase } from './application/use-cases/enviar-sugerencia.use-case';
+import { ConsultarSugerenciasEnviadasUseCase } from './application/use-cases/consultar-sugerencias-enviadas.use-case';
+import { ConsultarSugerenciasRecibidasUseCase } from './application/use-cases/consultar-sugerencias-recibidas.use-case';
+import { ResolverSugerenciaUseCase } from './application/use-cases/resolver-sugerencia.use-case';
+
 @Module({
 
     // Importar las dependencias proporcionadas por otros módulos.
@@ -63,9 +67,6 @@ import { ConsultarAdvertenciasUseCase } from'./application/use-cases/consultar-a
 
     // Registrar los componentes que NestJS debe instanciar.
     providers: [
-        SugerenciasRepository,
-        SugerenciasService,
-
         // HU-01.
         AsignarEntrenamientoUseCase,
 
@@ -88,6 +89,12 @@ import { ConsultarAdvertenciasUseCase } from'./application/use-cases/consultar-a
         AjustarRutinaUseCase,
         EliminarRutinaUseCase,
         ConsultarAdvertenciasUseCase,
+
+        // HU-06 y HU-07: sugerencias.
+        EnviarSugerenciaUseCase,
+        ConsultarSugerenciasEnviadasUseCase,
+        ConsultarSugerenciasRecibidasUseCase,
+        ResolverSugerenciaUseCase,
 
         // Componentes compartidos.
         AccesoEntrenamientoValidator,

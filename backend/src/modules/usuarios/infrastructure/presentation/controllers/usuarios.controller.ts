@@ -6,10 +6,9 @@ import { type JwtPayload } from "../../../../../shared/infrastructure/security/i
 import { RolesGuard, JwtAuthGuard } from "../../../../../shared/infrastructure/security/guards";
 import { Roles, UsuarioAutenticado } from "../../../../../shared/infrastructure/security/decorators";
 
-import { VincularBoxeadorDto } from "../../../application/dtos";
+import { ActualizarPerfilDto, VincularBoxeadorDto } from "../../../application/dtos";
 import { BoxeadorVinculadoResponse, PerfilBoxeadorResponse, PerfilUsuarioResponse, VincularBoxeadorResponse } from "../../../application/responses";
 import { UsuariosFacade } from "../../../application/facades";
-import { ActualizarPerfilDto } from "../../../application/dtos/actualizar-perfil.dto";
 
 @Controller()
 export class UsuariosController {
@@ -60,7 +59,7 @@ export class UsuariosController {
     actualizarMiPerfil(
         @UsuarioAutenticado() usuario: JwtPayload,
         @Body() dto: ActualizarPerfilDto
-    ) {
-        return this.usuariosFacade.actualizarPerfil(String(usuario.sub), dto);
+    ): Promise<PerfilUsuarioResponse> {
+        return this.usuariosFacade.actualizarPerfil(usuario.sub, dto);
     }
 }

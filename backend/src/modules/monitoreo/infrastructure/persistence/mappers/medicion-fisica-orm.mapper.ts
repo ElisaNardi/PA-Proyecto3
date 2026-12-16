@@ -1,7 +1,7 @@
-import { MedicionFisica } from '../domain/entities/medicion-fisica.entity';
-import { Perimetros } from '../domain/value-objects/perimetros.vo';
-import { MedicionesFactory } from '../domain/factories/mediciones.factory';
-import { MedicionFisicaOrmEntity } from './persistence/entities/medicion-fisica.orm-entity';
+import { MedicionFisica } from '../../../domain/entities/medicion-fisica.entity';
+import { Perimetros } from '../../../domain/value-objects/perimetros.vo';
+import { MedicionesFactory } from '../../../domain/factories/mediciones.factory';
+import { MedicionFisicaOrmEntity } from '../entities/medicion-fisica.orm-entity';
 
 export class MedicionFisicaOrmMapper {
   static toOrm(m: MedicionFisica): MedicionFisicaOrmEntity {

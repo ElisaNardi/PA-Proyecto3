@@ -1,9 +1,9 @@
 import { IsObject, IsOptional, ValidateNested } from 'class-validator';
 import { Type } from 'class-transformer';
 
-import { RangoDecimal } from '../../../../../shared/application/validation';
+import { RangoDecimal } from '../../../../shared/application/validation';
 
-import { RANGOS_MEDICION } from '../../../domain/constants';
+import { RANGOS_MEDICION } from '../../domain/constants';
 
 const { peso, altura, porcentajeGrasa, envergadura, perimetro } = RANGOS_MEDICION;
 

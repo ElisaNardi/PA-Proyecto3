@@ -6,6 +6,7 @@ import { UsuariosFactory } from '../../../usuarios/domain/factories';
 import { Sexo } from '../../../usuarios/domain/enums';
 import { type IMedicionesRepository } from '../../domain/ports/mediciones-repository.port';
 import { MedicionesFactory } from '../../domain/factories/mediciones.factory';
+import { MedicionFisicaResponseMapper } from '../mappers';
 
 import { ListarUltimasMedicionesDeEntrenadorUseCase } from './listar-ultimas-mediciones-de-entrenador.use-case';
 
@@ -49,7 +50,7 @@ describe('ListarUltimasMedicionesDeEntrenadorUseCase', () => {
     findBoxeadoresByEntrenador.mockResolvedValue([boxeadorUno, boxeadorDos]);
     findUltimaPorBoxeadores.mockResolvedValue([ultimaMedicion]);
 
-    await expect(useCase.execute(3, 3)).resolves.toEqual([ultimaMedicion]);
+    await expect(useCase.execute(3, 3)).resolves.toEqual([MedicionFisicaResponseMapper.toResponse(ultimaMedicion)]);
     expect(findBoxeadoresByEntrenador).toHaveBeenCalledWith(3);
     expect(findUltimaPorBoxeadores).toHaveBeenCalledWith([7, 8]);
   });

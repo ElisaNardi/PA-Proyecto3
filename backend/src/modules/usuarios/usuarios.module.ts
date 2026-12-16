@@ -1,17 +1,17 @@
 import { Module } from '@nestjs/common';
-import { MonitoreoModule } from '../monitoreo/monitoreo.module';
+import { MonitoreoPersistenceModule } from '../monitoreo/infrastructure/persistence/monitoreo-persistence.module';
 
 import { UsuariosPersistenceModule } from './infrastructure/persistence/usuarios-persistence.module';
 import { UsuariosController } from './infrastructure/presentation/controllers';
 
-import { VincularBoxeadorAEntrenadorUseCase, ObtenerBoxeadoresDeEntrenadorUseCase, ObtenerPerfilBoxeadorUseCase, ObtenerPerfilUsuarioUseCase } from './application/use-cases';
+import { VincularBoxeadorAEntrenadorUseCase, ObtenerBoxeadoresDeEntrenadorUseCase, ObtenerPerfilBoxeadorUseCase, ObtenerPerfilUsuarioUseCase, ActualizarPerfilUseCase } from './application/use-cases';
 import { UsuariosFacade } from './application/facades';
 import { BoxeadorFinder } from './application/services';
 
 @Module({
   imports: [
     UsuariosPersistenceModule,
-    MonitoreoModule
+    MonitoreoPersistenceModule
   ],
   controllers: [
     UsuariosController
@@ -21,6 +21,7 @@ import { BoxeadorFinder } from './application/services';
     ObtenerBoxeadoresDeEntrenadorUseCase,
     ObtenerPerfilBoxeadorUseCase,
     ObtenerPerfilUsuarioUseCase,
+    ActualizarPerfilUseCase,
     BoxeadorFinder,
     UsuariosFacade
   ],

@@ -1,6 +1,6 @@
 import { BadRequestException, Injectable, PipeTransform } from "@nestjs/common";
 
-import { ENTERO_MAXIMO } from "../application/validation";
+import { ENTERO_MAXIMO } from "../domain/constants";
 
 const ID_MAXIMO = ENTERO_MAXIMO;
 

@@ -8,6 +8,7 @@ import {
 } from './entities';
 import {
     MEDICIONES_FISICAS_QUERY_TOKEN,
+    MEDICIONES_REPOSITORY_TOKEN,
     REFERENCIAS_NUTRICIONALES_REPOSITORY_TOKEN,
     REGISTROS_CONSUMO_REPOSITORY_TOKEN,
     BOXEADOR_ACCESS_QUERY_TOKEN
@@ -15,6 +16,7 @@ import {
 import {
     BoxeadorAccessQueryAdapter,
     MedicionesFisicasQueryAdapter,
+    MedicionesRepository,
     ReferenciasNutricionalesRepository,
     RegistrosConsumoRepository
 } from './repositories';
@@ -28,6 +30,10 @@ import {
         ])
     ],
     providers: [
+        {
+            provide: MEDICIONES_REPOSITORY_TOKEN,
+            useClass: MedicionesRepository
+        },
         {
             provide: MEDICIONES_FISICAS_QUERY_TOKEN,
             useClass: MedicionesFisicasQueryAdapter
@@ -47,6 +53,7 @@ import {
     ],
     exports: [
         TypeOrmModule,
+        MEDICIONES_REPOSITORY_TOKEN,
         MEDICIONES_FISICAS_QUERY_TOKEN,
         REFERENCIAS_NUTRICIONALES_REPOSITORY_TOKEN,
         REGISTROS_CONSUMO_REPOSITORY_TOKEN,

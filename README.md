@@ -363,7 +363,7 @@ classDiagram
 #### Sugerencia (módulo `entrenamientos`)
 - **`Sugerencia`** (raíz propia): `boxeadorId`, `entrenadorId`, `texto`, `estado`.
 - **Enum `EstadoSugerencia`:** `PENDIENTE` → `TOMADA_EN_CUENTA` o `NO_TOMADA_EN_CUENTA`. Solo el entrenador resuelve, y una sugerencia resuelta no se vuelve a resolver.
-- Es un agregado simple (sin value objects ni hijos). Su ciclo de vida lo gestionan `SugerenciasService` y `SugerenciasRepository`: el repositorio la crea en estado `PENDIENTE` y la resuelve con una **actualización condicional** (`... WHERE estado = 'PENDIENTE'`), de modo que dos resoluciones simultáneas no se pisan.
+- Es un agregado simple (sin value objects ni hijos). `SugerenciasFactory` la crea en estado `PENDIENTE` y `Sugerencia.resolver()` impide resolverla dos veces; el repositorio guarda la resolución con una **actualización condicional** (`... WHERE estado = 'PENDIENTE'`), de modo que dos resoluciones simultáneas no se pisan.
 
 #### Lesión (módulo `lesiones`)
 - **`Lesion`** (raíz): `boxeadorId`, `zona`, `descripcion`, `gravedad`, `fecha` y la lista de `cambiosEstado`.
@@ -445,6 +445,7 @@ Cada raíz define en `domain/ports/` una **interfaz** de repositorio y un **toke
 |---|---|---|
 | `IUsuariosRepository` | `Usuario` | `save`, `findByEmail`, `findById`, `findBoxeadoresByEntrenador`, `vincularEntrenadorSiNoTiene` |
 | `IEntrenamientosRepository` | `Entrenamiento` | `save`, `findById`, `findByBoxeadorId` |
+| `ISugerenciasRepository` | `Sugerencia` | `save`, `findById`, `findByFiltro`, `resolverSiPendiente` |
 | `ILesionesRepository` | `Lesion` | `save`, `findById` (con bloqueo opcional), `findByBoxeadorId` |
 | `IMedicionesRepository` | `MedicionFisica` | `save`, `findByBoxeador` (con rango de fechas), `findUltimaPorBoxeadores` |
 | `IReferenciasNutricionalesRepository` | `ReferenciaNutricional` | `save`, `findVigentesByBoxeadorId`, `findPendientesByBoxeadorId`, `aprobarSiPendiente`, `cerrarSiPendiente` |
@@ -498,8 +499,8 @@ Cada regla del análisis tiene un lugar concreto del código que la hace cumplir
 | 23 | Una rutina no puede quedar sin ejercicios como consecuencia de una modificación. | Entidad `Rutina` y `AjustarRutinaUseCase` (`RutinaSinEjerciciosException`). |
 | 24 | Los ejercicios y rutinas que poseen cumplimiento registrado tienen restricciones de modificación y eliminación, para preservar la actividad realizada. | Entidades `Entrenamiento` y `Rutina`, `AjustarRutinaUseCase` y `EliminarRutinaUseCase`. |
 | 25 | Todo entrenamiento de tipo pre-pelea debe contar con una fecha de pelea válida. | Entidad `Entrenamiento`, `EntrenamientosFactory` y `AjustarEntrenamientoUseCase` (`FechaPeleaRequeridaException`). |
-| 26 | Toda sugerencia se crea en estado `PENDIENTE` y únicamente puede ser resuelta por el entrenador destinatario. | `SugerenciasRepository.crear`, `SugerenciasService.resolver` y validaciones de rol y pertenencia. |
-| 27 | Una sugerencia ya resuelta no puede volver a resolverse. | `SugerenciasService.resolver` y actualización condicional del estado `PENDIENTE` en `SugerenciasRepository` (`409 Conflict`). |
+| 26 | Toda sugerencia se crea en estado `PENDIENTE` y únicamente puede ser resuelta por el entrenador destinatario. | `SugerenciasFactory.crear`, `ResolverSugerenciaUseCase` y validaciones de rol y pertenencia. |
+| 27 | Una sugerencia ya resuelta no puede volver a resolverse. | `Sugerencia.resolver()` y actualización condicional del estado `PENDIENTE` en `SugerenciasRepository` (`409 Conflict`). |
 | 28 | Las lesiones activas generan advertencias informativas al entrenador, pero no impiden la asignación o el ajuste del entrenamiento. | `ConsultarAdvertenciasUseCase`, `AsignarEntrenamientoUseCase` y `AjustarEntrenamientoUseCase`. |
 | 29 | Las referencias nutricionales pendientes deben ser aprobadas o ajustadas por el entrenador responsable. Una referencia ya resuelta no puede resolverse nuevamente. | `ResolverReferenciaNutricionalUseCase`, validaciones de pertenencia y actualización condicional del repositorio (`ReferenciaNutricionalYaResueltaException`). |
 
@@ -515,8 +516,8 @@ Condiciones que **siempre** deben cumplirse en un agregado:
 | 4 | Un entrenamiento `PRE_PELEA` tiene fecha de pelea. | `Entrenamiento.validarFechas` (`FechaPeleaRequeridaException`). |
 | 5 | Toda lesión nace `ACTIVA` con su primer cambio de estado. | `LesionesFactory.crear`. |
 | 6 | Cada cambio de estado agrega un registro fechado y nunca sobrescribe el anterior. | `Lesion.cambiarEstado` (solo agrega a `cambiosEstado`). |
-| 7 | Toda sugerencia nace `PENDIENTE`. | `SugerenciasRepository.crear` (y el valor por defecto de la columna). |
-| 8 | Solo el entrenador resuelve una sugerencia, y una resuelta no se edita. | `@Roles(Rol.ENTRENADOR)` y la resolución condicional a `PENDIENTE` en `SugerenciasService.resolver` (responde 409 si ya fue resuelta). |
+| 7 | Toda sugerencia nace `PENDIENTE`. | `SugerenciasFactory.crear` (y el valor por defecto de la columna). |
+| 8 | Solo el entrenador resuelve una sugerencia, y una resuelta no se edita. | `@Roles(Rol.ENTRENADOR)` y `Sugerencia.resolver()`, reforzada por la actualización condicional a `PENDIENTE` (responde 409 si ya fue resuelta). |
 | 9 | Todo usuario tiene un rol válido, fijado al crearse. | Atributo `rol` `readonly` en `Usuario`. |
 | 10 | Un boxeador tiene un único entrenador. | `vincularEntrenadorSiNoTiene` (operación atómica: solo asigna si no tiene) y `BoxeadorYaVinculadoException`. |
 
@@ -705,7 +706,7 @@ return this.uow.runInTransaction(async () => {
 No es un contexto de negocio: es una responsabilidad técnica que usa el repositorio de usuarios.
 - **Registro:** valida que el email sea único, hashea la contraseña con **bcrypt** (10 rondas) y crea un `Boxeador` o un `Entrenador` según el rol, todo en una transacción.
 - **Login:** compara la contraseña y emite un **JWT** con `sub` (id del usuario) y `rol`.
-- **Puerto `IHasher`:** el hash de contraseñas se invierte detrás de una interfaz (`BcryptHasher`).
+- **Puertos `IHasher` e `IGeneradorToken`:** el hash de contraseñas y la firma del token se invierten detrás de interfaces (`BcryptHasher`, `JwtGeneradorToken`). El caso de uso no conoce bcrypt ni JWT.
 - **Rate limiting:** `/auth` limita los intentos por minuto y por IP (configurable con `AUTH_THROTTLE_LIMIT`).
 
 ### `usuarios`: perfil y vínculo
@@ -760,8 +761,6 @@ Solo lo que usa más de un módulo: `Medida`, `CategoriaPeso`, `Rol`, el calcula
 
 Los casos de uso pertenecen a la capa de aplicación y coordinan las acciones del negocio. Cada caso de uso se implementa mediante una clase que expone un método `execute()`, encargado de coordinar las validaciones, las entidades de dominio y los repositorios necesarios para realizar la operación.
 
-Algunas operaciones, como la gestión de sugerencias y la modificación del perfil propio, se implementan directamente mediante servicios o fachadas de aplicación.
-
 ### Auth
 
 | Caso de uso | Qué hace |
@@ -777,8 +776,7 @@ Algunas operaciones, como la gestión de sugerencias y la modificación del perf
 | `ObtenerBoxeadoresDeEntrenadorUseCase` | Lista los boxeadores vinculados a un entrenador. |
 | `ObtenerPerfilBoxeadorUseCase` | Devuelve el perfil de un boxeador, incluyendo sus datos personales, categoría de peso, peso inicial, peso actual, altura inicial, envergadura y entrenador vinculado. |
 | `ObtenerPerfilUsuarioUseCase` | Devuelve el perfil del usuario autenticado, sea entrenador o boxeador. |
-
-La modificación del perfil propio se implementa mediante el método `actualizarPerfil` de la fachada del módulo Usuarios, sin un caso de uso independiente.
+| `ActualizarPerfilUseCase` | Modifica el nombre, el email (único) y, si es boxeador, el sexo del usuario autenticado, dentro de una transacción. |
 
 ### Entrenamientos
 
@@ -797,14 +795,10 @@ La modificación del perfil propio se implementa mediante el método `actualizar
 | `RegistrarCumplimientoUseCase` | Registra el cumplimiento de un ejercicio y los valores efectivamente realizados, como peso, repeticiones o segundos, según corresponda. |
 | `CompletarRutinaUseCase` | Marca como completada una rutina completa asignada al boxeador. |
 | `ConsultarAdvertenciasUseCase` | Consulta las lesiones activas del boxeador y devuelve advertencias informativas antes de ajustar su entrenamiento. |
-
-Las operaciones correspondientes a las sugerencias se implementan mediante `SugerenciasService`, `SugerenciasRepository` y el controlador de sugerencias, en lugar de casos de uso independientes.
-
-| Operación | Qué hace |
-|---|---|
-| Enviar sugerencia | Permite al boxeador enviar una sugerencia a su entrenador vinculado. La sugerencia se crea en estado `PENDIENTE`. |
-| Consultar sugerencias | Permite al boxeador consultar sus sugerencias enviadas y al entrenador consultar las recibidas. |
-| Resolver sugerencia | Permite al entrenador destinatario marcar una sugerencia como tomada o no tomada en cuenta. |
+| `EnviarSugerenciaUseCase` | Permite al boxeador enviar una sugerencia a su entrenador vinculado. La sugerencia se crea en estado `PENDIENTE`. |
+| `ConsultarSugerenciasEnviadasUseCase` | Lista las sugerencias que envió el boxeador autenticado. |
+| `ConsultarSugerenciasRecibidasUseCase` | Lista las sugerencias que recibió el entrenador autenticado, con filtro opcional por estado. |
+| `ResolverSugerenciaUseCase` | Permite al entrenador destinatario marcar una sugerencia como tomada o no tomada en cuenta, una sola vez. |
 
 ### Lesiones
 
@@ -820,13 +814,12 @@ Las operaciones correspondientes a las sugerencias se implementan mediante `Suge
 | Caso de uso | Qué hace |
 |---|---|
 | `RegistrarMedicionFisicaUseCase` | Registra una nueva medición física del boxeador y calcula automáticamente su categoría de peso mediante las reglas del dominio. |
+| `ObtenerMedicionesUseCase` | Devuelve el historial de mediciones físicas del propio boxeador. |
 | `ListarUltimasMedicionesDeEntrenadorUseCase` | Obtiene la última medición física de cada boxeador vinculado al entrenador autenticado. |
 | `CalcularReferenciaNutricionalUseCase` | Calcula una referencia nutricional a partir de un objetivo y la última medición física del boxeador. |
 | `ResolverReferenciaNutricionalUseCase` | Permite al entrenador responsable aprobar o ajustar una referencia nutricional pendiente, conservando el historial. |
 | `RegistrarConsumoUseCase` | Registra las calorías y los macronutrientes consumidos por el boxeador en una fecha determinada. |
 | `ObtenerResumenNutricionalUseCase` | Devuelve el resumen nutricional del día seleccionado, incluyendo los registros de consumo, el consumo acumulado, la referencia vigente, la referencia pendiente y el progreso nutricional. |
-
-La consulta del historial de mediciones físicas del propio boxeador se realiza desde `MedicionesController` mediante `MedicionesRepository`, sin un caso de uso independiente.
 
 ### Evolución
 
@@ -1123,6 +1116,9 @@ npm run lint
 Prueban cada pieza aislada (use cases, DTOs, pipes, dominio) con mocks. Son rápidos y no necesitan Docker.
 `npm test` **no** ejecuta los e2e.
 
+`src/arquitectura.spec.ts` controla la regla de dependencias de la [sección 6](#6-arquitectura-por-capas): falla si el dominio importa un paquete
+externo u otra capa, si la aplicación importa infraestructura o si un controller no pasa por la fachada.
+
 ### Integración / e2e (`backend/test/*.e2e-spec.ts`)
 Levantan el `AppModule` real con `configurarApp(app)` (la misma configuración HTTP que `main.ts`) y hacen pedidos HTTP reales
 con supertest contra un **Postgres 18 desechable** (`@testcontainers/postgresql`). Cubren lo que los mocks no detectan:
@@ -1199,16 +1195,14 @@ Las historias de usuario de todas las épicas están implementadas en backend y 
 | Nutrición | Registrar consumos, calcular la referencia nutricional y aprobarla o ajustarla |
 | Evolución | El boxeador ve su evolución y el entrenador la de cada boxeador vinculado: cumplimiento de rutinas, peso y calorías de un período |
 
-Se cubre con alrededor de **500 tests unitarios** (`npm test`) y con una suite de **integración e2e** contra una base real (`npm run test:e2e`).
+Se cubre con cerca de **900 tests unitarios** (`npm test`) y con una suite de **integración e2e** contra una base real (`npm run test:e2e`).
 
 ### 17.2 Deuda Técnica
 
 Son mejoras de diseño identificadas, no fallas de funcionamiento. Se listan para dejar claro hacia dónde evolucionaría el proyecto:
 
 - **Migraciones de TypeORM.** Hoy el esquema se crea con `synchronize` en desarrollo y con `db:init-schema` en una base nueva. Para cambiar el esquema de una base ya creada hace falta configurar migraciones.
-- **Consistencia con el patrón de casos de uso.** Las sugerencias se gestionan con un servicio y un repositorio, y la edición del perfil (`actualizarPerfil`) está dentro de la fachada de `usuarios`. Para alinearlos con el resto, convendría pasarlos a casos de uso (`EnviarSugerenciaUseCase`, `ResolverSugerenciaUseCase`, `ActualizarPerfilUseCase`) y que la fachada solo delegue.
-- **Dominio sin acceso a datos.** `Boxeador` conserva un atributo `repo` y un método `existeEmailEnOtraCuenta` que acceden a la base desde el dominio y no se usan: la unicidad del email ya se valida en la aplicación. Deberían eliminarse para respetar que el dominio no depende de la persistencia.
-- **Dirección de las dependencias entre módulos.** `usuarios` consulta el historial de `monitoreo` para derivar el perfil del boxeador, y `MedicionesController` lee el historial directamente del repositorio en lugar de pasar por un caso de uso. Se podría resolver con un puerto de consulta propio de `usuarios`.
+- **Dirección de las dependencias entre módulos.** `usuarios` consulta el historial de `monitoreo` para derivar el perfil del boxeador. Se podría resolver con un puerto de consulta propio de `usuarios`.
 - **Peso y altura iniciales.** Se derivan de la primera medición cuando el boxeador todavía no los tiene. Podrían fijarse al registrar la primera medición.
 - **Meta calórica histórica.** Evolución toma la referencia vigente en la fecha consultada, pero `monitoreo` solo expone la referencia vigente hoy; un período muy antiguo depende de que las vigencias se hayan cerrado correctamente.
 - **Rutinas por período.** Una rutina no tiene fecha propia: cuenta en el período según la fecha de inicio de su entrenamiento.
